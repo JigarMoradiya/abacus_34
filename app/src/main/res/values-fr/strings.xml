@@ -1231,6 +1231,7 @@
     <string name="preview_of_theme">Aperçu du thème</string>
     <string name="txtCancel">Annuler</string>
     <string name="txt_setting_7_rods_mode">Boulier à 7 tiges</string>
+    <string name="txt_setting_division_sign">Signe de division</string>
     <string name="txt_setting_display_abacus_number">Afficher le nombre actuel</string>
     <string name="txt_setting_display_help_message">Afficher l\'indice d\'aide</string>
     <string name="txt_setting_hintsound">Lire les additions à voix haute</string>

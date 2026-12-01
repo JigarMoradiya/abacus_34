@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.common_ui.dialogs
 
 import com.jigar.me.utils.AppConstants
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 import com.jigar.me.utils.HomeOfferManager
 import com.jigar.me.utils.CommonUtils
 import com.jigar.me.utils.FreemiumWindow
@@ -249,7 +250,7 @@ fun FreemiumPaywallBottomSheet(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.45f))
+                        .abFullScreenScrim(Color.Black.copy(alpha = 0.45f))
                         .clickable(
                             indication = null,
                             interactionSource = remember { MutableInteractionSource() }

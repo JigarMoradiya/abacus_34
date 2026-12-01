@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.math_game_zone.math_pyramid.play
 
 import androidx.compose.animation.AnimatedVisibility
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -247,7 +248,7 @@ private fun PyramidResultOverlay(
     var enabled by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(1000); enabled = true }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         LaunchedEffect(Unit) { AudioPlayerManager.playSoundClap() }
         GameResultCard(
             title = stringResource(R.string.you_did_it),

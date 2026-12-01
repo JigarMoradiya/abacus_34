@@ -1197,6 +1197,7 @@
     <string name="preview_of_theme">Design-Vorschau</string>
     <string name="txtCancel">Abbrechen</string>
     <string name="txt_setting_7_rods_mode">Abakus mit 7 Stäben</string>
+    <string name="txt_setting_division_sign">Divisionszeichen</string>
     <string name="txt_setting_display_abacus_number">Aktuelle Zahl anzeigen</string>
     <string name="txt_setting_display_help_message">Hilfetipps anzeigen</string>
     <string name="txt_setting_hintsound">Aufgaben vorlesen</string>

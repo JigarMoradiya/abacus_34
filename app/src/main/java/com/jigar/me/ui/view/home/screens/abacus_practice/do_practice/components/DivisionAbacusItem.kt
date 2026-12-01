@@ -48,7 +48,7 @@ fun DivisionAbacusItem(
                 horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens4),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AbChalkText(text = "÷", tone = if (plain) AbChalkTone.Normal else AbChalkTone.Active)
+                AbChalkText(text = com.jigar.me.ui.view.ab.AbDivisionSign.sign, tone = if (plain) AbChalkTone.Normal else AbChalkTone.Active)
                 AbChalkText(text = abacus.divisor.toString(), tone = if (plain) AbChalkTone.Normal else AbChalkTone.Active)
             }
 

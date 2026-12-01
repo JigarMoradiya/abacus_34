@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.math_game_zone.number_path
 
 import androidx.compose.animation.core.Animatable
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.VectorConverter
@@ -408,7 +409,7 @@ private fun PathTile(state: NumberPathUiState, i: Int, cell: Dp, s: Float, onTap
     val label: String = when (data.type) {
         PathCellType.START -> "${state.startValue}"
         PathCellType.GOAL -> "${state.target}"
-        else -> data.displayText
+        else -> com.jigar.me.ui.view.ab.AbDivisionSign.show(data.displayText)
     }
 
     // The cell is a fixed square; the candy tile is inset 2dp inside it, so neighbours are separated by a small gap.
@@ -560,7 +561,7 @@ private fun ResultOverlay(
     var enabled by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(1000); enabled = true }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         // Finishing a Number Path level is always a win — always celebrate.
         LaunchedEffect(Unit) { if (stars >= 2) AudioPlayerManager.playSoundClap() else AudioPlayerManager.playSoundWin() }
         // "Candy Pop" celebration card: the shared glossy accent panel with the bouncing badge, stars and confetti.

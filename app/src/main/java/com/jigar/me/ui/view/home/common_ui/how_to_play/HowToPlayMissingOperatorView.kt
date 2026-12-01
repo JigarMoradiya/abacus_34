@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.common_ui.how_to_play
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameButton
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -52,7 +53,7 @@ fun HowToPlayMissingOperatorView(
     val accentColors = getButtonColors(ButtonType.ORANGE)
 
     Box(
-        modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)).padding(AppDimens.Dimens16),
+        modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)).padding(AppDimens.Dimens16),
         contentAlignment = Alignment.Center
     ) {
         Box(
@@ -76,14 +77,14 @@ fun HowToPlayMissingOperatorView(
                     item { MoBullet(stringResource(R.string.htp_missing_operator_1)) }
                     item { MoHeading(stringResource(R.string.htp_missing_operator_2)) }
                     item { MoBullet(stringResource(R.string.htp_missing_operator_3)) }
-                    item { MoBullet(stringResource(R.string.htp_missing_operator_4)) }
+                    item { MoBullet(com.jigar.me.ui.view.ab.AbDivisionSign.show(stringResource(R.string.htp_missing_operator_4))) }
                     item { MoBullet(stringResource(R.string.htp_missing_operator_5)) }
                     item { MoBullet(stringResource(R.string.htp_missing_operator_6)) }
                     item { MoHeading(stringResource(R.string.htp_missing_operator_7)) }
                     item { MoBullet("12  ?  3  =  4") }
-                    item { MoBullet(stringResource(R.string.htp_missing_operator_8)) }
+                    item { MoBullet(com.jigar.me.ui.view.ab.AbDivisionSign.show(stringResource(R.string.htp_missing_operator_8))) }
                     item { MoHeading(stringResource(R.string.htp_missing_operator_9)) }
-                    item { MoBullet(stringResource(R.string.htp_missing_operator_10)) }
+                    item { MoBullet(com.jigar.me.ui.view.ab.AbDivisionSign.show(stringResource(R.string.htp_missing_operator_10))) }
                     item { MoBullet(stringResource(R.string.htp_missing_operator_11)) }
                     item { MoBullet(stringResource(R.string.htp_missing_operator_12)) }
                 }

@@ -1163,6 +1163,7 @@
     <string name="preview_of_theme">テーマのプレビュー</string>
     <string name="txtCancel">キャンセル</string>
     <string name="txt_setting_7_rods_mode">7桁のそろばん</string>
+    <string name="txt_setting_division_sign">割り算の記号</string>
     <string name="txt_setting_display_abacus_number">今の数を表示</string>
     <string name="txt_setting_display_help_message">ヒントを表示</string>
     <string name="txt_setting_hintsound">計算を読み上げる</string>

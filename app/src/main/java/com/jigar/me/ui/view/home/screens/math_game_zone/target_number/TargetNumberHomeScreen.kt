@@ -1,5 +1,7 @@
 package com.jigar.me.ui.view.home.screens.math_game_zone.target_number
 
+import com.jigar.me.ui.view.ab.ExerciseSymbol
+import com.jigar.me.ui.view.ab.ExerciseSymbolShape
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameHomeLayout
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameButton
@@ -286,10 +288,11 @@ internal fun TargetNumberMedalArt(level: Int, time: State<Float>, modifier: Modi
         2 -> listOf(12, 4, 10, 3)
         else -> listOf(3, 10, 15, 6)
     }
+    // drawn as shapes (ExerciseSymbolShape), so each sign sits exactly in the middle of its circle; Divide follows Settings (÷ or :)
     val signs = when (level) {
-        1 -> listOf("+", "−")
-        2 -> listOf("+", "−", "×")
-        else -> listOf("+", "−", "×", "÷")
+        1 -> listOf(ExerciseSymbol.Plus, ExerciseSymbol.Minus)
+        2 -> listOf(ExerciseSymbol.Plus, ExerciseSymbol.Minus, ExerciseSymbol.Times)
+        else -> listOf(ExerciseSymbol.Plus, ExerciseSymbol.Minus, ExerciseSymbol.Times, ExerciseSymbol.Divide)
     }
     val starGold = Color(0xFFFFD54F)
     val deepGold = Color(0xFFB45309)
@@ -396,13 +399,7 @@ internal fun TargetNumberMedalArt(level: Int, time: State<Float>, modifier: Modi
                             .background(Color.White.copy(alpha = 0.28f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            sign,
-                            style = AbTypography.fixed(signW * 0.9f / fontScale, FontWeight.Black),
-                            color = Color.White,
-                            maxLines = 1,
-                            softWrap = false
-                        )
+                        ExerciseSymbolShape(sign, Color.White, (signW * 0.85f).dp)
                     }
                 }
             }

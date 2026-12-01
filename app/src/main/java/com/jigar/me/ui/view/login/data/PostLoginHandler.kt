@@ -22,6 +22,7 @@ import com.jigar.me.utils.Constants
 import com.jigar.me.utils.Resource
 import com.jigar.me.utils.RevenueCatHelper
 import com.jigar.me.utils.fcm.FcmTokenManager
+import com.jigar.me.utils.progress.ProgressSyncManager
 import com.revenuecat.purchases.Purchases
 import com.revenuecat.purchases.awaitCustomerInfo
 import com.revenuecat.purchases.awaitLogIn
@@ -36,6 +37,7 @@ class PostLoginHandler @Inject constructor(
     private val dbRepository: DBRepository,
     private val prefs: AppPreferencesHelper,
     private val fcmTokenManager: FcmTokenManager,
+    private val progressSyncManager: ProgressSyncManager,
 ) {
     sealed class Outcome {
         object NavigateHome : Outcome()
@@ -150,6 +152,8 @@ class PostLoginHandler @Inject constructor(
                     try { RevenueCatHelper.update(Purchases.sharedInstance.awaitCustomerInfo()) } catch (_: Exception) {}
                     // Register this device for push now that the student and their paid status are known
                     fcmTokenManager.requestSync()
+                    // and the progress this phone already has, for the admin's student report
+                    progressSyncManager.requestSync()
                     Outcome.NavigateHome
                 } else {
                     Outcome.Failure(ApiErrors.text(abacusResponse.value))

@@ -54,7 +54,8 @@ private fun DrawScope.drawExerciseSymbol(symbol: ExerciseSymbol, color: Color, d
         ExerciseSymbol.Plus, ExerciseSymbol.Times -> { bar(l, t); bar(t, l) }
         ExerciseSymbol.Minus -> bar(l, t)
         ExerciseSymbol.Divide -> {
-            bar(l, t)
+            // ":" (Settings → Division sign) is the same two dots without the bar
+            if (AbDivisionSign.sign == "÷") bar(l, t)
             val dot = t * 1.15f / 2f
             path.addOval(Rect(Offset(c, c - l * 0.34f), dot))
             path.addOval(Rect(Offset(c, c + l * 0.34f), dot))

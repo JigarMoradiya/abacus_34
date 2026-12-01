@@ -83,6 +83,8 @@ class MathGameZoneViewModel @Inject constructor(
         if (played.add(type.name)) {
             prefManager.setCustomParam(KEY_PLAYED, played.joinToString(","))
         }
+        // times opened and the last day, per game, for the admin's student report (shared lower-case game ids)
+        com.jigar.me.utils.progress.GameOpenStats.noteOpened(prefManager, type.name.lowercase(), com.jigar.me.utils.StreakManager.today())
 
         // The daily streak is NOT updated here — opening a game's home page
         // isn't playing. ZoneDailyChallenge.onRouteVisited marks it when a

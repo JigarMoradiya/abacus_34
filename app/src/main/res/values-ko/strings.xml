@@ -1163,6 +1163,7 @@
     <string name="preview_of_theme">테마 미리보기</string>
     <string name="txtCancel">취소</string>
     <string name="txt_setting_7_rods_mode">7줄 주판</string>
+    <string name="txt_setting_division_sign">나눗셈 기호</string>
     <string name="txt_setting_display_abacus_number">현재 숫자 표시</string>
     <string name="txt_setting_display_help_message">도움말 힌트 표시</string>
     <string name="txt_setting_hintsound">문제 읽어 주기</string>

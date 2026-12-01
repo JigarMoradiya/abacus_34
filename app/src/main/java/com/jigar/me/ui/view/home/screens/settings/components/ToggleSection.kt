@@ -15,7 +15,8 @@ import com.jigar.me.ui.view.home.screens.settings.viewmodels.ToggleItem
 @Composable
 fun ToggleSection(
     modifier: Modifier = Modifier,
-    items: List<ToggleItem>
+    items: List<ToggleItem>,
+    extra: @Composable () -> Unit = {}
 ) {
     AbGlassPanel(modifier, padding = 10.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -27,6 +28,7 @@ fun ToggleSection(
                     onToggle = item.onToggle
                 )
             }
+            extra()
         }
     }
 }

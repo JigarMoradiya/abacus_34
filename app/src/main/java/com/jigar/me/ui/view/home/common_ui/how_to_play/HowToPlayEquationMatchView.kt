@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.common_ui.how_to_play
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameButton
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -52,7 +53,7 @@ fun HowToPlayEquationMatchView(
     val accentColors = getButtonColors(ButtonType.RED)
 
     Box(
-        modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)).padding(AppDimens.Dimens16),
+        modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)).padding(AppDimens.Dimens16),
         contentAlignment = Alignment.Center
     ) {
         Box(
@@ -85,7 +86,7 @@ fun HowToPlayEquationMatchView(
                     item { EqBullet(stringResource(R.string.htp_equation_match_10)) }
                     item { EqHeading(stringResource(R.string.htp_equation_match_11)) }
                     item { EqBullet(stringResource(R.string.htp_equation_match_12)) }
-                    item { EqBullet(stringResource(R.string.htp_equation_match_13)) }
+                    item { EqBullet(com.jigar.me.ui.view.ab.AbDivisionSign.show(stringResource(R.string.htp_equation_match_13))) }
                     item { EqBullet(stringResource(R.string.htp_equation_match_14)) }
                 }
             }

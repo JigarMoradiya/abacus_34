@@ -1333,6 +1333,7 @@
     <string name="preview_of_theme">معاينة السمة</string>
     <string name="txtCancel">إلغاء</string>
     <string name="txt_setting_7_rods_mode">أباكوس بـ 7 أعمدة</string>
+    <string name="txt_setting_division_sign">علامة القسمة</string>
     <string name="txt_setting_display_abacus_number">عرض الرقم الحالي</string>
     <string name="txt_setting_display_help_message">عرض تلميح المساعدة</string>
     <string name="txt_setting_hintsound">قراءة المسائل بصوت عالٍ</string>

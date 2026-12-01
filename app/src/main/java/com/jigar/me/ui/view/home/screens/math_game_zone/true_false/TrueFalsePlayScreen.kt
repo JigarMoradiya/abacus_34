@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.math_game_zone.true_false
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameCharacter
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -264,7 +265,7 @@ private fun TrueFalseQuestionCard(state: TrueFalseUiState, s: Float) {
                         .padding(horizontal = (36f * s).dp, vertical = (24f * s).dp)
                 ) {
                     Text(
-                        state.question?.text ?: "",
+                        com.jigar.me.ui.view.ab.AbDivisionSign.show(state.question?.text ?: ""),
                         color = colors.textPrimary,
                         style = AbTypography.fixed(40f * s, FontWeight.Black),
                         maxLines = 1, softWrap = false
@@ -403,7 +404,7 @@ private fun ResultOverlay(state: TrueFalseUiState, best: Int, onPlayAgain: () ->
     var enabled by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(1000); enabled = true }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         LaunchedEffect(Unit) { if (stars >= 2) AudioPlayerManager.playSoundClap() else AudioPlayerManager.playSoundWin() }
         // "Candy Pop" celebration card (the shared kit card in this game's green).
         GameResultCard(

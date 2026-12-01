@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.math_game_zone.speed_compare
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameCharacter
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -359,7 +360,7 @@ private fun ResultOverlay(
     var enabled by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(1000); enabled = true }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         LaunchedEffect(Unit) { if (starCount >= 2) AudioPlayerManager.playSoundClap() else AudioPlayerManager.playSoundWin() }
         // "Candy Pop" celebration card (the shared kit card in this game's orange).
         GameResultCard(

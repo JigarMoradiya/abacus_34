@@ -120,7 +120,9 @@ fun VideoGridItem(
                 .padding(start = 6.dp * s, end = 6.dp * s, top = 6.dp * s, bottom = if (showTitle) 0.dp else 6.dp * s)
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(AbShapes.sm * s)),
+                .clip(RoundedCornerShape(AbShapes.sm * s))
+                // a tinted placeholder of the same 16:9 size until the picture arrives (same as iOS)
+                .background(colors.surfaceTint),
             contentAlignment = Alignment.Center
         ) {
             // The full 1280x720 picture (sharp at the size of the card on a phone); a video that has none (YouTube answers 404) falls back to the

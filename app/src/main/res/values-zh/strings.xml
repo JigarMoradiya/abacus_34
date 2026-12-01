@@ -1163,6 +1163,7 @@
     <string name="preview_of_theme">主题预览</string>
     <string name="txtCancel">取消</string>
     <string name="txt_setting_7_rods_mode">7档算盘</string>
+    <string name="txt_setting_division_sign">除号</string>
     <string name="txt_setting_display_abacus_number">显示当前数字</string>
     <string name="txt_setting_display_help_message">显示提示</string>
     <string name="txt_setting_hintsound">朗读算式</string>

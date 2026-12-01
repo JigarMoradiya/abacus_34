@@ -6,7 +6,7 @@ enum class CrossCellType { ABSENT, GIVEN_NUM, BLANK, OP, EQUALS, BLANK_OP }
 
 fun opDisplay(op: Char?): String = when (op) {
     '*' -> "×"
-    '/' -> "÷"
+    '/' -> com.jigar.me.ui.view.ab.AbDivisionSign.sign
     null -> ""
     else -> op.toString()
 }

@@ -1231,6 +1231,7 @@
     <string name="preview_of_theme">Vista previa del tema</string>
     <string name="txtCancel">Cancelar</string>
     <string name="txt_setting_7_rods_mode">Ábaco de 7 varillas</string>
+    <string name="txt_setting_division_sign">Signo de división</string>
     <string name="txt_setting_display_abacus_number">Mostrar el número actual</string>
     <string name="txt_setting_display_help_message">Mostrar la pista de ayuda</string>
     <string name="txt_setting_hintsound">Leer las sumas en voz alta</string>

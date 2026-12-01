@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.common_ui.how_to_play
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameButton
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -52,7 +53,7 @@ fun HowToPlayNumberPathView(
     val accentColors = getButtonColors(ButtonType.BLUE)
 
     Box(
-        modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)).padding(AppDimens.Dimens16),
+        modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)).padding(AppDimens.Dimens16),
         contentAlignment = Alignment.Center
     ) {
         Box(
@@ -90,7 +91,7 @@ fun HowToPlayNumberPathView(
                     item { NpHeading(stringResource(R.string.htp_number_path_14)) }
                     item { NpBullet(stringResource(R.string.htp_number_path_15)) }
                     item { NpBullet(stringResource(R.string.htp_number_path_16)) }
-                    item { NpBullet(stringResource(R.string.htp_number_path_17)) }
+                    item { NpBullet(com.jigar.me.ui.view.ab.AbDivisionSign.show(stringResource(R.string.htp_number_path_17))) }
                 }
             }
         }

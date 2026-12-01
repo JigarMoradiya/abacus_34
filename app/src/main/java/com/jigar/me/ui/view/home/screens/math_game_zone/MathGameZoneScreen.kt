@@ -122,7 +122,7 @@ fun MathGameZoneScreen(
         GameCategoryData(
             type = GameCategoryType.MISSING_OPERATOR,
             title = stringResource(R.string.missing_operator),
-            desc = stringResource(R.string.missing_operator_desc)
+            desc = com.jigar.me.ui.view.ab.AbDivisionSign.show(stringResource(R.string.missing_operator_desc))
         ),
         GameCategoryData(
             type = GameCategoryType.EQUATION_MATCH,

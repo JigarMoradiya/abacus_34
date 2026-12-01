@@ -71,6 +71,7 @@
     <string name="txt_setting_sound">Bead Move Sound</string>
     <string name="txt_setting_hintsound">Sums Speak Sound</string>
     <string name="txt_setting_7_rods_mode">7 Rods Abacus</string>
+    <string name="txt_setting_division_sign">Division sign</string>
 
     <!--  Daily Exam  -->
     <string name="child_level">Select Exam Level as per Kid\'s Ability</string>

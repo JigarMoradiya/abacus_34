@@ -74,7 +74,7 @@ fun ExerciseQuestions(
                 if (page != 0 && currentQuestion != null) {
                     com.jigar.me.ui.view.ab.LtrIsland {   // the sum keeps its order in Arabic
                     AbShrinkText(
-                        text = currentQuestion.que + " = ?",
+                        text = com.jigar.me.ui.view.ab.AbDivisionSign.show(currentQuestion.que) + " = ?",
                         style = AbTypography.fixed(28f * s, FontWeight.ExtraBold),
                         color = colors.textPrimary,
                         modifier = Modifier.padding(horizontal = Dimens12).padding(bottom = 30.dp),

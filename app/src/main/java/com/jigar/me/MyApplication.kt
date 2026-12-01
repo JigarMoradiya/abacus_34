@@ -22,6 +22,9 @@ import com.jigar.me.ui.view.home.HomeActivity
 import com.jigar.me.utils.VersionUpdation
 import com.jigar.me.utils.fcm.AppFirebaseMessagingService
 import com.jigar.me.utils.fcm.FcmTokenManager
+import com.jigar.me.utils.progress.AppUsageTracker
+import com.jigar.me.utils.progress.ProgressSyncManager
+import com.jigar.me.data.pref.AppPreferencesHelper
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -36,6 +39,15 @@ class MyApplication : Application(), Configuration.Provider {
 
     @Inject
     lateinit var fcmTokenManager: FcmTokenManager
+
+    @Inject
+    lateinit var progressSyncManager: ProgressSyncManager
+
+    @Inject
+    lateinit var appPreferences: AppPreferencesHelper
+
+    // activities on screen: 0 -> 1 = the app came to the front, 1 -> 0 = it went to the back
+    private var startedActivities = 0
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
@@ -77,6 +89,8 @@ class MyApplication : Application(), Configuration.Provider {
         // Keeps the logged-in student's push details on our server (guests are skipped inside); calls when something changed, and once a
         // day the app is used (the server's "last seen")
         fcmTokenManager.start()
+        // The progress summary for the admin's student report (guests are skipped inside); sends only what changed
+        progressSyncManager.start()
 
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
@@ -87,10 +101,22 @@ class MyApplication : Application(), Configuration.Provider {
                 }
             }
             // the app came to the front: a new day is reported once (a process can stay alive across days)
-            override fun onActivityStarted(activity: Activity) { if (activity is HomeActivity) fcmTokenManager.requestSync() }
+            override fun onActivityStarted(activity: Activity) {
+                if (activity is HomeActivity) fcmTokenManager.requestSync()
+                if (startedActivities++ == 0) {
+                    AppUsageTracker.start()
+                    progressSyncManager.requestSync()
+                }
+            }
             override fun onActivityResumed(activity: Activity) {}
             override fun onActivityPaused(activity: Activity) {}
-            override fun onActivityStopped(activity: Activity) {}
+            override fun onActivityStopped(activity: Activity) {
+                if (startedActivities > 0 && --startedActivities == 0) {
+                    // the app went to the back: add its time to today and send what changed now (the process may end soon)
+                    AppUsageTracker.stop(appPreferences)
+                    progressSyncManager.requestSync(now = true)
+                }
+            }
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
             override fun onActivityDestroyed(activity: Activity) {}
         })

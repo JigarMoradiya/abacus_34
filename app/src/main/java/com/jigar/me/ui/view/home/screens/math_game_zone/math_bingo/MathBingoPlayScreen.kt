@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.math_game_zone.math_bingo
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameCharacter
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameButton
 
@@ -146,7 +147,7 @@ fun MathBingoPlayScreen(
                 GameMascotPanel(
                     cheer = when {
                         state.justBingo -> stringResource(R.string.g_math_bingo_1)
-                        state.wrongTapIndex != null -> stringResource(R.string.g_math_bingo_2, state.call?.text ?: "")
+                        state.wrongTapIndex != null -> stringResource(R.string.g_math_bingo_2, com.jigar.me.ui.view.ab.AbDivisionSign.show(state.call?.text ?: ""))
                         else -> baseCheer
                     },
                     celebrate = state.justBingo, s = s,
@@ -202,7 +203,7 @@ private fun CallBanner(state: MathBingoUiState, s: Float, modifier: Modifier = M
         ) {
             Text("📢", fontSize = (20f * s).sp, modifier = Modifier.abBreathe(0.14f, 1100))
             Text(
-                state.call?.text ?: "",
+                com.jigar.me.ui.view.ab.AbDivisionSign.show(state.call?.text ?: ""),
                 color = ORANGE, style = AbTypography.fixed(24f * s, FontWeight.ExtraBold),
                 maxLines = 1, softWrap = false
             )
@@ -434,7 +435,7 @@ private fun ResultOverlay(state: MathBingoUiState, best: Int, onPlayAgain: () ->
     var enabled by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(1000); enabled = true }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         LaunchedEffect(Unit) { if (stars >= 2) AudioPlayerManager.playSoundClap() else AudioPlayerManager.playSoundWin() }
         // "Candy Pop" celebration card from the shared kit.
         GameResultCard(

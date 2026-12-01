@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.math_game_zone.equation_match
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameCharacter
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameButton
 
@@ -229,7 +230,7 @@ private fun FlipCard(card: EqMatchCard, size: Dp, index: Int, onTap: () -> Unit)
                 EquationMatchCardBack(size, index)
             } else {
                 Box(modifier = Modifier.graphicsLayer { rotationY = 180f }) {
-                    EquationMatchCardFront(card.text, size, matched, pairColor)
+                    EquationMatchCardFront(com.jigar.me.ui.view.ab.AbDivisionSign.show(card.text), size, matched, pairColor)
                 }
             }
         }
@@ -353,7 +354,7 @@ private fun ResultOverlay(score: Int, starCount: Int, matches: Int, best: Int, o
     var enabled by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(1000); enabled = true }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         LaunchedEffect(Unit) { if (starCount >= 2) AudioPlayerManager.playSoundClap() else AudioPlayerManager.playSoundWin() }
         // "Candy Pop" celebration card from the shared kit.
         GameResultCard(

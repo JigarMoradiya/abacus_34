@@ -25,7 +25,7 @@ import com.jigar.me.ui.view.home.theme.ButtonType
 fun AbGameResultPreview(stars: Int) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         AbBackground(AbWorld.Sunset, Modifier.fillMaxSize())
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)))
+        Box(Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)))
         GameResultCard(
             title = if (stars >= 2) "Great Job!" else "Good try!", emoji = "⚖️", accent = ButtonType.ORANGE, stars = stars, score = "Final score: 12",
             stats = {

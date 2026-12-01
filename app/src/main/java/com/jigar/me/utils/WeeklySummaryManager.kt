@@ -29,6 +29,9 @@ object WeeklySummaryManager {
         return sdf().format(c.time)
     }
 
+    // Set by ProgressSyncManager.start(): practice happened, so the progress summary may have changed (it waits and joins asks)
+    @Volatile var onPracticeRecorded: (() -> Unit)? = null
+
     // Call whenever the child completes problems (from the result-submission point).
     fun record(prefs: AppPreferencesHelper, problems: Int) {
         val thisWeek = weekKey()
@@ -49,6 +52,7 @@ object WeeklySummaryManager {
         }
         // the same practice moves today's streak progress (a day counts after 5 problems)
         StreakManager.recordPractice(prefs, problems)
+        onPracticeRecorded?.invoke()
     }
 
     private fun activeDays(prefs: AppPreferencesHelper): Int =

@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.common_ui.sheets
 
 import androidx.compose.ui.draw.drawWithContent
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -74,7 +75,7 @@ fun KidsBottomSheet(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.55f))
+                .abFullScreenScrim(Color.Black.copy(alpha = 0.55f))
                 .clickable(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() }

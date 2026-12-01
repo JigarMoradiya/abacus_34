@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.math_game_zone.number_sequence_puzzle.play
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameButton
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 
 import com.jigar.me.ui.view.home.navigation.safePopBackStack
 import com.jigar.me.ui.view.home.theme.AppDimens
@@ -408,7 +409,7 @@ private fun PuzzleResultOverlay(
     var enabled by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(1000); enabled = true }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         LaunchedEffect(Unit) { AudioPlayerManager.playSoundClap() }
         GameResultCard(
             title = stringResource(R.string.you_did_it),

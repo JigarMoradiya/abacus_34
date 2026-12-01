@@ -422,7 +422,7 @@ internal class IconPen(
             FaceButton(71f, 41f, 0xFFB800, "+"),
             FaceButton(82f, 52f, 0x2FB35A, "−"),
             FaceButton(71f, 63f, 0x2A7FE0, "×"),
-            FaceButton(60f, 52f, 0xE23A3A, "÷"),
+            FaceButton(60f, 52f, 0xE23A3A, AbDivisionSign.sign),
         )
         for (b in buttons) {
             sticker(circle(b.x, b.y, 6.8f), h(b.color), lw = 1.8f)

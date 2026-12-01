@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.math_game_zone.calcudoku
 
 import androidx.compose.ui.platform.LocalConfiguration
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameCharacter
 
@@ -485,7 +486,7 @@ private fun CalcudokuCell(
     val isSelected = state.selectedIndex == i
     val conflict = hasConflict(state.grid, state.size, i)
     val cageDone = !isFixed && (state.justSolved || cageSatisfiedForCell(state.cages, state.grid, i))
-    val clue: String? = if (isFixed) null else clueTextFor(state.cages, i)
+    val clue: String? = if (isFixed) null else clueTextFor(state.cages, i)?.let(com.jigar.me.ui.view.ab.AbDivisionSign::show)
     val inset = ((CalcudokuArt.GAP + CalcudokuArt.RIM + 1.5f) * u).dp
     val digitColor = if (conflict) Color.White else DIGIT_INK
     val base = paint.bases.getOrNull(i) ?: colors.brandSecondary
@@ -742,7 +743,7 @@ private fun cageHint(state: CalcudokuUiState): String? {
         CageOp.PLUS -> pluralStringResource(R.plurals.g_calcudoku_plus, count, count, cage.target)
         CageOp.MINUS -> stringResource(R.string.g_calcudoku_6, cage.target)
         CageOp.TIMES -> pluralStringResource(R.plurals.g_calcudoku_times, count, count, cage.target)
-        CageOp.DIVIDE -> stringResource(R.string.g_calcudoku_8, cage.target)
+        CageOp.DIVIDE -> com.jigar.me.ui.view.ab.AbDivisionSign.show(stringResource(R.string.g_calcudoku_8, cage.target))
     }
 }
 
@@ -814,7 +815,7 @@ private fun ResultOverlay(score: Int, elapsed: Int, bestTime: Int, speedBonus: I
     var enabled by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(1000); enabled = true }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         LaunchedEffect(Unit) { if (starCount >= 2) AudioPlayerManager.playSoundClap() else AudioPlayerManager.playSoundWin() }
         GameResultCard(
             title = str(R.string.balloon_great_job),

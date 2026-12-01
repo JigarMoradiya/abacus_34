@@ -2,6 +2,7 @@ package com.jigar.me.data.api
 
 import com.jigar.me.data.model.MainAPIResponse
 import com.jigar.me.data.model.data.FcmTokenRequest
+import com.jigar.me.data.model.data.ProgressRequest
 import com.jigar.me.data.model.data.FetchAbacusDataRequest
 import com.jigar.me.data.model.data.LoginRequest
 import com.jigar.me.data.model.data.PurchasedPlanCheckRequest
@@ -25,6 +26,9 @@ interface StudentApi {
     suspend fun handleExistingPurchase(@Body request : PurchasedPlanCheckRequest): MainAPIResponse
     // tokenOverride lets logout clear the token after local prefs (and the auth header source) are wiped
     // the phone's push token, platform, app country, app language and paid status
+    // the progress summary (learning path, streak, Game Zone, minutes per day) for the admin's student report
+    @PUT("student/progress")
+    suspend fun saveProgress(@Body request : ProgressRequest): MainAPIResponse
     @PUT("student/device-info")
     suspend fun updateFcmToken(@Body request : FcmTokenRequest, @Header("access-token") tokenOverride: String? = null): MainAPIResponse
     @GET("student/app-reviews-list")
