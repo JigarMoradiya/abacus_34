@@ -116,4 +116,6 @@ data class FcmTokenRequest(
     @SerializedName("country") var country: String? = null,
     @SerializedName("language") var language: String? = null,
     @SerializedName("is_premium") var is_premium: Boolean? = null,
+    // the app's version name ("16.0.8"), for the admin student list
+    @SerializedName("app_version") var app_version: String? = null,
 )
