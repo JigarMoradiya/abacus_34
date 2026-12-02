@@ -2055,4 +2055,8 @@
     <string name="play_again">もう一度あそぶ</string>
     <string name="speed_compare_game">スピード比べ</string>
     <string name="true_false_game">○か×か？</string>
+    <!-- shown once after the server says the login is no longer valid (the app logged out on its own) -->
+    <string name="session_expired">ログアウトされました。進み具合を保存するには、もう一度ログインしてください。</string>
+    <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
+    <string name="result_not_saved">結果を保存できませんでした。インターネット接続を確認して、もう一度お試しください。</string>
 </resources>

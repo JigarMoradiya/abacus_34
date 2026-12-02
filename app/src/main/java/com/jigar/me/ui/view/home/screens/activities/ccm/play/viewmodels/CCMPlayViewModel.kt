@@ -31,6 +31,8 @@ class CCMPlayViewModel @Inject constructor(
 
     override val TAG = "CCMPlayViewModel"
     private var questionJob: Job? = null
+    // true once this challenge's answer is sent: a second tap on Submit must not send it again (results were saved 2-4 times)
+    private var answerSent = false
 
     override fun getInitialState() = CCMPlayUiState(
         isAbacusOnLeftHand = isAbacusOnLeftHand,
@@ -55,6 +57,7 @@ class CCMPlayViewModel @Inject constructor(
         // Clears the previous challenge's typed answer AND resets the visual
         // abacus beads (same logic the "Reset" button uses) -- otherwise a new
         // challenge starts with the last challenge's answer still showing.
+        answerSent = false
         clearKeyboard()
         setChallengeNumber()
     }
@@ -192,6 +195,7 @@ class CCMPlayViewModel @Inject constructor(
     }
 
     fun submitAnswer(isFirstAttempt : Boolean = true) {
+        if (answerSent) return
         if (context.isNetworkAvailable){
             generateRequest()
         }else{
@@ -202,6 +206,7 @@ class CCMPlayViewModel @Inject constructor(
     }
 
     fun generateRequest() = with(state()){
+        answerSent = true
         val userAnswer = abacusCalc.totalValuePair.first
         val isAnswerTrue = userAnswer == (customChallengeData?.answer?:"").toString()
         updateState_ {
@@ -242,10 +247,11 @@ class CCMPlayViewModel @Inject constructor(
                 }
             },
             onError = {
+                // not saved: the retry popup ("try again" sends it again; closing loses it, as its note says)
+                answerSent = false   // let "try again" send it
                 updateState_ {
-                    copy(isLoading = false, isShowCompletePopup = true)
+                    copy(isLoading = false, isShowNoInternet = true, noInternetMessage = context.getString(R.string.result_not_saved))
                 }
-                onFailure(it)
             }
         ).catch {}.collect()
     }

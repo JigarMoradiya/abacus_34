@@ -2055,4 +2055,8 @@
     <string name="play_again">다시 하기</string>
     <string name="speed_compare_game">스피드 비교</string>
     <string name="true_false_game">맞을까 틀릴까?</string>
+    <!-- shown once after the server says the login is no longer valid (the app logged out on its own) -->
+    <string name="session_expired">로그아웃되었어요. 진도를 계속 저장하려면 다시 로그인해 주세요.</string>
+    <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
+    <string name="result_not_saved">결과를 저장하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</string>
 </resources>

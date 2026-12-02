@@ -2193,4 +2193,8 @@
     <string name="play_again">Играть снова</string>
     <string name="speed_compare_game">Быстрое сравнение</string>
     <string name="true_false_game">Верно или нет?</string>
+    <!-- shown once after the server says the login is no longer valid (the app logged out on its own) -->
+    <string name="session_expired">Вы вышли из аккаунта. Войдите снова, чтобы прогресс продолжал сохраняться.</string>
+    <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
+    <string name="result_not_saved">Результат не сохранился. Проверьте интернет и попробуйте ещё раз.</string>
 </resources>

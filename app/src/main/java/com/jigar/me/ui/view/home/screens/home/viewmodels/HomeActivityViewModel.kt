@@ -35,12 +35,14 @@ class HomeActivityViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val prefs: AppPreferencesHelper,
     private val postLoginHandler: PostLoginHandler,
+    purchaseReports: com.jigar.me.utils.PurchaseReportQueue,
 ) : ViewModel() {
 
     private val _isPurchasedFlow = MutableStateFlow(CommonUtils.checkPurchaseForExerciseExamCCM(prefs))
     val isPurchasedFlow: StateFlow<Boolean> = _isPurchasedFlow.asStateFlow()
 
     init {
+        purchaseReports.retryPending()   // purchase reports the server did not get yet (offline at purchase time)
         // React to ANY RC customer info update — covers app init, login, restore, and RC listener
         viewModelScope.launch {
             RevenueCatHelper.customerInfoFlow.collect { info ->
@@ -86,8 +88,15 @@ class HomeActivityViewModel @Inject constructor(
 
     private val bgController = BackgroundMusicController(context, prefs)
 
+    // Home asks for these each time it is shown (also on every return from another screen): the admin plans once per app
+    // start (a credentials login fetches them itself), the abacus data only while no such fetch is running
+    private var reviewsFetched = false
+    private var abacusFetch: kotlinx.coroutines.Job? = null
+
     fun fetchReviewsIfCredentialLogin() {
+        if (reviewsFetched) return
         if (prefs.getCustomParamBoolean(AppConstants.IS_CREDENTIAL_LOGIN, false)) {
+            reviewsFetched = true
             viewModelScope.launch {
                 postLoginHandler.fetchAdminAssignPlan()
                 // the plan is saved now: unlock the modules that read the premium state
@@ -97,7 +106,8 @@ class HomeActivityViewModel @Inject constructor(
     }
 
     fun fetchAbacusDataIfNeeded() {
-        viewModelScope.launch { postLoginHandler.fetchAbacusDataSilently() }
+        if (abacusFetch?.isActive == true) return
+        abacusFetch = viewModelScope.launch { postLoginHandler.fetchAbacusDataSilently() }
     }
 
     fun updateMusicVolume(volume: Int) = bgController.updateVolume(volume)

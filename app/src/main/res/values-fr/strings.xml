@@ -2147,4 +2147,8 @@
     <string name="play_again">Rejouer</string>
     <string name="speed_compare_game">Comparaison express</string>
     <string name="true_false_game">Vrai ou faux ?</string>
+    <!-- shown once after the server says the login is no longer valid (the app logged out on its own) -->
+    <string name="session_expired">Vous avez été déconnecté. Connectez-vous à nouveau pour continuer à enregistrer les progrès.</string>
+    <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
+    <string name="result_not_saved">Votre résultat n’a pas été enregistré. Vérifiez votre connexion Internet et réessayez.</string>
 </resources>
