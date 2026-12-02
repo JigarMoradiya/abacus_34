@@ -2055,4 +2055,8 @@
     <string name="play_again">Chơi lại</string>
     <string name="speed_compare_game">So sánh nhanh</string>
     <string name="true_false_game">Đúng hay sai?</string>
+    <!-- shown once after the server says the login is no longer valid (the app logged out on its own) -->
+    <string name="session_expired">Bạn đã bị đăng xuất. Hãy đăng nhập lại để tiếp tục lưu sự tiến bộ.</string>
+    <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
+    <string name="result_not_saved">Chưa lưu được kết quả. Hãy kiểm tra kết nối internet và thử lại.</string>
 </resources>

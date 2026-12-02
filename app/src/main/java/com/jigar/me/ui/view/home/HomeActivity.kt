@@ -58,6 +58,9 @@ class HomeActivity : AppCompatActivity() {   // AppCompat so the chosen app lang
     @Inject
     lateinit var ttsManager: TextToSpeechManager
 
+    @Inject
+    lateinit var localLogout: com.jigar.me.utils.LocalLogout
+
     private val homeActivityViewModel: HomeActivityViewModel by viewModels()
 
     private var deepLinkRoute by mutableStateOf<String?>(null)
@@ -118,6 +121,12 @@ class HomeActivity : AppCompatActivity() {   // AppCompat so the chosen app lang
         deepLinkRoute = allowedDeepLink(intent.getStringExtra(EXTRA_DEEP_LINK_ROUTE))
         if (savedInstanceState == null) handleNotificationIntent(intent)
         logDeviceQualifiers(this)
+        // The server stopped accepting the login (401, RemoteDataSource restarted Home): finish the log out and say so once
+        if (preferences.getCustomParam(com.jigar.me.utils.LocalLogout.KEY_SESSION_EXPIRED, "") == "1") {
+            preferences.setCustomParam(com.jigar.me.utils.LocalLogout.KEY_SESSION_EXPIRED, "")
+            localLogout.finishExpiredLogin()
+            android.widget.Toast.makeText(this, com.jigar.me.R.string.session_expired, android.widget.Toast.LENGTH_LONG).show()
+        }
         AbThemeController.init(preferences)
         com.jigar.me.ui.view.ab.AbDivisionSign.init(preferences)
         // A language change creates this screen again. Until its first frame is drawn the window shows its own background, which was the

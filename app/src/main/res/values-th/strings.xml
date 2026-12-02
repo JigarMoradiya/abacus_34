@@ -2055,4 +2055,8 @@
     <string name="play_again">เล่นอีกครั้ง</string>
     <string name="speed_compare_game">เปรียบเทียบเร็ว</string>
     <string name="true_false_game">จริงหรือเท็จ?</string>
+    <!-- shown once after the server says the login is no longer valid (the app logged out on its own) -->
+    <string name="session_expired">คุณออกจากระบบแล้ว เข้าสู่ระบบอีกครั้งเพื่อบันทึกความก้าวหน้าต่อ</string>
+    <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
+    <string name="result_not_saved">ยังบันทึกผลไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง</string>
 </resources>

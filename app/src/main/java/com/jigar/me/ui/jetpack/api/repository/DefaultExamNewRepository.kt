@@ -13,6 +13,7 @@ import com.jigar.me.data.model.data.FetchReportHistoryResponse
 import com.jigar.me.data.model.data.Statistics
 import com.jigar.me.data.model.data.SubmitAllExamDataRequest
 import com.jigar.me.data.pref.AppPreferencesHelper
+import com.jigar.me.ui.jetpack.api.ResultUploadGuard
 import com.jigar.me.ui.jetpack.core.miscs.emitFlow
 import com.jigar.me.utils.AppConstants
 import com.jigar.me.utils.WeeklySummaryManager
@@ -32,23 +33,33 @@ class DefaultExamNewRepository @Inject constructor(
 
     // network directory
     override fun submitExamData(params: SubmitAllExamDataRequest): Flow<Unit> = emitFlow {
-        val result = submitExamDataApi(params)
-        when (result) {
-            is Resource.Success -> {
-                val response = result.value
-                if (response.status == AppConstants.APIStatus.SUCCESS){
-                    return@emitFlow submitExamDataSuccess(response,params)
-                } else {
-                    throw ApiException(ApiErrors.text(response))
+        // once per result: a second call with the same content (extra taps) is not sent again, see ResultUploadGuard
+        val key = params.toString()
+        if (!ResultUploadGuard.begin(key)) return@emitFlow
+        var saved = false
+        try {
+            val result = submitExamDataApi(params)
+            when (result) {
+                is Resource.Success -> {
+                    val response = result.value
+                    if (response.status == AppConstants.APIStatus.SUCCESS){
+                        saved = true
+                        return@emitFlow submitExamDataSuccess(response,params)
+                    } else {
+                        throw ApiException(ApiErrors.text(response))
+                    }
                 }
-            }
 
-            is Resource.Failure -> throw when {
-                result.isNetworkError -> IOException(result.errorBody)
-                else -> ApiException(result.errorBody ?: ApiErrors.text(null, null, null))
-            }
+                is Resource.Failure -> throw when {
+                    result.isNetworkError -> IOException(result.errorBody)
+                    else -> ApiException(result.errorBody ?: ApiErrors.text(null, null, null))
+                }
 
-            else -> throw ApiException(ApiErrors.text(null, null, null))
+                else -> throw ApiException(ApiErrors.text(null, null, null))
+            }
+        } finally {
+            // also when this upload was cancelled (screen closed): else the result stays "on its way" and a resend waits for ever
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { ResultUploadGuard.finish(key, saved) }
         }
     }
 

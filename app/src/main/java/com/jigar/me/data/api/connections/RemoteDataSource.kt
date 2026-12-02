@@ -29,6 +29,11 @@ import javax.inject.Inject
 import javax.net.ssl.SSLException
 
 class RemoteDataSource @Inject constructor() {
+    companion object {
+        // when the last 401 logged out: requests that fail together must not restart Home again and again
+        @Volatile private var lastForbiddenAt = 0L
+    }
+
     lateinit var prefManager : AppPreferencesHelper
     private var client: OkHttpClient? = null
     private var retrofit: Retrofit? = null
@@ -113,8 +118,17 @@ class RemoteDataSource @Inject constructor() {
         }
     }
 
+    // The server no longer accepts this login (401). Several requests can get it at the same moment: only the first
+    // logs out and restarts Home; Home then finishes the log out (LocalLogout) and tells the user once.
     private fun handleForbiddenResponse(context: Context) {
+        val now = System.currentTimeMillis()
+        synchronized(RemoteDataSource::class.java) {
+            if (now - lastForbiddenAt < 10_000L) return
+            lastForbiddenAt = now
+        }
+        if (!prefManager.isUserLoggedIn()) return   // already a guest: nothing to log out
         prefManager.clearPref()
+        prefManager.setCustomParam(com.jigar.me.utils.LocalLogout.KEY_SESSION_EXPIRED, "1")
         HomeActivity.getInstance(context)
     }
 

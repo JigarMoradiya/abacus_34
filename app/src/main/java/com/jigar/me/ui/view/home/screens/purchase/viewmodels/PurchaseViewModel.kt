@@ -48,6 +48,7 @@ import com.jigar.me.utils.RemoteText
 class PurchaseViewModel @Inject constructor(
     private val prefManager: AppPreferencesHelper,
     private val abacusRepository: AbacusRepository,
+    private val purchaseReports: com.jigar.me.utils.PurchaseReportQueue,
 ) : StatefulViewModel<PurchaseUiState>() {
 
     override val TAG = "PurchaseViewModel"
@@ -402,7 +403,7 @@ class PurchaseViewModel @Inject constructor(
         )
 
     private fun submitToServer(orderId: String?, purchaseTime: Long?, plan: RcPlanItem, price: Double, currency: String) {
-        viewModelScope.launch {
+        run {
             val request = PurchasedPlanCheckRequest(
                 arrayListOf(
                     GooglePurchasedPlanRequest(
@@ -418,8 +419,8 @@ class PurchaseViewModel @Inject constructor(
                     )
                 )
             )
-            // Fire and forget — no error handling needed
-            runCatching { abacusRepository.devicePurchaseVerify(request).collect {} }
+            // sent outside this screen (closing the paywall cancelled it), kept and sent again when it fails
+            purchaseReports.report(request)
         }
     }
 

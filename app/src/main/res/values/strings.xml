@@ -2300,4 +2300,8 @@
     <string name="err_plan_problem">We couldn\'t complete this plan request. Please contact support.</string>
     <string name="err_image_type">Please choose a PNG or JPG picture.</string>
     <string name="err_sign_in_failed">Sign-in didn\'t work. Please try again.</string>
+    <!-- shown once after the server says the login is no longer valid (the app logged out on its own) -->
+    <string name="session_expired">You were signed out. Please sign in again to keep saving your progress.</string>
+    <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
+    <string name="result_not_saved">Your result was not saved. Please check your internet and try again.</string>
 </resources>

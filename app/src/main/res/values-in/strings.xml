@@ -2055,4 +2055,8 @@
     <string name="play_again">Main Lagi</string>
     <string name="speed_compare_game">Bandingkan Cepat</string>
     <string name="true_false_game">Benar atau Salah?</string>
+    <!-- shown once after the server says the login is no longer valid (the app logged out on its own) -->
+    <string name="session_expired">Anda telah keluar. Masuk lagi agar kemajuan tetap tersimpan.</string>
+    <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
+    <string name="result_not_saved">Hasil Anda belum tersimpan. Periksa koneksi internet lalu coba lagi.</string>
 </resources>

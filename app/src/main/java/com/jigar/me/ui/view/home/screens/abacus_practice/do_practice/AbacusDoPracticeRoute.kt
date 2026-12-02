@@ -196,6 +196,8 @@ fun AbacusDoPracticeRoute(
     if (uiState.isLoading || loginUiState.isLoading) {
         Loader()
     }
+    // the finished set is being sent: Back would close the screen and cancel the upload (the result was lost)
+    androidx.activity.compose.BackHandler(enabled = uiState.isLoading || loginUiState.isLoading) { }
 
     AnimatedVisibility(
         visible = uiState.isShowCompletePopup,

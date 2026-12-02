@@ -26,6 +26,7 @@ class MyAccountViewModel @Inject constructor(
     private val dbRepository: DBRepository,
     private val fcmTokenManager: FcmTokenManager,
     private val historyStore: ReportHistoryStore,
+    private val localLogout: com.jigar.me.utils.LocalLogout,
 ) : StatefulViewModel<MyAccountUiState>() {
 
     override val TAG = "MyAccountViewModel"
@@ -68,13 +69,8 @@ class MyAccountViewModel @Inject constructor(
     }
     fun makeLogout() {
         logoutOpenClose(false)
-        // Must run before clearPref: captures the access token so the server can drop this device's push token
-        fcmTokenManager.clearOnLogout()
-        pref.clearPref()
-        viewModelScope.launch { dbRepository.deleteSetProgress() }
-        // the History copy belongs to this student
-        viewModelScope.launch { historyStore.clear() }
-        Purchases.sharedInstance.logOut()
+        // the same clean-up as an expired login (push token, preferences, set progress, History copy, RevenueCat)
+        localLogout.logOut()
     }
     private fun getStatistics() = viewModelScope.launch {
         getStatistics(

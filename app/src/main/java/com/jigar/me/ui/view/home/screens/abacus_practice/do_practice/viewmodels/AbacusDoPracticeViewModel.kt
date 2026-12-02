@@ -54,6 +54,9 @@ class AbacusDoPracticeViewModel @Inject constructor(
     private val saveResults: Boolean = savedStateHandle.get<Boolean>("saveResults") ?: true
     override fun getInitialState() = AbacusDoPracticeUiState(saveResults = saveResults)
     val setId: String? = savedStateHandle["setId"]
+    // true once the finished set is sent: a second tap on Next on the last sum must not send it again
+    // (after the first save it even counted as a new attempt). Released if the upload fails, so Next can try again.
+    private var setSubmitted = false
     private var timerJob: Job? = null // for timer of set
     init {
         // Direction hint default from prefs
@@ -440,6 +443,10 @@ class AbacusDoPracticeViewModel @Inject constructor(
     // next abacus click
     fun goToNextAbacus() {
         val abacusList = state().abacus
+        if (state().currentIndexOfAbacus == abacusList.lastIndex) {
+            if (setSubmitted) return
+            setSubmitted = true
+        }
         setId?.let { setId ->
             val setDetail = state().setDetail
             if (state().isShowSubmitAnswer == true){ // formal exam
@@ -653,6 +660,7 @@ class AbacusDoPracticeViewModel @Inject constructor(
             },
             onError = {
                 if (submitExamRequest.is_set_completed == true || state().isShowSubmitAnswer == true){
+                    setSubmitted = false
                     updateState_ {
                         copy(isLoading = false)
                     }

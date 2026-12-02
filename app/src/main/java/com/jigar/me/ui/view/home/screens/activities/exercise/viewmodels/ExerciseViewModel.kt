@@ -37,6 +37,11 @@ class ExerciseViewModel @Inject constructor(
 
     override fun getInitialState() = ExerciseUiState(isAbacusOnLeftHand = isAbacusOnLeftHand,currentColorPresetModel = AbacusTheme.colorPreset(selectedTheme))
     private var timerJob: Job? = null
+    // true once this exercise is finished: more taps on the last answer (or the timer at the same moment) must not send it again (it was saved 2-4 times)
+    private var exerciseFinished = false
+    // the result whose upload failed: "try again" sends this same one (also after "login to save", where a new request
+    // would not be sent at all)
+    private var failedRequest: SubmitAllExamDataRequest? = null
 
     fun setIsPurchased(isPurchase : Boolean){
         updateState_ { copy(isPurchased = isPurchase) }
@@ -74,6 +79,8 @@ class ExerciseViewModel @Inject constructor(
                 copy(exerciseQuestionList = exerciseList, isExerciseStarted = true, currentQueIndex = 0, elapsedSeconds = item.maxTime,
                     isShowCompletePopup = false, totalCorrect = 0)
             }
+            exerciseFinished = false
+            failedRequest = null
             // Clears the previous exercise's typed answer AND resets the visual
             // abacus beads -- otherwise a new exercise starts with the last
             // exercise's answer still showing (same fix as the CCM reset bug).
@@ -105,6 +112,8 @@ class ExerciseViewModel @Inject constructor(
     }
 
     private fun onTimerFinished() {
+        if (exerciseFinished) return
+        exerciseFinished = true
         timerJob?.cancel()
         completeExercise()
     }
@@ -193,6 +202,7 @@ class ExerciseViewModel @Inject constructor(
     }
 
     fun nextQuestion() {
+        if (exerciseFinished) return
         val questionList = state().exerciseQuestionList.toMutableList()
         val isCorrectAnswer = state().answerText.toInt() == questionList[state().currentQueIndex].answer
         val updatedQuestionList = questionList.apply {
@@ -204,6 +214,7 @@ class ExerciseViewModel @Inject constructor(
             updateState_ {
                 copy(exerciseQuestionList = updatedQuestionList,totalCorrect = if (isCorrectAnswer) totalCorrect + 1 else totalCorrect)
             }
+            exerciseFinished = true
             timerJob?.cancel()
             completeExercise()
         }else{
@@ -215,7 +226,8 @@ class ExerciseViewModel @Inject constructor(
     }
     fun completeExercise(isFirstAttempt : Boolean = true) {
         if (context.isNetworkAvailable){
-            generateRequest()
+            val failed = failedRequest
+            if (failed != null) { failedRequest = null; submitExamApi(failed) } else generateRequest()
         }else{
             updateState_ {
                 copy(isShowNoInternet = true, noInternetMessage = if (isFirstAttempt) context.getString(R.string.no_internet) else context.getString(R.string.still_no_internet))
@@ -269,14 +281,17 @@ class ExerciseViewModel @Inject constructor(
                 }
             },
             onError = {
+                failedRequest = submitExamRequest
+                // not saved: the retry popup ("try again" sends it again; closing loses it, as its note says)
                 updateState_ {
-                    copy(isLoading = false, isShowCompletePopup = true)
+                    copy(isLoading = false, isShowNoInternet = true, noInternetMessage = context.getString(R.string.result_not_saved))
                 }
-                onFailure(it)
             }
         ).catch {}.collect()
     }
     fun onLeaveExercise() {
+        // finished (sending, result or retry popup on screen): Back must not cancel the upload or restart the timer
+        if (exerciseFinished) return
         if (!state().isShowCompletePopup){
             timerJob?.cancel()
             updateState_ { copy(isLeavePage = true) }

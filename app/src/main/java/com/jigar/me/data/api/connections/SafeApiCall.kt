@@ -30,7 +30,8 @@ interface SafeApiCall {
                         val code = errorResponse?.error?.error_code
                         // the text is ours (translated), the server's sentence only helps to find the case
                         Resource.Failure(
-                            false,
+                            // the interceptor turns a timeout / no connection into this answer with CODE_NETWORK: still a network error
+                            code == ApiErrors.CODE_NETWORK,
                             errorCode = status,
                             errorBody = ApiErrors.text(status, code, errorResponse?.error?.message ?: errorResponse?.message),
                             errorType = code

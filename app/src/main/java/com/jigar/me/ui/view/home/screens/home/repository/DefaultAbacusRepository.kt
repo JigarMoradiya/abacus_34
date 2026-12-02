@@ -30,10 +30,11 @@ class DefaultAbacusRepository @Inject constructor(
     private val prefManager: AppPreferencesHelper,
     ) : AbacusRepository, SafeApiCall {
 
-    // Submits purchase to server — fire and forget, no error handling needed
+    // Submits a purchase to the server; answers SUCCESS or ERROR (PurchaseReportQueue keeps a failed one and sends it again)
     override fun devicePurchaseVerify(params: PurchasedPlanCheckRequest): Flow<String> = emitFlow {
-        runCatching { devicePurchaseVerifyApi(params) }
-        return@emitFlow AppConstants.APIStatus.SUCCESS
+        val result = runCatching { devicePurchaseVerifyApi(params) }.getOrNull()
+        val saved = result is Resource.Success && result.value.status == AppConstants.APIStatus.SUCCESS
+        return@emitFlow if (saved) AppConstants.APIStatus.SUCCESS else AppConstants.APIStatus.ERROR
     }
     private suspend fun devicePurchaseVerifyApi(request: PurchasedPlanCheckRequest) = safeApiCall {
         remote.handleExistingPurchase(request)

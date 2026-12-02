@@ -36,6 +36,11 @@ class ExamPlayViewModel @Inject constructor(
 
     override val TAG = "ExamPlayViewModel"
     private var timerJob: Job? = null
+    // true once the last answer is in: more taps on the last question must not submit the exam again (it was saved 2-4 times)
+    private var examFinished = false
+    // the result whose upload failed: "try again" sends this same one (also after "login to save", where a new request
+    // would not be sent at all)
+    private var failedRequest: SubmitAllExamDataRequest? = null
     private val saveResults: Boolean = savedStateHandle.get<Boolean>("saveResults") ?: true
     override fun getInitialState() = ExamPlayUiState(saveResults = saveResults)
 
@@ -60,6 +65,8 @@ class ExamPlayViewModel @Inject constructor(
         updateState_ {
             copy(selectedDifficulty = selectedDifficulty, selectedExam = examForList,examPaper = listExam, currentIndex = 0,totalCorrect = 0, elapsedSeconds = 0, isShowCompletePopup = false)
         }
+        examFinished = false
+        failedRequest = null
         timerJob?.cancel()
         startTimer()
     }
@@ -69,6 +76,8 @@ class ExamPlayViewModel @Inject constructor(
         updateState_ {
             copy(examPaper = listExam, currentIndex = 0,totalCorrect = 0, elapsedSeconds = 0, isShowCompletePopup = false)
         }
+        examFinished = false
+        failedRequest = null
         timerJob?.cancel()
         startTimer()
     }
@@ -84,6 +93,7 @@ class ExamPlayViewModel @Inject constructor(
 
     // option click
     fun onOptionSelected(selectedAnswer: Int, correctAnswer: Int) {
+        if (examFinished) return
         AudioPlayerManager.playSoundBtnClick()
         val isCorrectAnswer = selectedAnswer == correctAnswer
         val updatedExamPaper = state().examPaper.toMutableList().apply {
@@ -94,6 +104,7 @@ class ExamPlayViewModel @Inject constructor(
             updateState_ {
                 copy(examPaper = updatedExamPaper, totalCorrect = if (isCorrectAnswer) totalCorrect + 1 else totalCorrect)
             }
+            examFinished = true
             timerJob?.cancel()
             completeExam()
         }else{
@@ -108,7 +119,8 @@ class ExamPlayViewModel @Inject constructor(
 
     fun completeExam(isFirstAttempt : Boolean = true) {
         if (context.isNetworkAvailable){
-            generateRequest()
+            val failed = failedRequest
+            if (failed != null) { failedRequest = null; submitExamApi(failed) } else generateRequest()
         }else{
             updateState_ {
                 copy(isShowNoInternet = true, noInternetMessage = if (isFirstAttempt) context.getString(R.string.no_internet) else context.getString(R.string.still_no_internet))
@@ -156,15 +168,18 @@ class ExamPlayViewModel @Inject constructor(
                 }
             },
             onError = {
+                failedRequest = submitExamRequest
+                // not saved: the retry popup ("try again" sends it again; closing loses it, as its note says)
                 updateState_ {
-                    copy(isLoading = false, isShowCompletePopup = true)
+                    copy(isLoading = false, isShowNoInternet = true, noInternetMessage = context.getString(R.string.result_not_saved))
                 }
-                onFailure(it)
             }
         ).catch {}.collect()
     }
 
     fun onLeaveExam() {
+        // finished (sending, result or retry popup on screen): Back must not cancel the upload or restart the timer
+        if (examFinished) return
         if (!state().isShowCompletePopup){
             timerJob?.cancel()
             updateState_ { copy(isLeavePage = true) }

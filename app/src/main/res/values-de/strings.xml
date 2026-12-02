@@ -2101,4 +2101,8 @@
     <string name="play_again">Noch mal spielen</string>
     <string name="speed_compare_game">Blitzvergleich</string>
     <string name="true_false_game">Richtig oder falsch?</string>
+    <!-- shown once after the server says the login is no longer valid (the app logged out on its own) -->
+    <string name="session_expired">Sie wurden abgemeldet. Melden Sie sich erneut an, damit der Fortschritt weiter gespeichert wird.</string>
+    <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
+    <string name="result_not_saved">Ihr Ergebnis wurde nicht gespeichert. Bitte prüfen Sie die Internetverbindung und versuchen Sie es erneut.</string>
 </resources>

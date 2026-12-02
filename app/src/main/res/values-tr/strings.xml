@@ -2101,4 +2101,8 @@
     <string name="play_again">Tekrar Oyna</string>
     <string name="speed_compare_game">Hızlı Karşılaştırma</string>
     <string name="true_false_game">Doğru mu Yanlış mı?</string>
+    <!-- shown once after the server says the login is no longer valid (the app logged out on its own) -->
+    <string name="session_expired">Oturumun kapandı. İlerlemeni kaydetmeye devam etmek için tekrar giriş yap.</string>
+    <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
+    <string name="result_not_saved">Sonucun kaydedilemedi. İnternet bağlantını kontrol edip tekrar dene.</string>
 </resources>

@@ -102,6 +102,8 @@ fun CCMPlayRoute(
         if (uiState.isLoading) {
             Loader()
         }
+        // the answer is being sent: Back would close the screen and cancel the upload (the result was lost)
+        androidx.activity.compose.BackHandler(enabled = uiState.isLoading) { }
 
         if (uiState.isShowCompletePopup) {
             CCMCompleteBottomSheetCompose(
