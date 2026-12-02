@@ -4,6 +4,7 @@ import com.jigar.me.data.api.ExamApi
 import com.jigar.me.data.api.StudentApi
 import com.jigar.me.data.local.db.abacus_all_data.AbacusAllDataDB
 import com.jigar.me.data.pref.AppPreferencesHelper
+import com.jigar.me.data.local.ReportHistoryStore
 import com.jigar.me.ui.jetpack.api.repository.DefaultExamNewRepository
 import com.jigar.me.ui.jetpack.api.repository.ExamNewRepository
 import com.jigar.me.ui.view.home.screens.home.repository.AbacusRepository
@@ -25,6 +26,6 @@ object ViewModelComponentsModule {
 
     @Provides
     @ViewModelScoped
-    fun provideExamNewRepository(remote: ExamApi, abacusAllDataDB : AbacusAllDataDB, prefs: AppPreferencesHelper): ExamNewRepository =
-        DefaultExamNewRepository(remote = remote, abacusAllDataDB = abacusAllDataDB, prefs = prefs)
+    fun provideExamNewRepository(remote: ExamApi, abacusAllDataDB : AbacusAllDataDB, prefs: AppPreferencesHelper, historyStore: ReportHistoryStore): ExamNewRepository =
+        DefaultExamNewRepository(remote = remote, abacusAllDataDB = abacusAllDataDB, prefs = prefs, historyStore = historyStore)
 }

@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.common_ui.dialogs
 
 import androidx.compose.material.icons.Icons
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Star
@@ -110,7 +111,7 @@ fun CustomPopupView(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.5f)),
+            .abFullScreenScrim(Color.Black.copy(alpha = 0.5f)),
         contentAlignment = position
     ) {
         val screenWidthDp = with(LocalDensity.current) {

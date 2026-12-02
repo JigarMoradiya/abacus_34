@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.math_game_zone.speed_compare.duel
 
 import androidx.compose.animation.animateColorAsState
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -274,7 +275,7 @@ private fun DuelResultOverlay(p1: Int, p2: Int, onPlayAgain: () -> Unit, onBack:
     LaunchedEffect(Unit) { delay(1000); enabled = true }
 
     Box(
-        modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)),
+        modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)),
         contentAlignment = Alignment.Center
     ) {
         // The duel has no star rating, so the shared card shows its three ghost stars.

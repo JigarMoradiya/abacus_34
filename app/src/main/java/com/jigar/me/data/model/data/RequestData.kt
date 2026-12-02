@@ -116,4 +116,16 @@ data class FcmTokenRequest(
     @SerializedName("country") var country: String? = null,
     @SerializedName("language") var language: String? = null,
     @SerializedName("is_premium") var is_premium: Boolean? = null,
+    // the app's version name ("16.0.8"), for the admin student list
+    @SerializedName("app_version") var app_version: String? = null,
+)
+
+// PUT student/progress: the parts of the progress summary that changed since the last send (null parts are left out
+// of the body). Shown on the admin's student report. See ProgressSummary for the shapes.
+data class ProgressRequest(
+    @SerializedName("learning_path") var learning_path: Map<String, Any>? = null,
+    @SerializedName("streak") var streak: Map<String, Any>? = null,
+    @SerializedName("games") var games: Map<String, Any>? = null,
+    @SerializedName("usage") var usage: Map<String, Int>? = null,
+    @SerializedName("app_version") var app_version: String? = null,
 )

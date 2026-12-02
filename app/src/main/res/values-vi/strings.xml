@@ -1163,6 +1163,7 @@
     <string name="preview_of_theme">Xem trước giao diện</string>
     <string name="txtCancel">Hủy</string>
     <string name="txt_setting_7_rods_mode">Bàn tính 7 thanh</string>
+    <string name="txt_setting_division_sign">Dấu chia</string>
     <string name="txt_setting_display_abacus_number">Hiển thị số hiện tại</string>
     <string name="txt_setting_display_help_message">Hiển thị gợi ý</string>
     <string name="txt_setting_hintsound">Đọc to phép tính</string>

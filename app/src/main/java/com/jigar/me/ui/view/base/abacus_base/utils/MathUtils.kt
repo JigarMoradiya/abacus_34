@@ -9,14 +9,17 @@ import kotlin.math.tan
 import kotlin.text.iterator
 
 object MathUtils{
+    /** For showing a question in result lists: spaces around the signs, and the division sign the parent picked (÷ or :). */
     fun formatQuestionSpace(question: String): String {
-        return question
+        return com.jigar.me.ui.view.ab.AbDivisionSign.show(question
             .replace("x", " x ")
             .replace("×", " x ")
-            .replace("/", " ÷ ")
+            .replace("/", "÷") // "84/7" from the server: one sign, then spaced once below
             .replace("÷", " ÷ ")
             .replace("+", " + ")
             .replace("-", " - ")
+            // exercise questions already have spaces ("516 ÷ 3"): one space each side, never two
+            .replace(Regex(" {2,}"), " "))
     }
     fun formatQuestion(question: String): String {
         return question

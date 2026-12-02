@@ -156,7 +156,8 @@ internal fun AbPopupLayer(
             Modifier
                 .fillMaxSize()
                 .abScrimEntrance(shown)
-                .background(scrim ?: colors.overlayScrim)
+                // the whole screen, the safe area too (the cutout strip stayed bright)
+                .abFullScreenScrim(scrim ?: colors.overlayScrim)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { if (dismissOnScrimTap) onScrimTap?.invoke() },
         )
         content(layerWidth, layerHeight, shown)

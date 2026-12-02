@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.math_game_zone.merge2048
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameCharacter
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameButton
 
@@ -217,7 +218,7 @@ private fun Merge2048PopupCard(accent: Color, width: Dp, s: Float, content: @Com
 private fun MilestonePopup(value: Int, nextTarget: Int, s: Float, accent: Color, onContinue: () -> Unit) {
     val colors = LocalAbColors.current
     val screenW = LocalConfiguration.current.screenWidthDp.dp
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         Box(modifier = Modifier.abPopIn()) {
             Merge2048PopupCard(accent = accent, width = minOf(screenW * 0.6f, (580f * s).dp), s = s) {
                 Column(
@@ -246,7 +247,7 @@ private fun MilestonePopup(value: Int, nextTarget: Int, s: Float, accent: Color,
 private fun ResumePopup(s: Float, accent: Color, onContinue: () -> Unit, onNew: () -> Unit) {
     val colors = LocalAbColors.current
     val screenW = LocalConfiguration.current.screenWidthDp.dp
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         Box(modifier = Modifier.abPopIn()) {
             Merge2048PopupCard(accent = accent, width = minOf(screenW * 0.55f, (520f * s).dp), s = s) {
                 Column(
@@ -414,7 +415,7 @@ private fun ResultOverlay(score: Int, didWin: Boolean, highest: Int, goal: Int, 
     var enabled by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(1000); enabled = true }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         LaunchedEffect(Unit) { if (starCount >= 2) AudioPlayerManager.playSoundClap() else AudioPlayerManager.playSoundWin() }
         // "Candy Pop" celebration card from the shared kit.
         GameResultCard(

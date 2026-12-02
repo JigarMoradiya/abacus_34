@@ -195,7 +195,7 @@ private fun EquationMatchPreviewCard(i: Int, t: Float, s: Float) {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            txt,
+            com.jigar.me.ui.view.ab.AbDivisionSign.show(txt),
             style = AbTypography.fixed(20f * s, FontWeight.Black).copy(
                 shadow = Shadow(face.abDarkened(0.5f).copy(alpha = 0.55f), Offset(0f, 3f), 0f)
             ),

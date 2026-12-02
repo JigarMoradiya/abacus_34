@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.math_game_zone.number_detective
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameCharacter
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameButton
 
@@ -500,7 +501,7 @@ private fun ResultOverlay(state: NumberDetectiveUiState, best: Int, onPlayAgain:
     var enabled by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(1000); enabled = true }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         LaunchedEffect(Unit) { if (stars >= 2) AudioPlayerManager.playSoundClap() else AudioPlayerManager.playSoundWin() }
         GameResultCard(
             title = stringResource(if (stars >= 2) R.string.balloon_great_job else R.string.good_try),

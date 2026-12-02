@@ -1156,8 +1156,8 @@ private fun WeeklyReportCard(stats: WeeklySummaryManager.WeeklyStats, onClick: (
         horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens6)
     ) {
         Text("📊", fontSize = (11 * s).sp)
-        // the title and its line below sit close: Baloo's line box leaves a band between two lines
-        Column(verticalArrangement = Arrangement.spacedBy((-3).dp * s)) {
+        // the title and its line below sit close: Baloo's line box leaves a band between two lines (gap measured to match iOS)
+        Column(verticalArrangement = Arrangement.spacedBy((-4.5f).dp * s)) {
             Text(
                 text = stringResource(R.string.home_week_title),
                 color = colors.textPrimary.copy(alpha = 0.85f),

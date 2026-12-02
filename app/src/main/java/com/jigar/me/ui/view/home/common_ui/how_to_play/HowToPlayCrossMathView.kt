@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.common_ui.how_to_play
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameButton
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -52,7 +53,7 @@ fun HowToPlayCrossMathView(
     val accentColors = getButtonColors(ButtonType.ORANGE)
 
     Box(
-        modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)).padding(AppDimens.Dimens16),
+        modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)).padding(AppDimens.Dimens16),
         contentAlignment = Alignment.Center
     ) {
         Box(
@@ -78,7 +79,7 @@ fun HowToPlayCrossMathView(
                     item { CmBullet(stringResource(R.string.htp_cross_math_3)) }
                     item { CmBullet(stringResource(R.string.htp_cross_math_4)) }
                     item { CmBullet(stringResource(R.string.htp_cross_math_5)) }
-                    item { CmBullet(stringResource(R.string.htp_cross_math_6)) }
+                    item { CmBullet(com.jigar.me.ui.view.ab.AbDivisionSign.show(stringResource(R.string.htp_cross_math_6))) }
                     item { CmBullet(stringResource(R.string.htp_cross_math_7)) }
                     item { CmBullet(stringResource(R.string.htp_cross_math_8)) }
                     item { CmBullet(stringResource(R.string.htp_cross_math_9)) }

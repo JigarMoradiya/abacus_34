@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.math_game_zone.number_snake
 
 import androidx.compose.ui.platform.LocalConfiguration
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -472,7 +473,7 @@ private fun ResultOverlay(
     var enabled by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(1000); enabled = true }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         LaunchedEffect(Unit) { if (stars >= 2) AudioPlayerManager.playSoundClap() else AudioPlayerManager.playSoundWin() }
         // "Candy Pop" celebration card: the shared glossy accent panel with the bouncing badge, stars and confetti.
         GameResultCard(

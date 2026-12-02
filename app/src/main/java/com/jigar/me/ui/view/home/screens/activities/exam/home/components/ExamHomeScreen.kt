@@ -102,7 +102,7 @@ fun ExamHomeScreen(
                 )
                 AbSelectCard(
                     compact = true,
-                    title = stringResource(R.string.Division), symbol = "÷", accent = ColorPink,
+                    title = stringResource(R.string.Division), symbol = com.jigar.me.ui.view.ab.AbDivisionSign.sign, accent = ColorPink,
                     isSelected = uiState.isDivisionSelected, isLocked = !isSubscribed, width = ActivityDimens.examTypeCardWidth,
                     onClick = { if (isSubscribed) viewModel.updateValues(AppConstants.EXAM.isDivisionSelected, !uiState.isDivisionSelected) else onLockedClick() },
                 )

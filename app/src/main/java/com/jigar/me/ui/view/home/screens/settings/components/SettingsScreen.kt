@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.PanToolAlt
@@ -23,6 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.jigar.me.R
 import com.jigar.me.data.local.data.DeviceInfo
+import com.jigar.me.ui.view.ab.AbDivisionSign
+import com.jigar.me.ui.view.ab.AbSettingRow
+import com.jigar.me.ui.view.ab.AbSignChoice
 import com.jigar.me.ui.view.ab.AbThemeController
 import com.jigar.me.ui.view.ab.AbThemeMode
 import com.jigar.me.ui.view.home.screens.settings.viewmodels.SettingUiState
@@ -114,7 +118,16 @@ fun SettingsScreen(
                         stringResource(R.string.settings_dark_mode),
                         AbThemeController.mode == AbThemeMode.Dark
                     ) { AbThemeController.set(if (it) AbThemeMode.Dark else AbThemeMode.Light) }
-                )
+                ),
+                // ÷ or : (German schools write 84 : 7). Follows the app language until a parent picks one.
+                extra = {
+                    AbSettingRow(
+                        label = stringResource(R.string.txt_setting_division_sign),
+                        icon = Icons.Outlined.Calculate,
+                    ) {
+                        AbSignChoice(AbDivisionSign.signs, AbDivisionSign.sign) { AbDivisionSign.set(it) }
+                    }
+                }
             )
 
             ToggleSection(

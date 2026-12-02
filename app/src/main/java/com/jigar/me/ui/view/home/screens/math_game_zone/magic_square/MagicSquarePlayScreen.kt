@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.math_game_zone.magic_square
 
 import androidx.compose.ui.platform.LocalConfiguration
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameCharacter
 
@@ -437,7 +438,7 @@ private fun ResultOverlay(score: Int, puzzlesSolved: Int, bestScore: Int, onPlay
     var enabled by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(1000); enabled = true }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         LaunchedEffect(Unit) { if (starCount >= 2) AudioPlayerManager.playSoundClap() else AudioPlayerManager.playSoundWin() }
         GameResultCard(
             title = str(R.string.balloon_great_job),

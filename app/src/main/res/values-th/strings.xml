@@ -1163,6 +1163,7 @@
     <string name="preview_of_theme">ตัวอย่างธีม</string>
     <string name="txtCancel">ยกเลิก</string>
     <string name="txt_setting_7_rods_mode">ลูกคิด 7 แกน</string>
+    <string name="txt_setting_division_sign">เครื่องหมายหาร</string>
     <string name="txt_setting_display_abacus_number">แสดงตัวเลขปัจจุบัน</string>
     <string name="txt_setting_display_help_message">แสดงคำใบ้</string>
     <string name="txt_setting_hintsound">อ่านโจทย์ออกเสียง</string>

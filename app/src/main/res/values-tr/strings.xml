@@ -1197,6 +1197,7 @@
     <string name="preview_of_theme">Tema önizlemesi</string>
     <string name="txtCancel">İptal</string>
     <string name="txt_setting_7_rods_mode">7 çubuklu abaküs</string>
+    <string name="txt_setting_division_sign">Bölme işareti</string>
     <string name="txt_setting_display_abacus_number">Mevcut sayıyı göster</string>
     <string name="txt_setting_display_help_message">Yardım ipucunu göster</string>
     <string name="txt_setting_hintsound">Toplamları sesli oku</string>

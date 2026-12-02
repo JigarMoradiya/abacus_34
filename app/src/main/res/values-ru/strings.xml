@@ -1265,6 +1265,7 @@
     <string name="preview_of_theme">Предпросмотр темы</string>
     <string name="txtCancel">Отмена</string>
     <string name="txt_setting_7_rods_mode">Абакус с 7 спицами</string>
+    <string name="txt_setting_division_sign">Знак деления</string>
     <string name="txt_setting_display_abacus_number">Показывать текущее число</string>
     <string name="txt_setting_display_help_message">Показывать подсказку</string>
     <string name="txt_setting_hintsound">Озвучивать примеры</string>

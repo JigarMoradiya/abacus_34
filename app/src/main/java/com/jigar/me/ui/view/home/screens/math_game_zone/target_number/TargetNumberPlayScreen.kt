@@ -141,7 +141,7 @@ fun TargetNumberPlayScreen(
                                 state.message?.let {
                                     Spacer(Modifier.height(Dimens8))
                                     Text(
-                                        it.asString(),
+                                        com.jigar.me.ui.view.ab.AbDivisionSign.show(it.asString()),
                                         style = AbTypography.fixed(22f * s, FontWeight.ExtraBold),
                                         color = colors.accentGreenInk
                                     )
@@ -149,7 +149,7 @@ fun TargetNumberPlayScreen(
                                 Spacer(Modifier.height(ToolbarIconSize))
                             } else {
                                 Text(
-                                    state.currentExpression.ifEmpty { " " },
+                                    com.jigar.me.ui.view.ab.AbDivisionSign.show(state.currentExpression).ifEmpty { " " },
                                     style = AbTypography.fixed(20f * s, FontWeight.Black),
                                     color = colors.brandPrimary,
                                     modifier = Modifier.fillMaxWidth().abBounce(state.currentExpression, 1.12f),
@@ -185,7 +185,7 @@ fun TargetNumberPlayScreen(
                                 Row(horizontalArrangement = Arrangement.spacedBy(if (DeviceInfo.isTablet)AppDimens.Dimens10 else AppDimens.Dimens6)) {
                                     state.allowedOps.forEachIndexed { idx, op ->
                                         TargetNumberOpKey(
-                                            symbol = op.symbol,
+                                            symbol = com.jigar.me.ui.view.ab.AbDivisionSign.show(op.symbol),
                                             face = targetNumberOpFace(op, colors.accentGreen, colors.accentOrange, colors.accentPurple, colors.brandSecondary),
                                             size = AppDimens.Dimens48,
                                             // The ViewModel keeps the chosen sign to itself; the live expression ends with it ("8 +").
@@ -224,7 +224,7 @@ fun TargetNumberPlayScreen(
                         if (state.isSolvedCorrect != true){
                             state.message?.let {
                                 Text(
-                                    text = it.asString(),
+                                    text = com.jigar.me.ui.view.ab.AbDivisionSign.show(it.asString()),
                                     style = AbTypography.fixed(16f * s, FontWeight.Bold),
                                     color = if (colors.isDark) colors.danger else colors.danger.abReadable(4.5f),
                                     textAlign = TextAlign.Center,
@@ -346,7 +346,7 @@ fun StepsLogSection(
 
                     // Every finished step is a green pill that pops in.
                     Text(
-                        text = step,
+                        text = com.jigar.me.ui.view.ab.AbDivisionSign.show(step),
                         style = AbTypography.fixed(18f * s, FontWeight.Bold),
                         color = colors.textPrimary,
                         modifier = Modifier

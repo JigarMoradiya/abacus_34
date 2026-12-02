@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.math_game_zone.missing_operator
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameCharacter
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameButton
 
@@ -184,7 +185,7 @@ fun MissingOperatorPlayScreen(
 
                     Row(horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens20)) {
                         state.round.options.forEach { op ->
-                            OperatorButton(op.symbol, opButtonState(op, state.revealed, state.round.answer, state.chosen), s) {
+                            OperatorButton(com.jigar.me.ui.view.ab.AbDivisionSign.show(op.symbol), opButtonState(op, state.revealed, state.round.answer, state.chosen), s) {
                                 viewModel.answer(op)
                             }
                         }
@@ -393,7 +394,7 @@ private fun EquationCard(state: MissingOperatorUiState, s: Float) {
                 .padding(horizontal = AppDimens.Dimens4)
         ) {
             MissingOperatorTile("${state.round.left}", colors.brandPrimary.abReadable(3f), s)
-            MissingOperatorSlot(state.chosen?.symbol, state.revealed, correct, s)
+            MissingOperatorSlot(state.chosen?.symbol?.let(com.jigar.me.ui.view.ab.AbDivisionSign::show), state.revealed, correct, s)
             MissingOperatorTile("${state.round.right}", colors.brandPrimary.abReadable(3f), s)
             MissingOperatorEquals(s)
             MissingOperatorTile("${state.round.result}", colors.accentPurple.abReadable(3f), s)
@@ -499,7 +500,7 @@ private fun ResultOverlay(score: Int, correctCount: Int, wrongCount: Int, bestSc
     var enabled by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(1000); enabled = true }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         LaunchedEffect(Unit) { if (starCount >= 2) AudioPlayerManager.playSoundClap() else AudioPlayerManager.playSoundWin() }
         GameResultCard(
             title = str(R.string.balloon_great_job),

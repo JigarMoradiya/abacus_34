@@ -1,0 +1,136 @@
+package com.jigar.me.utils.progress
+
+import com.jigar.me.data.pref.AppPreferencesHelper
+import com.jigar.me.utils.StreakManager
+import org.json.JSONObject
+
+/**
+ * Reads what the app keeps on the phone into the small summary the admin's student report shows. Read-only: it uses the
+ * same keys the screens write. The shapes are the same on iOS (game and tier names are shared, not the platform's own):
+ *
+ * - learning_path: `{ "level1": { "1": stars, ... "5": stars }, "level2": { "1": stars, ... "10": stars } }`
+ *   (best quiz stars 0..3, 0 = not finished; Level 2 chapter 5 has no quiz). Levels 3 and 4 save no results.
+ * - streak: `{ current, longest, last_day, active_days, shields, today_problems }`
+ * - games: `{ "<game>": { best: {tier: n}, best_time: {tier: s}, stars: {tier: n}, levels_done: {tier: n}, solved: {tier: n},
+ *   opened, last_opened } }`, only the numbers a game has (tiers: easy, medium, hard, veryHard; 4x4/6x6/9x9; grid3..grid5).
+ */
+object ProgressSummary {
+    private val LEVEL1_LESSONS = 1..5
+    private val LEVEL2_QUIZ_CHAPTERS = (1..10).filter { it != 5 }
+    private val DIFFICULTIES = listOf("easy", "medium", "hard", "veryHard")
+
+    // shared game id -> best-score key prefix (one Int per difficulty)
+    private val BEST = mapOf(
+        "speed_compare" to "speedCompareBest",
+        "balloon_pop" to "balloonMakeTenBest",
+        "true_false" to "trueFalseBest",
+        "math_bingo" to "mathBingoBest",
+        "missing_operator" to "missingOperatorBest",
+        "equation_match" to "equationMatchBest",
+        "magic_square" to "magicSquareBest",
+        "merge_2048" to "merge2048Best",
+        "place_value" to "placeValueBest",
+        "clock_master" to "clockMasterBest",
+        "number_detective" to "numberDetectiveBest",
+        "calcudoku" to "calcudokuBest",
+        "number_snake" to "numberSnakeBest",
+    )
+    // best time in seconds per difficulty (lower is better)
+    private val BEST_TIME = mapOf(
+        "calcudoku" to "calcudokuBestTime",
+        "number_snake" to "numberSnakeBestTime",
+    )
+    // 50-level roadmaps: a CSV of stars (0..3) per difficulty
+    private val STARS = mapOf(
+        "cross_math" to "crossMathStars",
+        "number_path" to "numberPathStars",
+        "kakuro" to "kakuroStars",
+    )
+    // solved-puzzle counters: shared tier name -> this app's tier key
+    private val SOLVED = mapOf(
+        "target_number" to ("targetNumberSolved" to DIFFICULTIES.associateWith { it }),
+        "math_pyramid" to ("mathPyramidSolved" to DIFFICULTIES.associateWith { it }),
+        "sudoku" to ("sudokuSolved" to mapOf("4x4" to "FOUR", "6x6" to "SIX", "9x9" to "NINE")),
+        "number_sequence_puzzle" to ("numberSequenceSolved" to mapOf("grid3" to "grid3", "grid4" to "grid4", "grid5" to "grid5")),
+    )
+
+    fun learningPath(prefs: AppPreferencesHelper): Map<String, Any> = mapOf(
+        "level1" to LEVEL1_LESSONS.associate { it.toString() to int(prefs, "l1_quiz_stars_$it") },
+        "level2" to LEVEL2_QUIZ_CHAPTERS.associate { it.toString() to int(prefs, "l2_quiz_stars_$it") },
+    )
+
+    fun streak(prefs: AppPreferencesHelper): Map<String, Any> {
+        val data = StreakManager.read(prefs)
+        return mapOf(
+            "current" to StreakManager.displayStreak(prefs),
+            "longest" to data.longestStreak,
+            "last_day" to data.lastActivityDate,
+            "active_days" to data.totalActiveDays,
+            "shields" to data.shields,
+            "today_problems" to StreakManager.todayProblems(prefs),
+        )
+    }
+
+    fun games(prefs: AppPreferencesHelper): Map<String, Any> {
+        val games = sortedMapOf<String, MutableMap<String, Any>>()
+        fun game(id: String) = games.getOrPut(id) { mutableMapOf() }
+        fun tiers(map: Map<String, Int>) = map.filterValues { it > 0 }
+
+        BEST.forEach { (id, prefix) ->
+            tiers(DIFFICULTIES.associateWith { int(prefs, "${prefix}_$it") }).takeIf { it.isNotEmpty() }?.let { game(id)["best"] = it }
+        }
+        BEST_TIME.forEach { (id, prefix) ->
+            tiers(DIFFICULTIES.associateWith { int(prefs, "${prefix}_$it") }).takeIf { it.isNotEmpty() }?.let { game(id)["best_time"] = it }
+        }
+        STARS.forEach { (id, prefix) ->
+            val levels = DIFFICULTIES.associateWith { tier ->
+                prefs.getCustomParam("${prefix}_$tier", "").split(",").mapNotNull { it.trim().toIntOrNull() }
+            }
+            tiers(levels.mapValues { (_, stars) -> stars.sum() }).takeIf { it.isNotEmpty() }?.let { game(id)["stars"] = it }
+            tiers(levels.mapValues { (_, stars) -> stars.count { it > 0 } }).takeIf { it.isNotEmpty() }?.let { game(id)["levels_done"] = it }
+        }
+        SOLVED.forEach { (id, keyAndTiers) ->
+            val (prefix, tierKeys) = keyAndTiers
+            tiers(tierKeys.mapValues { (_, own) -> int(prefs, "${prefix}_$own") }).takeIf { it.isNotEmpty() }?.let { game(id)["solved"] = it }
+        }
+        GameOpenStats.read(prefs).forEach { (id, stat) ->
+            game(id)["opened"] = stat.first
+            if (stat.second.isNotEmpty()) game(id)["last_opened"] = stat.second
+        }
+        return games
+    }
+
+    // an Int pref that may be missing or (from an older build) of another type
+    private fun int(prefs: AppPreferencesHelper, key: String): Int = try {
+        prefs.getCustomParamInt(key, 0)
+    } catch (e: ClassCastException) {
+        prefs.getCustomParam(key, "0").toIntOrNull() ?: 0
+    }
+}
+
+/**
+ * How often each Game Zone game was opened and the last day, under one key: `{ "<game>": { "n": count, "d": "yyyy-MM-dd" } }`.
+ * Written when a game card is tapped (MathGameZoneViewModel.recordPlay). Game ids are the shared lower-case names.
+ */
+object GameOpenStats {
+    private const val KEY = "gameZoneOpenStats"
+
+    fun noteOpened(prefs: AppPreferencesHelper, game: String, day: String) {
+        val json = try { JSONObject(prefs.getCustomParam(KEY, "{}").ifBlank { "{}" }) } catch (e: Exception) { JSONObject() }
+        val entry = json.optJSONObject(game) ?: JSONObject()
+        entry.put("n", entry.optInt("n", 0) + 1)
+        entry.put("d", day)
+        json.put(game, entry)
+        prefs.setCustomParam(KEY, json.toString())
+    }
+
+    fun read(prefs: AppPreferencesHelper): Map<String, Pair<Int, String>> = try {
+        val json = JSONObject(prefs.getCustomParam(KEY, "{}").ifBlank { "{}" })
+        json.keys().asSequence().associateWith { id ->
+            val entry = json.optJSONObject(id)
+            (entry?.optInt("n", 0) ?: 0) to (entry?.optString("d", "") ?: "")
+        }
+    } catch (e: Exception) {
+        emptyMap()
+    }
+}

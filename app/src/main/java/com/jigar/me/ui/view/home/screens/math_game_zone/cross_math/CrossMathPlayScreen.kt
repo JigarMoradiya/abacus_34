@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.math_game_zone.cross_math
 
 import androidx.compose.animation.core.Animatable
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -623,7 +624,7 @@ private fun ResultOverlay(
     var enabled by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(1000); enabled = true }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().abFullScreenScrim(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
         // Finishing a Cross Math level is always a win — always celebrate.
         LaunchedEffect(Unit) { if (stars >= 2) AudioPlayerManager.playSoundClap() else AudioPlayerManager.playSoundWin() }
         // "Candy Pop" celebration card: the shared glossy accent panel with the bouncing badge, stars and confetti.

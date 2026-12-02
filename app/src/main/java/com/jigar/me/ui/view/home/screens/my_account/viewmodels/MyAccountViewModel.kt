@@ -10,6 +10,7 @@ import com.jigar.me.ui.jetpack.api.GetStatisticsUseCase
 import com.jigar.me.ui.jetpack.core.StatefulViewModel
 import com.jigar.me.utils.AppConstants
 import com.jigar.me.utils.fcm.FcmTokenManager
+import com.jigar.me.data.local.ReportHistoryStore
 import com.revenuecat.purchases.Purchases
 import com.revenuecat.purchases.awaitRestore
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,6 +25,7 @@ class MyAccountViewModel @Inject constructor(
     private val pref: AppPreferencesHelper,
     private val dbRepository: DBRepository,
     private val fcmTokenManager: FcmTokenManager,
+    private val historyStore: ReportHistoryStore,
 ) : StatefulViewModel<MyAccountUiState>() {
 
     override val TAG = "MyAccountViewModel"
@@ -70,6 +72,8 @@ class MyAccountViewModel @Inject constructor(
         fcmTokenManager.clearOnLogout()
         pref.clearPref()
         viewModelScope.launch { dbRepository.deleteSetProgress() }
+        // the History copy belongs to this student
+        viewModelScope.launch { historyStore.clear() }
         Purchases.sharedInstance.logOut()
     }
     private fun getStatistics() = viewModelScope.launch {

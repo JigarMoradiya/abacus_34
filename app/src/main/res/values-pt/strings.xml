@@ -1231,6 +1231,7 @@
     <string name="preview_of_theme">Prévia do tema</string>
     <string name="txtCancel">Cancelar</string>
     <string name="txt_setting_7_rods_mode">Ábaco de 7 hastes</string>
+    <string name="txt_setting_division_sign">Sinal de divisão</string>
     <string name="txt_setting_display_abacus_number">Mostrar o número atual</string>
     <string name="txt_setting_display_help_message">Mostrar a dica de ajuda</string>
     <string name="txt_setting_hintsound">Ler as somas em voz alta</string>

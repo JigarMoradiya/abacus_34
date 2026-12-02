@@ -128,7 +128,7 @@ fun MissingOperatorHomeScreen(
 
             // Animated operator signs bobbing in a wave — fills the space + hints the choices
             Row(horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens12), verticalAlignment = Alignment.CenterVertically) {
-                listOf("+", "−", "×", "÷").forEachIndexed { index, sym ->
+                listOf("+", "−", "×", com.jigar.me.ui.view.ab.AbDivisionSign.sign).forEachIndexed { index, sym ->
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier

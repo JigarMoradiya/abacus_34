@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.math_game_zone.balloon_pop
 
 import androidx.compose.foundation.background
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -260,7 +261,7 @@ private fun ResultOverlay(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.5f)),
+            .abFullScreenScrim(Color.Black.copy(alpha = 0.5f)),
         contentAlignment = Alignment.Center
     ) {
         LaunchedEffect(Unit) { if (starCount >= 2) AudioPlayerManager.playSoundClap() else AudioPlayerManager.playSoundWin() }

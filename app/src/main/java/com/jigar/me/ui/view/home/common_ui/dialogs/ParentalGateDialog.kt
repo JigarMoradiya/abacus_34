@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.common_ui.dialogs
 
 import androidx.compose.animation.core.Animatable
+import com.jigar.me.ui.view.ab.abFullScreenScrim
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -87,7 +88,7 @@ fun ParentalGateDialog(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.55f)),
+            .abFullScreenScrim(Color.Black.copy(alpha = 0.55f)),
         contentAlignment = Alignment.Center
     ) {
         Column(

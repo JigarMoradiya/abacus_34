@@ -119,6 +119,7 @@ class HomeActivity : AppCompatActivity() {   // AppCompat so the chosen app lang
         if (savedInstanceState == null) handleNotificationIntent(intent)
         logDeviceQualifiers(this)
         AbThemeController.init(preferences)
+        com.jigar.me.ui.view.ab.AbDivisionSign.init(preferences)
         // A language change creates this screen again. Until its first frame is drawn the window shows its own background, which was the
         // theme's near-white (a white flash): paint it with the sky the screens draw instead, in the mode the person chose.
         val sky = AbWorld.Meadow.windowSky(if (AbThemeController.mode == AbThemeMode.Dark) AbColors.Dark else AbColors.Light)

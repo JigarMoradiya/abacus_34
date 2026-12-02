@@ -1197,6 +1197,7 @@
     <string name="preview_of_theme">थीम का प्रीव्यू</string>
     <string name="txtCancel">रद्द करें</string>
     <string name="txt_setting_7_rods_mode">7 छड़ वाला अबेकस</string>
+    <string name="txt_setting_division_sign">भाग का चिह्न</string>
     <string name="txt_setting_display_abacus_number">मौजूदा संख्या दिखाएँ</string>
     <string name="txt_setting_display_help_message">संकेत दिखाएँ</string>
     <string name="txt_setting_hintsound">जोड़-घटाव बोलकर सुनाएँ</string>

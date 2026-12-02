@@ -155,7 +155,7 @@ private fun ExamQuestion(uiState: ExamPlayUiState, viewModel: ExamPlayViewModel)
             // ---------- Question ----------
             if (question.queType == MainQuestionType.question.name) {
                 Text(
-                    text = "${question.que} = ?",
+                    text = "${com.jigar.me.ui.view.ab.AbDivisionSign.show(question.que)} = ?",
                     style = questionStyle,
                     color = colors.textPrimary,
                     textAlign = TextAlign.Center,
@@ -169,7 +169,7 @@ private fun ExamQuestion(uiState: ExamPlayUiState, viewModel: ExamPlayViewModel)
 
                     if (!left.isNullOrEmpty()) {
                         Text(
-                            text = left,
+                            text = com.jigar.me.ui.view.ab.AbDivisionSign.show(left),
                             style = questionStyle,
                             color = colors.textPrimary,
                             textAlign = TextAlign.Center,
@@ -202,7 +202,7 @@ private fun ExamQuestion(uiState: ExamPlayUiState, viewModel: ExamPlayViewModel)
 
                     if (!right.isNullOrEmpty()) {
                         Text(
-                            text = right,
+                            text = com.jigar.me.ui.view.ab.AbDivisionSign.show(right),
                             style = questionStyle,
                             color = colors.textPrimary,
                             textAlign = TextAlign.Center,
