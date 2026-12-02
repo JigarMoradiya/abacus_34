@@ -125,8 +125,6 @@
 # Home offer config from Remote Config JSON (`home_offer`) -- same trap as above:
 # R8 field renaming would leave every field null and the offer permanently disabled.
 -keepclassmembers class com.jigar.me.utils.HomeOfferConfig { *; }
-# purchase reports kept on the phone until the server has them (read back with Gson)
--keepclassmembers class com.jigar.me.utils.PurchaseReportQueue$Pending { *; }
 
 ##---------------Suppress irrelevant warnings--------##
 -dontwarn sun.misc.Unsafe

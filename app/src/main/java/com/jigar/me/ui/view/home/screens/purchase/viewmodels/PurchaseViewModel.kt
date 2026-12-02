@@ -5,12 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.jigar.me.R
-import com.jigar.me.data.model.data.GooglePurchasedPlanRequest
 import com.jigar.me.data.model.data.PlanAssignFromAdminData
-import com.jigar.me.data.model.data.PurchasedPlanCheckRequest
 import com.jigar.me.data.pref.AppPreferencesHelper
 import com.jigar.me.ui.jetpack.core.StatefulViewModel
-import com.jigar.me.ui.view.home.screens.home.repository.AbacusRepository
 import com.jigar.me.utils.AppConstants
 import com.jigar.me.utils.BiggestOffer
 import com.jigar.me.utils.CommonUtils
@@ -35,7 +32,6 @@ import com.revenuecat.purchases.awaitOfferings
 import com.revenuecat.purchases.awaitCustomerInfo
 import com.revenuecat.purchases.awaitPurchase
 import com.revenuecat.purchases.awaitRestore
-import com.revenuecat.purchases.models.StoreTransaction
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -47,8 +43,6 @@ import com.jigar.me.utils.RemoteText
 @HiltViewModel
 class PurchaseViewModel @Inject constructor(
     private val prefManager: AppPreferencesHelper,
-    private val abacusRepository: AbacusRepository,
-    private val purchaseReports: com.jigar.me.utils.PurchaseReportQueue,
 ) : StatefulViewModel<PurchaseUiState>() {
 
     override val TAG = "PurchaseViewModel"
@@ -315,7 +309,6 @@ class PurchaseViewModel @Inject constructor(
                         "price" to (selected.price_amount_micros?.div(1_000_000.0) ?: 0.0),
                         "currency" to selected.rcPackage.product.price.currencyCode
                     )
-                    submitToServer(result.storeTransaction, selected)
                     updateState_ { copy(isPurchasing = false, purchaseSuccess = true) }
                     loadData()
                 } else {
@@ -362,7 +355,6 @@ class PurchaseViewModel @Inject constructor(
                 if (info != null) RevenueCatHelper.update(info)
                 if (info?.entitlements["premium"]?.isActive == true) {
                     AppAnalytics.log(AppAnalytics.PURCHASE_COMPLETED, *extra, "price" to offer.priceMicros / 1_000_000.0, "currency" to offer.currencyCode)
-                    submitToServer(result.purchase.orderId, result.purchase.purchaseTime, selected, offer.priceMicros / 1_000_000.0, offer.currencyCode)
                     updateState_ { copy(isPurchasing = false, purchaseSuccess = true) }
                     loadData()
                 } else {
@@ -393,34 +385,6 @@ class PurchaseViewModel @Inject constructor(
                 AppAnalytics.log(AppAnalytics.PURCHASE_FAILED, *extra, "error_code" to result.code)
                 updateState_ { copy(isPurchasing = false, message = if (result.code == 2 || result.code == -1) R.string.purchase_network else R.string.something_went_wrong) }
             }
-        }
-    }
-
-    private fun submitToServer(transaction: StoreTransaction?, plan: RcPlanItem) =
-        submitToServer(
-            transaction?.orderId, transaction?.purchaseTime, plan,
-            plan.price_amount_micros?.div(1_000_000.0) ?: 0.0, plan.rcPackage.product.price.currencyCode ?: ""
-        )
-
-    private fun submitToServer(orderId: String?, purchaseTime: Long?, plan: RcPlanItem, price: Double, currency: String) {
-        run {
-            val request = PurchasedPlanCheckRequest(
-                arrayListOf(
-                    GooglePurchasedPlanRequest(
-                        google_plan_id = plan.sku,
-                        google_order_id = orderId ?: "",
-                        is_lifetime_plan = plan.sku.contains("all"),
-                        is_all_feature = true,
-                        start_date = purchaseTime ?: 0L,
-                        end_date = 0L,
-                        purchase_price = price,
-                        purchase_currency = currency,
-                        no_of_renewals = 0
-                    )
-                )
-            )
-            // sent outside this screen (closing the paywall cancelled it), kept and sent again when it fails
-            purchaseReports.report(request)
         }
     }
 

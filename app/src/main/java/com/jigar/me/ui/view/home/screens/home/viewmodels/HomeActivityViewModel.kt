@@ -35,14 +35,12 @@ class HomeActivityViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val prefs: AppPreferencesHelper,
     private val postLoginHandler: PostLoginHandler,
-    purchaseReports: com.jigar.me.utils.PurchaseReportQueue,
 ) : ViewModel() {
 
     private val _isPurchasedFlow = MutableStateFlow(CommonUtils.checkPurchaseForExerciseExamCCM(prefs))
     val isPurchasedFlow: StateFlow<Boolean> = _isPurchasedFlow.asStateFlow()
 
     init {
-        purchaseReports.retryPending()   // purchase reports the server did not get yet (offline at purchase time)
         // React to ANY RC customer info update — covers app init, login, restore, and RC listener
         viewModelScope.launch {
             RevenueCatHelper.customerInfoFlow.collect { info ->

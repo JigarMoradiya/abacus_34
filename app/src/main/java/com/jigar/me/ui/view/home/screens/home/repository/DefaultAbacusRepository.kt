@@ -7,7 +7,6 @@ import com.jigar.me.data.api.connections.SafeApiCall
 import com.jigar.me.data.local.db.abacus_all_data.AbacusAllDataDB
 import com.jigar.me.data.model.data.AbacusAllData
 import com.jigar.me.data.model.data.FetchAbacusDataRequest
-import com.jigar.me.data.model.data.PurchasedPlanCheckRequest
 import com.jigar.me.data.model.dbtable.abacus_all_data.Abacus
 import com.jigar.me.data.model.dbtable.abacus_all_data.Category
 import com.jigar.me.data.model.dbtable.abacus_all_data.Level
@@ -30,15 +29,6 @@ class DefaultAbacusRepository @Inject constructor(
     private val prefManager: AppPreferencesHelper,
     ) : AbacusRepository, SafeApiCall {
 
-    // Submits a purchase to the server; answers SUCCESS or ERROR (PurchaseReportQueue keeps a failed one and sends it again)
-    override fun devicePurchaseVerify(params: PurchasedPlanCheckRequest): Flow<String> = emitFlow {
-        val result = runCatching { devicePurchaseVerifyApi(params) }.getOrNull()
-        val saved = result is Resource.Success && result.value.status == AppConstants.APIStatus.SUCCESS
-        return@emitFlow if (saved) AppConstants.APIStatus.SUCCESS else AppConstants.APIStatus.ERROR
-    }
-    private suspend fun devicePurchaseVerifyApi(request: PurchasedPlanCheckRequest) = safeApiCall {
-        remote.handleExistingPurchase(request)
-    }
     override fun getAbacusData(params: FetchAbacusDataRequest): Flow<Unit> = emitFlow {
         when (val result = safeApiCall { remote.getAbacusData(params) }) {
             is Resource.Success -> {
