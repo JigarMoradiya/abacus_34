@@ -1628,6 +1628,10 @@
     <string name="ws_pages">Страницы</string>
     <string name="ws_pages_premium_note">Premium: до 10 страниц в одном PDF.</string>
     <string name="ws_menu_subtitle">Печатайте и решайте дома</string>
+    <!-- m31_logout -->
+    <string name="logout_not_saved_title">Прогресс ещё не сохранён</string>
+    <string name="logout_not_saved_message">Не удалось отправить последний прогресс ребёнка. Проверьте интернет и попробуйте ещё раз. Если выйти сейчас, он будет потерян.</string>
+    <string name="logout_anyway">Всё равно выйти</string>
     <!-- m3_common_ui -->
     <string name="alert">Внимание</string>
     <string name="app_update">Новое обновление!</string>

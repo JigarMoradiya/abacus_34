@@ -1520,6 +1520,10 @@
     <string name="ws_pages">页数</string>
     <string name="ws_pages_premium_note">高级版：一个 PDF 最多 10 页。</string>
     <string name="ws_menu_subtitle">打印出来在家练习</string>
+    <!-- m31_logout -->
+    <string name="logout_not_saved_title">进度尚未保存</string>
+    <string name="logout_not_saved_message">无法发送孩子的最新进度。请检查网络后重试。如果现在退出登录，这些进度将会丢失。</string>
+    <string name="logout_anyway">仍然退出登录</string>
     <!-- m3_common_ui -->
     <string name="alert">提醒</string>
     <string name="app_update">有新版本！</string>

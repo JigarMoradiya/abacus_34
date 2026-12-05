@@ -1520,6 +1520,10 @@
     <string name="ws_pages">Số trang</string>
     <string name="ws_pages_premium_note">Premium: tối đa 10 trang trong một PDF.</string>
     <string name="ws_menu_subtitle">In ra và luyện tập tại nhà</string>
+    <!-- m31_logout -->
+    <string name="logout_not_saved_title">Tiến độ chưa được lưu</string>
+    <string name="logout_not_saved_message">Không thể gửi tiến độ mới nhất của con bạn. Hãy kiểm tra kết nối internet và thử lại. Nếu đăng xuất bây giờ, tiến độ này sẽ bị mất.</string>
+    <string name="logout_anyway">Vẫn đăng xuất</string>
     <!-- m3_common_ui -->
     <string name="alert">Thông báo</string>
     <string name="app_update">Bản cập nhật mới!</string>

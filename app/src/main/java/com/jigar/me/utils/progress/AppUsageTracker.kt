@@ -43,6 +43,18 @@ object AppUsageTracker {
         prefs.setCustomParam(KEY, JSONObject(days as Map<*, *>).toString())
     }
 
+    /** Log out: the seconds up to now are saved and the clock goes on (only while the app is on screen). */
+    fun saveStretch(prefs: AppPreferencesHelper) {
+        if (startedAt <= 0L) return
+        stop(prefs)
+        start()
+    }
+
+    /** After the log out cleared the preferences: the clock starts again from now, so the next child's time starts here. */
+    fun restartStretch() {
+        if (startedAt > 0L) startedAt = System.currentTimeMillis()
+    }
+
     /** Minutes per day for the last [count] days (days with no use are left out). */
     fun minutes(prefs: AppPreferencesHelper, count: Int = 14): Map<String, Int> {
         val oldest = day(count - 1)

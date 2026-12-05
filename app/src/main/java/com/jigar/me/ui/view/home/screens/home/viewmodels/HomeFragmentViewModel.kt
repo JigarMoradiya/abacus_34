@@ -1,5 +1,7 @@
 package com.jigar.me.ui.view.home.screens.home.viewmodels
 
+import kotlinx.coroutines.flow.drop
+import com.jigar.me.utils.progress.ProgressSyncManager
 import kotlinx.coroutines.flow.first
 import com.jigar.me.utils.AppAnalytics
 import com.jigar.me.utils.FreemiumWindow
@@ -51,6 +53,8 @@ class HomeFragmentViewModel @Inject constructor(
     init {
         viewModelScope.launch { loadHomeMenu() }
         viewModelScope.launch { checkStreak() }
+        // after a login the child's saved streak comes back a moment later: show it then
+        viewModelScope.launch { ProgressSyncManager.restored.drop(1).collect { refreshStreak() } }
         handleNotificationPermission()
         initHomeOffer()
         initStoreOffer()

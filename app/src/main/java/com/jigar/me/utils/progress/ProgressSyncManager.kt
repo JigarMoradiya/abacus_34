@@ -17,7 +17,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -40,6 +43,10 @@ import javax.inject.Singleton
  *   server does not save the new parts (rounds, Free Mode minutes, worksheets): after its reply they wait 6 hours (kept on
  *   the phone, not sent again and again).
  * - minutes per day (app and Free Mode) go at most every [MINUTES_EVERY_MS] (or on a new day).
+ * - login: the student's progress saved on the server comes back to the phone first (ChildRestore, once per login and once
+ *   after the app update); until it is back nothing is sent for them, so a phone cleared at logout never sends its empty
+ *   streak over the saved one.
+ * - Log out button: [sendAllBeforeLogout] sends everything still waiting at once and says whether the server has it all.
  * Guests are skipped. Fire-and-forget: it never throws and never shows anything.
  */
 @Singleton
@@ -50,6 +57,8 @@ class ProgressSyncManager @Inject constructor(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex()
+    // one restore at a time (login and the first send may both ask)
+    private val restoreLock = Mutex()
     // only the wait before a send (cancelled when the app goes to the back, which sends at once)
     private var pending: Job? = null
     @Volatile private var lastSentAt: Long? = null
@@ -115,9 +124,16 @@ class ProgressSyncManager @Inject constructor(
         withTimeoutOrNull(timeoutMs) { send.join() }
     }
 
-    private suspend fun syncNow(forceMinutes: Boolean = false) = mutex.withLock {
-        if (!isLoggedIn()) return@withLock
-        val student = studentId().ifEmpty { return@withLock }
+    private suspend fun syncNow(forceMinutes: Boolean = false): SyncOutcome {
+        if (!isLoggedIn() || studentId().isEmpty()) return SyncOutcome.NOTHING
+        // the saved progress first (an empty phone must not replace it); no internet: tried again next time
+        if (!restoreIfNeeded()) return SyncOutcome.FAILED
+        return mutex.withLock { sendWaiting(forceMinutes) }
+    }
+
+    private suspend fun sendWaiting(forceMinutes: Boolean): SyncOutcome {
+        if (!isLoggedIn()) return SyncOutcome.NOTHING
+        val student = studentId().ifEmpty { return SyncOutcome.NOTHING }
         val gson = Gson()
 
         val learningPath = ProgressSummary.learningPath(prefs)
@@ -143,7 +159,7 @@ class ProgressSyncManager @Inject constructor(
         if (!paused && worksheets.isNotEmpty()) check("worksheets", worksheets)
         val rounds = if (paused) emptyList() else RoundQueue.batch(RoundQueue.load(prefs), student)
 
-        if (marks.isEmpty() && rounds.isEmpty()) return@withLock
+        if (marks.isEmpty() && rounds.isEmpty()) return SyncOutcome.NOTHING
         val request = ProgressRequest(
             learning_path = learningPath.takeIf { "learning_path" in marks },
             streak = streak.takeIf { "streak" in marks },
@@ -157,19 +173,89 @@ class ProgressSyncManager @Inject constructor(
             ack = true,
         )
         lastSentAt = System.currentTimeMillis()
-        val reply = send(request) ?: return@withLock
+        val reply = send(request) ?: return SyncOutcome.FAILED
         oldServerAt = if (reply.accepted == null) System.currentTimeMillis() else null
         // saved rounds leave the phone (whoever is logged in now: they are on the server); History fetches them next time
         RoundQueue.forget(prefs, reply.roundsDone)
         if (reply.roundsDone.isNotEmpty()) historyStore.markDirty()
         // still this student (no log out meanwhile): remember what the server has
-        if (studentId() != student) return@withLock
+        if (studentId() != student) return SyncOutcome.SENT
         val stamp = "$student|${System.currentTimeMillis()}|${StreakManager.today()}"
         ProgressAck.confirmed(marks.keys.toList(), reply.accepted).forEach { part ->
             prefs.setCustomParam(KEY_SENT + part, marks.getValue(part))
             if (part == "usage") prefs.setCustomParam(KEY_USAGE_AT, stamp)
             if (part == "free_mode") prefs.setCustomParam(KEY_FREE_MODE_AT, stamp)
         }
+        return SyncOutcome.SENT
+    }
+
+    /**
+     * The Log out button: sends everything still waiting at once (every changed part, minutes too, all Level 3 / 4 rounds,
+     * 100 per call). True when the server has it all (or nothing was waiting); false when a send failed (no internet, server
+     * error): the screen asks the parent then. It runs on its own, so leaving the screen does not cut a send in half.
+     */
+    suspend fun sendAllBeforeLogout(): Boolean = scope.async {
+        synchronized(this@ProgressSyncManager) {
+            pending?.cancel()
+            pending = null
+        }
+        AppUsageTracker.saveStretch(prefs)   // the minutes up to now go too
+        // a send under way finishes first (at most 20 s)
+        withTimeoutOrNull(BUSY_WAIT_MS) { mutex.withLock { } } ?: return@async false
+        LogoutSend.run { syncNow(forceMinutes = true) }
+    }.await()
+
+    /**
+     * Login (and the first check after the app update): brings this student's progress saved on the server back to the
+     * phone, once (ChildRestore). True when it is back, or the server has nothing / does not have the address yet; false when
+     * it could not be asked (no internet, server error): it is tried again before the next send.
+     */
+    suspend fun restoreIfNeeded(): Boolean {
+        // the access token, not the logged-in flag: the same check as the iPhone
+        if (prefs.getAccessToken().isNullOrEmpty()) return false
+        val student = studentId().ifEmpty { return false }
+        if (prefs.getCustomParam(KEY_RESTORED, "") == student) return true
+        return restoreLock.withLock {
+            // brought back meanwhile by the other ask
+            if (prefs.getCustomParam(KEY_RESTORED, "") == student) return@withLock true
+            val saved = fetchSaved()
+            // still this student (no log out meanwhile)
+            if (prefs.getAccessToken().isNullOrEmpty() || studentId() != student) return@withLock false
+            when (saved) {
+                SavedProgress.Failed -> return@withLock false
+                SavedProgress.Unavailable -> Unit
+                is SavedProgress.Saved -> saved.progress?.let {
+                    ChildRestore.apply(it, PrefsChildStore(prefs), StreakManager.today(), AppConstants.Streak.milestones)
+                }
+            }
+            prefs.setCustomParam(KEY_RESTORED, student)
+            restoredFlow.value = restoredFlow.value + 1
+            true
+        }
+    }
+
+    /** Login: the saved progress comes back now, while Home opens (it shows it when it is back, see [restored]). */
+    fun restoreNow() {
+        scope.launch { restoreIfNeeded() }
+    }
+
+    /** Log out (the button or an expired login): the waits and times kept in memory go; the preferences are cleared apart. */
+    fun reset() {
+        synchronized(this) {
+            pending?.cancel()
+            pending = null
+        }
+        lastSentAt = null
+    }
+
+    // GET student/progress, at most 20 s
+    private suspend fun fetchSaved(): SavedProgress = try {
+        withTimeoutOrNull(RESTORE_TIMEOUT_MS) { SavedProgress.from(apiRepository.getProgress()) } ?: SavedProgress.Failed
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.e(TAG, "saved progress failed", e)
+        SavedProgress.Failed
     }
 
     // minutes go at most every few hours, or on a new day, or for a new student, or now (the parent report): see MinuteRule
@@ -205,8 +291,24 @@ class ProgressSyncManager @Inject constructor(
         private const val KEY_USAGE_AT = "progress_usage_sent_at"
         private const val KEY_FREE_MODE_AT = "progress_free_mode_sent_at"
         private const val KEY_OLD_SERVER_AT = "progress_old_server_at"
+        // the student whose saved progress is back on this phone (cleared at log out with the rest of the preferences)
+        private const val KEY_RESTORED = "progress_restored_for"
+        private const val RESTORE_TIMEOUT_MS = 20_000L
+        private const val BUSY_WAIT_MS = 20_000L
 
         @Volatile private var shared: ProgressSyncManager? = null
+
+        private val restoredFlow = MutableStateFlow(0)
+        /** Goes up each time a student's saved progress came back: Home reads the streak again. */
+        val restored: StateFlow<Int> get() = restoredFlow
+
+        /** The Log out button (My Account): see [sendAllBeforeLogout]. */
+        suspend fun sendAllBeforeLogout(): Boolean = shared?.sendAllBeforeLogout() ?: true
+
+        /** Log out: see [reset]. */
+        fun resetAfterLogout() {
+            shared?.reset()
+        }
 
         /** From a screen: asks for a (throttled) check. */
         fun ask() {

@@ -1,0 +1,207 @@
+package com.jigar.me.utils.progress
+
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import com.jigar.me.data.model.MainAPIResponse
+import com.jigar.me.data.pref.AppPreferencesHelper
+import com.jigar.me.utils.AppConstants
+import com.jigar.me.utils.Resource
+
+/*
+ * Log out and log in (owner, 2026-12-05: "when user login all data is new user's data"). Same rules as the iPhone's
+ * ChildRestore and ProgressSync.sendAllBeforeLogout, checked by ChildRestoreTest:
+ * - LogoutSend: the Log out button sends everything still waiting first (until nothing waits, at most 8 sends).
+ * - The child's data is then cleared with the rest of the preferences (AppPreferencesHelper.clearPref keeps only the
+ *   phone's own settings and timers; the streak is cleared too).
+ * - ChildRestore: at login the child's progress saved on the server comes back to this phone, never lowering what it has.
+ * - SavedProgress: the server's answer to GET student/progress.
+ */
+
+/** The few reads and writes ChildRestore needs: the app's preferences (a plain map in the tests). */
+interface ChildStore {
+    fun int(key: String): Int
+    fun setInt(key: String, value: Int)
+    fun string(key: String): String
+    fun setString(key: String, value: String)
+    /** a yes mark (the level-complete cards keep a Boolean) */
+    fun setFlag(key: String)
+}
+
+class PrefsChildStore(private val prefs: AppPreferencesHelper) : ChildStore {
+    // an Int that may be missing or (from an older build) kept as text
+    override fun int(key: String): Int = try {
+        prefs.getCustomParamInt(key, 0)
+    } catch (e: ClassCastException) {
+        prefs.getCustomParam(key, "0").toIntOrNull() ?: 0
+    }
+    override fun setInt(key: String, value: Int) = prefs.setCustomParamInt(key, value)
+    override fun string(key: String): String = try { prefs.getCustomParam(key, "") } catch (e: ClassCastException) { "" }
+    override fun setString(key: String, value: String) = prefs.setCustomParam(key, value)
+    override fun setFlag(key: String) = prefs.setCustomParamBoolean(key, true)
+}
+
+/**
+ * Login: puts the child's progress saved on the server (GET application/v2/student/progress) back on this phone, never
+ * lowering what the phone has: lesson stars and parts, the streak (the server's when its last day is newer; longest and
+ * active days the higher; badges up to the longest streak marked as earned so their popups do not open again), Game Zone
+ * best scores / best times / solved / opened counts, worksheet counts, and the level-complete card marks for levels already
+ * done. Not brought back: minutes (only the report uses them; the server keeps them) and the 50-level star maps (the server
+ * keeps only their totals).
+ */
+object ChildRestore {
+    private const val LEVEL1_DONE = "l1_complete_card_shown"
+    private const val LEVEL2_FREE_DONE = "l2_free_card_shown"
+    private const val LEVEL2_ALL_DONE = "l2_done_card_shown"
+    private const val OPEN_STATS_KEY = "gameZoneOpenStats"
+
+    fun apply(progress: JsonObject, store: ChildStore, today: String, milestones: IntArray) {
+        fun raise(key: String, value: JsonElement?) {
+            val n = number(value) ?: return
+            if (n > store.int(key)) store.setInt(key, n)
+        }
+
+        // lesson stars and parts
+        val path = progress.child("learning_path")
+        listOf("level1" to "l1", "level2" to "l2").forEach { (level, prefix) ->
+            path?.child(level)?.entrySet()?.forEach { (lesson, stars) -> raise("${prefix}_quiz_stars_$lesson", stars) }
+            path?.child("parts")?.child(level)?.entrySet()?.forEach { (lesson, value) ->
+                val part = value.asChild() ?: return@forEach
+                raise("${prefix}_learn_done_$lesson", part.get("learn"))
+                raise("${prefix}_practice_done_$lesson", part.get("practice"))
+                if (level == "level2" && lesson == "5") raise(LessonParts.READ_KEY, part.get("read"))
+            }
+        }
+
+        // streak
+        progress.child("streak")?.let { streak ->
+            val serverLast = streak.text("last_day") ?: ""
+            if (serverLast > store.string(AppConstants.Streak.lastActivityDate)) {
+                store.setInt(AppConstants.Streak.currentStreak, number(streak.get("current")) ?: 0)
+                store.setString(AppConstants.Streak.lastActivityDate, serverLast)
+                store.setInt(AppConstants.Streak.streakShields, number(streak.get("shields")) ?: 0)
+            }
+            raise(AppConstants.Streak.longestStreak, streak.get("longest"))
+            raise(AppConstants.Streak.longestStreak, streak.get("current"))
+            raise(AppConstants.Streak.totalActiveDays, streak.get("active_days"))
+            val problems = number(streak.get("today_problems"))
+            if (serverLast == today && problems != null) {
+                val mine = if (store.string(AppConstants.Streak.todayDate) == today) store.int(AppConstants.Streak.todayProblems) else 0
+                store.setString(AppConstants.Streak.todayDate, today)
+                store.setInt(AppConstants.Streak.todayProblems, maxOf(mine, problems))
+            }
+            val longest = store.int(AppConstants.Streak.longestStreak)
+            val claimed = store.string(AppConstants.Streak.claimedRewards).split(",").mapNotNull { it.trim().toIntOrNull() }.toMutableSet()
+            claimed.addAll(milestones.filter { it <= longest })
+            if (claimed.isNotEmpty()) store.setString(AppConstants.Streak.claimedRewards, claimed.sorted().joinToString(","))
+        }
+
+        // Game Zone
+        val games = progress.child("games")
+        fun tiers(id: String, name: String) = games?.child(id)?.child(name)?.entrySet() ?: emptySet()
+        ProgressSummary.BEST.forEach { (id, prefix) -> tiers(id, "best").forEach { (tier, n) -> raise("${prefix}_$tier", n) } }
+        ProgressSummary.BEST_TIME.forEach { (id, prefix) ->
+            tiers(id, "best_time").forEach { (tier, value) ->
+                val n = number(value)?.takeIf { it > 0 } ?: return@forEach
+                val key = "${prefix}_$tier"
+                val mine = store.int(key)
+                if (mine <= 0 || n < mine) store.setInt(key, n)
+            }
+        }
+        ProgressSummary.SOLVED.forEach { (id, keyAndTiers) ->
+            val (prefix, tierKeys) = keyAndTiers
+            tiers(id, "solved").forEach { (tier, n) -> tierKeys[tier]?.let { own -> raise("${prefix}_$own", n) } }
+        }
+        val opened = JsonObject()
+        games?.entrySet()?.forEach { (id, value) ->
+            val game = value.asChild() ?: return@forEach
+            val n = number(game.get("opened")) ?: return@forEach
+            opened.add(id, JsonObject().apply {
+                addProperty("n", n)
+                game.text("last_opened")?.let { addProperty("d", it) }
+            })
+        }
+        mergeCounts(OPEN_STATS_KEY, opened, store)
+
+        // worksheets made
+        progress.child("worksheets")?.let { mergeCounts(WorksheetCounts.KEY, it, store) }
+
+        // the level-complete cards of levels already done do not open again
+        fun done(prefix: String, ids: List<Int>) = ids.all { store.int("${prefix}_quiz_stars_$it") >= 1 }
+        if (done("l1", (1..5).toList())) store.setFlag(LEVEL1_DONE)
+        if (done("l2", listOf(1, 2, 3))) store.setFlag(LEVEL2_FREE_DONE)
+        if (done("l2", listOf(1, 2, 3, 4, 6, 7, 8, 9, 10))) store.setFlag(LEVEL2_ALL_DONE)
+    }
+
+    /** { "<name>": { "n": count, "d": "yyyy-MM-dd" } } kept as JSON text under [key]: the higher count and the later day win. */
+    private fun mergeCounts(key: String, saved: JsonObject, store: ChildStore) {
+        if (saved.size() == 0) return
+        val mine = try {
+            JsonParser.parseString(store.string(key).ifBlank { "{}" }).asJsonObject
+        } catch (e: Exception) {
+            JsonObject()
+        }
+        saved.entrySet().forEach { (name, value) ->
+            val entry = value.asChild() ?: return@forEach
+            val n = number(entry.get("n"))?.takeIf { it > 0 } ?: return@forEach
+            val kept = mine.child(name) ?: JsonObject()
+            kept.addProperty("n", maxOf(number(kept.get("n")) ?: 0, n))
+            val day = entry.text("d")
+            if (day != null && day > (kept.text("d") ?: "")) kept.addProperty("d", day)
+            mine.add(name, kept)
+        }
+        store.setString(key, mine.toString())
+    }
+
+    private fun number(value: JsonElement?): Int? {
+        val p = value?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive ?: return null
+        return when {
+            p.isNumber -> p.asDouble.toInt()
+            p.isString -> p.asString.trim().toIntOrNull()
+            else -> null
+        }
+    }
+}
+
+/** The server's answer to GET student/progress: `{ status, data: { progress: {...} | null } }`. */
+sealed class SavedProgress {
+    /** the saved progress, or null when the student has nothing saved yet */
+    data class Saved(val progress: JsonObject?) : SavedProgress()
+    /** a server from before this address (its plain "Cannot GET" 404 page): nothing to bring back, sending goes on */
+    object Unavailable : SavedProgress()
+    /** no internet, a server error or a refused answer: tried again before the next send */
+    object Failed : SavedProgress()
+
+    companion object {
+        fun from(answer: Resource<MainAPIResponse>): SavedProgress = when (answer) {
+            is Resource.Success ->
+                if (answer.value.status == AppConstants.APIStatus.SUCCESS) Saved(answer.value.data?.child("progress")) else Failed
+            // a page that is not our JSON has no error code
+            is Resource.Failure -> if (!answer.isNetworkError && answer.errorCode == 404 && answer.errorType == null) Unavailable else Failed
+            else -> Failed
+        }
+    }
+}
+
+/** What one progress check did. */
+enum class SyncOutcome { NOTHING, SENT, FAILED }
+
+/** The Log out button: sends until nothing waits. True when the server has it all; false when a send failed (the parent is asked). */
+object LogoutSend {
+    const val MAX_SENDS = 8
+
+    suspend fun run(send: suspend () -> SyncOutcome): Boolean {
+        repeat(MAX_SENDS) {
+            when (send()) {
+                SyncOutcome.NOTHING -> return true
+                SyncOutcome.SENT -> Unit
+                SyncOutcome.FAILED -> return false
+            }
+        }
+        return false
+    }
+}
+
+private fun JsonObject.child(name: String): JsonObject? = get(name)?.asChild()
+private fun JsonElement.asChild(): JsonObject? = takeIf { it.isJsonObject }?.asJsonObject
+private fun JsonObject.text(name: String): String? = get(name)?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.asString

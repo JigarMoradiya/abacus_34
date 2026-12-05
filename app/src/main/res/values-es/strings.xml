@@ -1592,6 +1592,10 @@
     <string name="ws_pages">Páginas</string>
     <string name="ws_pages_premium_note">Premium: hasta 10 páginas en un solo PDF.</string>
     <string name="ws_menu_subtitle">Imprime y practica en casa</string>
+    <!-- m31_logout -->
+    <string name="logout_not_saved_title">Progreso aún no guardado</string>
+    <string name="logout_not_saved_message">No se pudo enviar el último progreso de tu hijo. Revisa la conexión a internet e inténtalo de nuevo. Si cierras sesión ahora, se perderá.</string>
+    <string name="logout_anyway">Cerrar sesión de todos modos</string>
     <!-- m3_common_ui -->
     <string name="alert">Alerta</string>
     <string name="app_update">¡Nueva actualización!</string>

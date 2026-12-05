@@ -1520,6 +1520,10 @@
     <string name="ws_pages">페이지 수</string>
     <string name="ws_pages_premium_note">프리미엄: PDF 하나에 최대 10페이지.</string>
     <string name="ws_menu_subtitle">인쇄해서 집에서 연습해요</string>
+    <!-- m31_logout -->
+    <string name="logout_not_saved_title">진행 상황이 아직 저장되지 않았어요</string>
+    <string name="logout_not_saved_message">아이의 최신 진행 상황을 보내지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요. 지금 로그아웃하면 이 진행 상황은 사라져요.</string>
+    <string name="logout_anyway">그래도 로그아웃</string>
     <!-- m3_common_ui -->
     <string name="alert">알림</string>
     <string name="app_update">새 업데이트!</string>

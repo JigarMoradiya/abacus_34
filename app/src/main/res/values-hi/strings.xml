@@ -1556,6 +1556,10 @@
     <string name="ws_pages">पेज</string>
     <string name="ws_pages_premium_note">प्रीमियम: एक PDF में 10 पेज तक।</string>
     <string name="ws_menu_subtitle">प्रिंट करें, घर पर अभ्यास करें</string>
+    <!-- m31_logout -->
+    <string name="logout_not_saved_title">प्रगति अभी सेव नहीं हुई है</string>
+    <string name="logout_not_saved_message">आपके बच्चे की नई प्रगति भेजी नहीं जा सकी। इंटरनेट जाँचें और फिर से कोशिश करें। अभी लॉगआउट करने पर यह प्रगति खो जाएगी।</string>
+    <string name="logout_anyway">फिर भी लॉगआउट करें</string>
     <!-- m3_common_ui -->
     <string name="alert">सूचना</string>
     <string name="app_update">नया अपडेट!</string>

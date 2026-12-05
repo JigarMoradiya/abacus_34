@@ -18,10 +18,10 @@ import org.json.JSONObject
 object ProgressSummary {
     private val LEVEL1_LESSONS = 1..5
     private val LEVEL2_QUIZ_CHAPTERS = (1..10).filter { it != 5 }
-    private val DIFFICULTIES = listOf("easy", "medium", "hard", "veryHard")
+    internal val DIFFICULTIES = listOf("easy", "medium", "hard", "veryHard")
 
     // shared game id -> best-score key prefix (one Int per difficulty)
-    private val BEST = mapOf(
+    internal val BEST = mapOf(
         "speed_compare" to "speedCompareBest",
         "balloon_pop" to "balloonMakeTenBest",
         "true_false" to "trueFalseBest",
@@ -37,7 +37,7 @@ object ProgressSummary {
         "number_snake" to "numberSnakeBest",
     )
     // best time in seconds per difficulty (lower is better)
-    private val BEST_TIME = mapOf(
+    internal val BEST_TIME = mapOf(
         "calcudoku" to "calcudokuBestTime",
         "number_snake" to "numberSnakeBestTime",
     )
@@ -48,7 +48,7 @@ object ProgressSummary {
         "kakuro" to "kakuroStars",
     )
     // solved-puzzle counters: shared tier name -> this app's tier key
-    private val SOLVED = mapOf(
+    internal val SOLVED = mapOf(
         "target_number" to ("targetNumberSolved" to DIFFICULTIES.associateWith { it }),
         "math_pyramid" to ("mathPyramidSolved" to DIFFICULTIES.associateWith { it }),
         "sudoku" to ("sudokuSolved" to mapOf("4x4" to "FOUR", "6x6" to "SIX", "9x9" to "NINE")),

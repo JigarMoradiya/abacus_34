@@ -1556,6 +1556,10 @@
     <string name="ws_pages">Sayfa sayısı</string>
     <string name="ws_pages_premium_note">Premium: tek PDF\'te 10 sayfaya kadar.</string>
     <string name="ws_menu_subtitle">Yazdır, evde çalış</string>
+    <!-- m31_logout -->
+    <string name="logout_not_saved_title">İlerleme henüz kaydedilmedi</string>
+    <string name="logout_not_saved_message">Çocuğunuzun son ilerlemesi gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin. Şimdi çıkış yaparsanız bu ilerleme kaybolur.</string>
+    <string name="logout_anyway">Yine de çıkış yap</string>
     <!-- m3_common_ui -->
     <string name="alert">Uyarı</string>
     <string name="app_update">Yeni güncelleme!</string>

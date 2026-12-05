@@ -1,0 +1,183 @@
+package com.jigar.me
+
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import com.jigar.me.data.model.MainAPIResponse
+import com.jigar.me.utils.ApiErrors
+import com.jigar.me.utils.Resource
+import com.jigar.me.utils.progress.ChildRestore
+import com.jigar.me.utils.progress.ChildStore
+import com.jigar.me.utils.progress.LogoutSend
+import com.jigar.me.utils.progress.SavedProgress
+import com.jigar.me.utils.progress.SyncOutcome
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Login brings the child's saved progress back; Log out sends everything first (same checks as the iPhone's ProgressCheck). */
+class ChildRestoreTest {
+    private class MapStore(val values: MutableMap<String, Any> = mutableMapOf()) : ChildStore {
+        override fun int(key: String): Int = (values[key] as? Int) ?: 0
+        override fun setInt(key: String, value: Int) { values[key] = value }
+        override fun string(key: String): String = (values[key] as? String) ?: ""
+        override fun setString(key: String, value: String) { values[key] = value }
+        override fun setFlag(key: String) { values[key] = true }
+    }
+
+    private val today = "2026-12-05"
+    private val milestones = intArrayOf(3, 7, 14, 21, 30, 50, 100)
+    private fun json(text: String): JsonObject = JsonParser.parseString(text).asJsonObject
+    private fun restore(store: MapStore, text: String) = ChildRestore.apply(json(text), store, today, milestones)
+
+    // --- lesson stars and parts: the higher value wins
+
+    @Test fun `saved stars come back and never lower the phone's`() {
+        val store = MapStore(mutableMapOf("l1_quiz_stars_1" to 3))
+        restore(store, """{"learning_path":{"level1":{"1":2,"2":3},"level2":{"4":1}}}""")
+        assertEquals(3, store.int("l1_quiz_stars_1"))
+        assertEquals(3, store.int("l1_quiz_stars_2"))
+        assertEquals(1, store.int("l2_quiz_stars_4"))
+    }
+
+    @Test fun `learn practice and read parts come back`() {
+        val store = MapStore()
+        restore(store, """{"learning_path":{"parts":{"level1":{"2":{"learn":1,"practice":1}},"level2":{"5":{"read":1},"3":{"learn":1}}}}}""")
+        assertEquals(1, store.int("l1_learn_done_2"))
+        assertEquals(1, store.int("l1_practice_done_2"))
+        assertEquals(1, store.int("l2_learn_done_3"))
+        assertEquals(0, store.int("l2_practice_done_3"))
+        assertEquals(1, store.int("l2_read_5"))
+    }
+
+    // --- streak
+
+    @Test fun `a newer saved streak replaces the cleared phone's`() {
+        val store = MapStore()
+        restore(store, """{"streak":{"current":9,"longest":12,"last_day":"2026-12-04","active_days":20,"shields":1,"today_problems":0}}""")
+        assertEquals(9, store.int("streak_current"))
+        assertEquals("2026-12-04", store.string("streak_last_date"))
+        assertEquals(1, store.int("streak_shields"))
+        assertEquals(12, store.int("streak_longest"))
+        assertEquals(20, store.int("streak_total_days"))
+        // badges up to the longest streak are marked as earned, so their popups do not open again
+        assertEquals("3,7", store.string("streak_claimed_rewards"))
+    }
+
+    @Test fun `an older saved streak does not replace the phone's newer one`() {
+        val store = MapStore(mutableMapOf("streak_current" to 2, "streak_last_date" to "2026-12-05", "streak_longest" to 2,
+            "streak_total_days" to 30))
+        restore(store, """{"streak":{"current":5,"longest":5,"last_day":"2026-12-01","active_days":25,"shields":2}}""")
+        assertEquals(2, store.int("streak_current"))
+        assertEquals("2026-12-05", store.string("streak_last_date"))
+        assertEquals(5, store.int("streak_longest"))
+        assertEquals(30, store.int("streak_total_days"))
+        assertEquals("3", store.string("streak_claimed_rewards"))
+    }
+
+    @Test fun `today's problems come back when the saved last day is today`() {
+        val store = MapStore()
+        restore(store, """{"streak":{"current":1,"longest":1,"last_day":"2026-12-05","active_days":1,"shields":0,"today_problems":7}}""")
+        assertEquals(today, store.string("streak_today_date"))
+        assertEquals(7, store.int("streak_today_problems"))
+    }
+
+    @Test fun `claimed badges already on the phone are kept`() {
+        val store = MapStore(mutableMapOf("streak_claimed_rewards" to "14"))
+        restore(store, """{"streak":{"current":0,"longest":3,"last_day":"2026-11-01","active_days":3,"shields":0}}""")
+        assertEquals("3,14", store.string("streak_claimed_rewards"))
+    }
+
+    // --- Game Zone and worksheets
+
+    @Test fun `best scores go up best times go down solved counts use this app's tier names`() {
+        val store = MapStore(mutableMapOf("speedCompareBest_easy" to 40, "calcudokuBestTime_easy" to 90))
+        restore(store, """{"games":{
+            "speed_compare":{"best":{"easy":30,"hard":12}},
+            "calcudoku":{"best_time":{"easy":70,"hard":0}},
+            "sudoku":{"solved":{"9x9":4,"4x4":2}},
+            "target_number":{"solved":{"medium":3}}
+        }}""")
+        assertEquals(40, store.int("speedCompareBest_easy"))
+        assertEquals(12, store.int("speedCompareBest_hard"))
+        assertEquals(70, store.int("calcudokuBestTime_easy"))
+        assertEquals(0, store.int("calcudokuBestTime_hard"))
+        assertEquals(4, store.int("sudokuSolved_NINE"))
+        assertEquals(2, store.int("sudokuSolved_FOUR"))
+        assertEquals(3, store.int("targetNumberSolved_medium"))
+    }
+
+    @Test fun `opened counts and worksheet counts merge with the phone's`() {
+        val store = MapStore(mutableMapOf("gameZoneOpenStats" to """{"kakuro":{"n":5,"d":"2026-12-05"}}"""))
+        restore(store, """{"games":{"kakuro":{"opened":3,"last_opened":"2026-12-01"},"math_bingo":{"opened":2,"last_opened":"2026-11-30"}},
+            "worksheets":{"addSub":{"n":4,"d":"2026-12-02"}}}""")
+        val opened = json(store.string("gameZoneOpenStats"))
+        assertEquals(5, opened.getAsJsonObject("kakuro").get("n").asInt)
+        assertEquals("2026-12-05", opened.getAsJsonObject("kakuro").get("d").asString)
+        assertEquals(2, opened.getAsJsonObject("math_bingo").get("n").asInt)
+        val sheets = json(store.string("worksheet_downloads"))
+        assertEquals(4, sheets.getAsJsonObject("addSub").get("n").asInt)
+    }
+
+    // --- the level-complete cards of levels already done do not open again
+
+    @Test fun `card marks are set only for levels that are complete`() {
+        val store = MapStore()
+        restore(store, """{"learning_path":{"level1":{"1":1,"2":2,"3":3,"4":1,"5":1},"level2":{"1":1,"2":1,"3":2}}}""")
+        assertEquals(true, store.values["l1_complete_card_shown"])
+        assertEquals(true, store.values["l2_free_card_shown"])
+        assertNull(store.values["l2_done_card_shown"])
+    }
+
+    @Test fun `nothing saved changes nothing`() {
+        val store = MapStore(mutableMapOf("l1_quiz_stars_1" to 2))
+        restore(store, "{}")
+        assertEquals(mapOf<String, Any>("l1_quiz_stars_1" to 2), store.values)
+    }
+
+    // --- the server's answer to GET student/progress
+
+    private fun ok(data: String?, status: String = "SUCCESS") =
+        Resource.Success(MainAPIResponse(status = status, data = data?.let { json(it) }))
+
+    @Test fun `saved progress is read from data progress`() {
+        val saved = SavedProgress.from(ok("""{"progress":{"streak":{"current":2}}}"""))
+        assertTrue(saved is SavedProgress.Saved)
+        assertEquals(2, (saved as SavedProgress.Saved).progress!!.getAsJsonObject("streak").get("current").asInt)
+    }
+
+    @Test fun `a student with nothing saved yet is fine`() {
+        val saved = SavedProgress.from(ok("""{"progress":null}"""))
+        assertTrue(saved is SavedProgress.Saved)
+        assertNull((saved as SavedProgress.Saved).progress)
+    }
+
+    @Test fun `a server from before the address (plain 404 page) is skipped`() =
+        assertEquals(SavedProgress.Unavailable, SavedProgress.from(Resource.Failure(false, 404, "x", null)))
+
+    @Test fun `no internet a server error or a refused answer is tried again later`() {
+        assertEquals(SavedProgress.Failed, SavedProgress.from(Resource.Failure(true, null, "x", ApiErrors.CODE_NETWORK)))
+        assertEquals(SavedProgress.Failed, SavedProgress.from(Resource.Failure(false, 500, "x", null)))
+        assertEquals(SavedProgress.Failed, SavedProgress.from(Resource.Failure(false, 404, "x", "NOT_FOUND")))
+        assertEquals(SavedProgress.Failed, SavedProgress.from(ok(null, status = "ERROR")))
+    }
+
+    // --- Log out: send until nothing waits
+
+    private fun logout(vararg outcomes: SyncOutcome): Pair<Boolean, Int> = runBlocking {
+        var calls = 0
+        val saved = LogoutSend.run { outcomes.getOrElse(calls++) { SyncOutcome.SENT } }
+        saved to calls
+    }
+
+    @Test fun `nothing waiting logs out at once`() = assertEquals(true to 1, logout(SyncOutcome.NOTHING))
+    @Test fun `sends until nothing waits`() = assertEquals(true to 3, logout(SyncOutcome.SENT, SyncOutcome.SENT, SyncOutcome.NOTHING))
+    @Test fun `a failed send asks the parent`() = assertEquals(false to 2, logout(SyncOutcome.SENT, SyncOutcome.FAILED))
+    @Test fun `it stops after 8 sends`() {
+        val (saved, calls) = logout()
+        assertFalse(saved)
+        assertEquals(8, calls)
+    }
+}

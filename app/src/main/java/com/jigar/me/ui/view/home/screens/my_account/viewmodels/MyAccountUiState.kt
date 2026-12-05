@@ -24,6 +24,10 @@ data class MyAccountUiState(
     val privacyPolicyUrl: String? = null,
     val statistics: Statistics? = null,
     val isShowLogoutPopup: Boolean = false,
+    // Log out: sending what is waiting first; the "not saved yet" popup when it could not; done = Home starts again
+    val isSavingBeforeLogout: Boolean = false,
+    val isShowNotSavedPopup: Boolean = false,
+    val isLoggedOut: Boolean = false,
     val isLoggedIn: Boolean = false,
     val weeklyStats: WeeklySummaryManager.WeeklyStats = WeeklySummaryManager.WeeklyStats(0, 0, 0),
 )

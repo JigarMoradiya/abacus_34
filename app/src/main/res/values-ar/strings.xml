@@ -1700,6 +1700,10 @@
     <string name="ws_pages">عدد الصفحات</string>
     <string name="ws_pages_premium_note">Premium: حتى 10 صفحات في ملف PDF واحد.</string>
     <string name="ws_menu_subtitle">اطبع وتدرّب في البيت</string>
+    <!-- m31_logout -->
+    <string name="logout_not_saved_title">لم يتم حفظ التقدّم بعد</string>
+    <string name="logout_not_saved_message">تعذّر إرسال آخر تقدّم لطفلك. تحقّق من الاتصال بالإنترنت وحاول مرة أخرى. إذا سجّلت الخروج الآن فسيضيع هذا التقدّم.</string>
+    <string name="logout_anyway">تسجيل الخروج على أي حال</string>
     <!-- m3_common_ui -->
     <string name="alert">تنبيه</string>
     <string name="app_update">تحديث جديد!</string>

@@ -403,6 +403,8 @@ fun AbSettingRow(
  * @param accent overrides the icon / header colour (a success message wants green rather than the brand blue).
  * @param note a line in the warning colour under the message (the old popups' "notes").
  * @param negativeText null = a single button, and the scrim no longer dismisses.
+ * @param onDismiss what tapping outside / Back does when it should not be the same as the negative button (default: it is).
+ * @param positiveIcon an icon on the main button.
  */
 @Composable
 fun AbConfirmDialog(
@@ -416,6 +418,8 @@ fun AbConfirmDialog(
     accent: Color? = null,
     note: String? = null,
     onNegative: () -> Unit = {},
+    onDismiss: (() -> Unit)? = null,
+    positiveIcon: ImageVector? = null,
     onPositive: () -> Unit,
 ) {
     val colors = LocalAbColors.current
@@ -425,7 +429,7 @@ fun AbConfirmDialog(
         modifier = modifier,
         icon = icon,
         accent = accent ?: (if (destructive) colors.danger else colors.brandPrimary),
-        onDismiss = if (negativeText != null) onNegative else null,
+        onDismiss = if (negativeText != null) (onDismiss ?: onNegative) else null,
         widthFraction = 0.55f,
     ) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp * s)) {
@@ -455,7 +459,7 @@ fun AbConfirmDialog(
                 AbButton(
                     text = positiveText, modifier = Modifier.weight(1f),
                     tone = if (destructive) AbTone.Danger else AbTone.Primary,
-                    size = AbSize.Medium, fillWidth = true, onClick = onPositive,
+                    size = AbSize.Medium, icon = positiveIcon, fillWidth = true, onClick = onPositive,
                 )
             }
         }

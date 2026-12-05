@@ -1,0 +1,50 @@
+{
+ "logout_not_saved_title": {
+  "fr": "Progrès pas encore enregistrés",
+  "es": "Progreso aún no guardado",
+  "pt": "Progresso ainda não salvo",
+  "tr": "İlerleme henüz kaydedilmedi",
+  "ru": "Прогресс ещё не сохранён",
+  "ja": "進み具合がまだ保存されていません",
+  "th": "ยังไม่ได้บันทึกความคืบหน้า",
+  "ar": "لم يتم حفظ التقدّم بعد",
+  "de": "Fortschritt noch nicht gespeichert",
+  "id": "Kemajuan belum tersimpan",
+  "vi": "Tiến độ chưa được lưu",
+  "zh": "进度尚未保存",
+  "ko": "진행 상황이 아직 저장되지 않았어요",
+  "hi": "प्रगति अभी सेव नहीं हुई है"
+ },
+ "logout_not_saved_message": {
+  "fr": "Les derniers progrès de votre enfant n'ont pas pu être envoyés. Vérifiez la connexion Internet et réessayez. Si vous vous déconnectez maintenant, ils seront perdus.",
+  "es": "No se pudo enviar el último progreso de tu hijo. Revisa la conexión a internet e inténtalo de nuevo. Si cierras sesión ahora, se perderá.",
+  "pt": "Não foi possível enviar o progresso mais recente do seu filho. Verifique a internet e tente novamente. Se você sair agora, ele será perdido.",
+  "tr": "Çocuğunuzun son ilerlemesi gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin. Şimdi çıkış yaparsanız bu ilerleme kaybolur.",
+  "ru": "Не удалось отправить последний прогресс ребёнка. Проверьте интернет и попробуйте ещё раз. Если выйти сейчас, он будет потерян.",
+  "ja": "お子さまの最新の進み具合を送信できませんでした。インターネット接続を確認して、もう一度お試しください。今ログアウトすると、この進み具合は失われます。",
+  "th": "ไม่สามารถส่งความคืบหน้าล่าสุดของบุตรหลานได้ โปรดตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง หากออกจากระบบตอนนี้ ความคืบหน้านี้จะหายไป",
+  "ar": "تعذّر إرسال آخر تقدّم لطفلك. تحقّق من الاتصال بالإنترنت وحاول مرة أخرى. إذا سجّلت الخروج الآن فسيضيع هذا التقدّم.",
+  "de": "Der neueste Fortschritt Ihres Kindes konnte nicht gesendet werden. Prüfen Sie die Internetverbindung und versuchen Sie es erneut. Wenn Sie sich jetzt abmelden, geht er verloren.",
+  "id": "Kemajuan terbaru anak Anda tidak dapat dikirim. Periksa koneksi internet lalu coba lagi. Jika keluar sekarang, kemajuan ini akan hilang.",
+  "vi": "Không thể gửi tiến độ mới nhất của con bạn. Hãy kiểm tra kết nối internet và thử lại. Nếu đăng xuất bây giờ, tiến độ này sẽ bị mất.",
+  "zh": "无法发送孩子的最新进度。请检查网络后重试。如果现在退出登录，这些进度将会丢失。",
+  "ko": "아이의 최신 진행 상황을 보내지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요. 지금 로그아웃하면 이 진행 상황은 사라져요.",
+  "hi": "आपके बच्चे की नई प्रगति भेजी नहीं जा सकी। इंटरनेट जाँचें और फिर से कोशिश करें। अभी लॉगआउट करने पर यह प्रगति खो जाएगी।"
+ },
+ "logout_anyway": {
+  "fr": "Se déconnecter quand même",
+  "es": "Cerrar sesión de todos modos",
+  "pt": "Sair mesmo assim",
+  "tr": "Yine de çıkış yap",
+  "ru": "Всё равно выйти",
+  "ja": "それでもログアウト",
+  "th": "ออกจากระบบต่อไป",
+  "ar": "تسجيل الخروج على أي حال",
+  "de": "Trotzdem abmelden",
+  "id": "Tetap keluar",
+  "vi": "Vẫn đăng xuất",
+  "zh": "仍然退出登录",
+  "ko": "그래도 로그아웃",
+  "hi": "फिर भी लॉगआउट करें"
+ }
+}

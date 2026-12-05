@@ -10,6 +10,7 @@ import com.jigar.me.ui.jetpack.api.GetStatisticsUseCase
 import com.jigar.me.ui.jetpack.core.StatefulViewModel
 import com.jigar.me.utils.AppConstants
 import com.jigar.me.utils.fcm.FcmTokenManager
+import com.jigar.me.utils.progress.ProgressSyncManager
 import com.jigar.me.data.local.ReportHistoryStore
 import com.revenuecat.purchases.Purchases
 import com.revenuecat.purchases.awaitRestore
@@ -67,10 +68,31 @@ class MyAccountViewModel @Inject constructor(
             copy(isShowLogoutPopup = isShow)
         }
     }
-    fun makeLogout() {
-        logoutOpenClose(false)
+    /**
+     * The Log out button (after "Yes, I'm sure"): the child's progress still waiting is sent first, then the phone logs out
+     * and clears the child's data. Not sent (no internet, server error): the parent chooses (Try again / Log out anyway).
+     */
+    fun logOutAfterSaving() {
+        if (state().isSavingBeforeLogout) return   // a second tap
+        updateState_ { copy(isShowLogoutPopup = false, isShowNotSavedPopup = false, isSavingBeforeLogout = true) }
+        viewModelScope.launch {
+            val saved = ProgressSyncManager.sendAllBeforeLogout()
+            updateState_ { copy(isSavingBeforeLogout = false, isShowNotSavedPopup = !saved) }
+            if (saved) logOutNow()
+        }
+    }
+
+    /** "Progress not saved yet" closed: the parent stays logged in. */
+    fun stayLoggedIn() {
+        updateState_ { copy(isShowNotSavedPopup = false) }
+    }
+
+    /** Log out at once ("Log out anyway", or after a delete request). */
+    fun logOutNow() {
+        updateState_ { copy(isShowLogoutPopup = false, isShowNotSavedPopup = false) }
         // the same clean-up as an expired login (push token, preferences, set progress, History copy, RevenueCat)
         localLogout.logOut()
+        updateState_ { copy(isLoggedOut = true) }
     }
     private fun getStatistics() = viewModelScope.launch {
         getStatistics(

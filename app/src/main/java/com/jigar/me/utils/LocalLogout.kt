@@ -1,9 +1,14 @@
 package com.jigar.me.utils
 
+import android.content.Context
 import com.jigar.me.data.local.ReportHistoryStore
 import com.jigar.me.data.pref.AppPreferencesHelper
 import com.jigar.me.data.repositories.DBRepository
+import com.jigar.me.ui.view.home.screens.math_game_zone.sudoku.play.generator.SudokuStorage
 import com.jigar.me.utils.fcm.FcmTokenManager
+import com.jigar.me.utils.progress.AppUsageTracker
+import com.jigar.me.utils.progress.ProgressSyncManager
+import dagger.hilt.android.qualifiers.ApplicationContext
 import com.revenuecat.purchases.Purchases
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,7 +18,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Everything a log out clears on this phone, in one place: the Log out button (My Account) and an expired login (the
+ * Everything a log out clears on this phone, in one place (the child's data: the preferences but the phone's settings,
+ * the streak too, set progress, History copy, Sudoku in progress): the Log out button (My Account) and an expired login (the
  * server answered 401, see RemoteDataSource) do the same. Before, a 401 only cleared the preferences: RevenueCat still
  * knew the old student (a later purchase went to them), and the old student's set progress and History copy stayed.
  * Same as iOS AuthCore.logOutLocally.
@@ -24,6 +30,7 @@ class LocalLogout @Inject constructor(
     private val dbRepository: DBRepository,
     private val fcmTokenManager: FcmTokenManager,
     private val historyStore: ReportHistoryStore,
+    @ApplicationContext private val context: Context,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -41,6 +48,11 @@ class LocalLogout @Inject constructor(
     }
 
     private fun clearStudentData() {
+        // the progress sync's waits in memory; the next child's time on screen starts now (the old child's was sent or cleared)
+        ProgressSyncManager.resetAfterLogout()
+        AppUsageTracker.restartStretch()
+        // the child's Sudoku in progress (kept apart from the preferences)
+        try { SudokuStorage.clear(context) } catch (_: Throwable) { }
         scope.launch { dbRepository.deleteSetProgress() }
         // the History copy belongs to this student
         scope.launch { historyStore.clear() }

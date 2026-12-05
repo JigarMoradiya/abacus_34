@@ -1520,6 +1520,10 @@
     <string name="ws_pages">จำนวนหน้า</string>
     <string name="ws_pages_premium_note">Premium: สูงสุด 10 หน้าใน PDF เดียว</string>
     <string name="ws_menu_subtitle">พิมพ์แล้วฝึกที่บ้าน</string>
+    <!-- m31_logout -->
+    <string name="logout_not_saved_title">ยังไม่ได้บันทึกความคืบหน้า</string>
+    <string name="logout_not_saved_message">ไม่สามารถส่งความคืบหน้าล่าสุดของบุตรหลานได้ โปรดตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง หากออกจากระบบตอนนี้ ความคืบหน้านี้จะหายไป</string>
+    <string name="logout_anyway">ออกจากระบบต่อไป</string>
     <!-- m3_common_ui -->
     <string name="alert">แจ้งเตือน</string>
     <string name="app_update">มีอัปเดตใหม่!</string>

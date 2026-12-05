@@ -1520,6 +1520,10 @@
     <string name="ws_pages">Jumlah halaman</string>
     <string name="ws_pages_premium_note">Premium: hingga 10 halaman dalam satu PDF.</string>
     <string name="ws_menu_subtitle">Cetak dan latihan di rumah</string>
+    <!-- m31_logout -->
+    <string name="logout_not_saved_title">Kemajuan belum tersimpan</string>
+    <string name="logout_not_saved_message">Kemajuan terbaru anak Anda tidak dapat dikirim. Periksa koneksi internet lalu coba lagi. Jika keluar sekarang, kemajuan ini akan hilang.</string>
+    <string name="logout_anyway">Tetap keluar</string>
     <!-- m3_common_ui -->
     <string name="alert">Pemberitahuan</string>
     <string name="app_update">Ada Pembaruan!</string>
