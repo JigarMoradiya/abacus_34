@@ -43,7 +43,7 @@ internal fun abIconHex(hex: Int): Color = Color(
 data class AbMenuTones(val light: Color, val deep: Color)
 
 /**
- * The eight Home menus that have a hand-drawn icon. Titles and subtitles are string resources (resolved when the tile is drawn);
+ * The nine Home menus that have a hand-drawn icon. Titles and subtitles are string resources (resolved when the tile is drawn);
  * the tones are the badge colours. The tile titles are short on purpose (the tile is narrow): they have their own keys, apart from the
  * full screen titles.
  */
@@ -59,6 +59,8 @@ enum class AbMenuKind(
     Games(R.string.menu_games_title, R.string.menu_games_subtitle, 0xFF9DC0, 0xE23A7B),
     Exam(R.string.menu_exam_title, R.string.menu_exam_subtitle, 0xC9A0F5, 0x8A4FD8),
     Challenge(R.string.menu_challenge_title, R.string.menu_challenge_subtitle, 0xFFE27A, 0xF2A91C),
+    /** The app's own tile (no server row), right after Custom Challenge. Indigo (owner 2026-12-04: not parrot green). */
+    Worksheets(R.string.ws_title, R.string.ws_menu_subtitle, 0xA9B3FF, 0x5262E0),
     Store(R.string.menu_store_title, R.string.menu_store_subtitle, 0xFF9C9C, 0xE04545),
     Video(R.string.menu_video_title, R.string.menu_video_subtitle, 0x7EE3E8, 0x14A5B8);
 
@@ -75,6 +77,7 @@ enum class AbMenuKind(
             AppConstants.HomeClicks.Menu_Math_Game -> Games
             AppConstants.HomeClicks.Menu_Exam -> Exam
             AppConstants.HomeClicks.Menu_CCM -> Challenge
+            AppConstants.HomeClicks.Menu_Worksheets -> Worksheets
             AppConstants.HomeClicks.Menu_Purchase_Store -> Store
             AppConstants.HomeClicks.Menu_Video_Tutorial -> Video
             else -> null
@@ -107,6 +110,7 @@ private fun AbMenuIconCanvas(kind: AbMenuKind, modifier: Modifier, silhouette: B
             AbMenuKind.Games -> pen.controller()
             AbMenuKind.Exam -> pen.examPaper()
             AbMenuKind.Challenge -> pen.sliders()
+            AbMenuKind.Worksheets -> pen.printer()
             AbMenuKind.Store -> pen.shoppingBag()
             AbMenuKind.Video -> pen.television()
         }
@@ -481,6 +485,25 @@ internal class IconPen(
         }
         twinkle(84f, 14f, 7f)
         twinkle(14f, 80f, 5f)
+    }
+
+    /** Worksheets: a printer printing a sheet of sums. */
+    fun printer() {
+        groundShadow(50f, 91f, 36f)
+        val ink = h(0x44546A)
+        // blank sheet going in at the back
+        sticker(rr(28f, 8f, 44f, 28f, 3f), h(0xFFFFFF), lw = 2.2f, outline = ink, gloss = false)
+        // printer body, its slot and a green light
+        sticker(rr(10f, 28f, 80f, 34f, 10f), h(0xFF9A3C), lw = 3f)
+        flat(rr(20f, 50f, 60f, 6f, 3f), h(0x7A3A0A))
+        sticker(circle(79f, 38f, 4f), h(0x4CE38A), lw = 1.4f, outline = h(0x1F8A4C), gloss = false)
+        // the printed sheet coming out, with a sum on it
+        sticker(rr(24f, 53f, 52f, 37f, 3f), h(0xFFFFFF), lw = 2.4f, outline = ink, gloss = false)
+        text("3+4=7", 50f, 65f, 14f, h(0x1E5FB8))
+        line(32f, 76f, 68f, 76f, h(0xC9D3E3), 2.4f)
+        line(32f, 83f, 56f, 83f, h(0xC9D3E3), 2.4f)
+        twinkle(89f, 14f, 7f)
+        twinkle(11f, 84f, 5f)
     }
 
     /** Store: a shopping bag with a diamond. */

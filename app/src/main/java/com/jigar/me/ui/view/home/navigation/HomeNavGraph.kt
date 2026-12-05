@@ -247,6 +247,9 @@ fun HomeNavGraph(
                 onNavigateToLevel4 = {
                     navController.safeNavigate(RouteNavigation.Level4TablePicker.route)
                 },
+                onNavigateToWorksheets = {
+                    navController.safeNavigate(RouteNavigation.WorksheetsHome.route)
+                },
             )
         }
 
@@ -1037,6 +1040,27 @@ fun HomeNavGraph(
         composable(route = RouteNavigation.CCMPlay.route) {
             CCMPlayRoute(
                 onBackClick = { navController.safePopBackStack() }
+            )
+        }
+
+        // Worksheets: the 3 cards, then a card's maker (print / share a PDF)
+        composable(route = RouteNavigation.WorksheetsHome.route) {
+            com.jigar.me.ui.view.home.screens.worksheets.WorksheetsHomeScreen(
+                onBack = { navController.safePopBackStack() },
+                onOpenCard = { card -> navController.safeNavigate(RouteNavigation.WorksheetMaker.create(card.raw)) },
+            )
+        }
+
+        composable(
+            route = RouteNavigation.WorksheetMaker.route,
+            arguments = listOf(navArgument("card") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val raw = backStackEntry.arguments?.getString("card")
+            val card = com.jigar.me.ui.view.home.screens.worksheets.WSCard.entries.firstOrNull { it.raw == raw }
+                ?: com.jigar.me.ui.view.home.screens.worksheets.WSCard.ADD_SUB
+            com.jigar.me.ui.view.home.screens.worksheets.WorksheetMakerScreen(
+                card = card,
+                onBack = { navController.safePopBackStack() },
             )
         }
 

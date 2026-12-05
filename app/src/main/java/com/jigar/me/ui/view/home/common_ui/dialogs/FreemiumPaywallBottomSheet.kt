@@ -115,10 +115,8 @@ fun FreemiumPaywallBottomSheet(
     }
 
     val ctx = paywallContext.analyticsName
-    // Once the free week is over every locked tap says so (the item's own headline otherwise)
-    val headlineContext = if (FreemiumWindow.freeTierExpired(viewModel.isUserSubscribed()) &&
-        paywallContext != PaywallContext.ONBOARDING && paywallContext != PaywallContext.FREE_ENDING
-    ) PaywallContext.FREE_ENDED else paywallContext
+    // Once the free week is over most locked taps say so (PaywallContext.headline)
+    val headlineContext = paywallContext.headline(FreemiumWindow.freeTierExpired(viewModel.isUserSubscribed()))
     LaunchedEffect(Unit) {
         viewModel.loadData()
         FreemiumWindow.notePaywallShown(prefs)
