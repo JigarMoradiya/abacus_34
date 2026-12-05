@@ -94,6 +94,7 @@ import com.jigar.me.ui.view.home.common_ui.dialogs.FreemiumPaywallBottomSheet
 import com.jigar.me.ui.view.home.common_ui.dialogs.PaywallContext
 import com.jigar.me.ui.view.home.theme.AppDimens
 import com.jigar.me.utils.AppAnalytics
+import com.jigar.me.utils.progress.ProgressSyncManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -224,6 +225,8 @@ private fun MakerContent(card: WSCard, onBack: () -> Unit, startWithFilters: Boo
             }
             val finished: (Boolean) -> Unit = { done ->
                 if (done) {
+                    WorksheetStore.countDownload(prefs, card)
+                    ProgressSyncManager.ask()
                     WorksheetStore.markOutput(prefs, sheet)
                     usedToday = WorksheetStore.freeSheetUsedToday(prefs)
                     AppAnalytics.log(if (kind == WSOutputKind.PRINT) AppAnalytics.WORKSHEET_PRINT else AppAnalytics.WORKSHEET_SHARE, *params())

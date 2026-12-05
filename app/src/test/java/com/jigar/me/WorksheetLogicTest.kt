@@ -13,6 +13,7 @@ import com.jigar.me.ui.view.home.screens.worksheets.WSPrim
 import com.jigar.me.ui.view.home.screens.worksheets.WSSheetMode
 import com.jigar.me.ui.view.home.screens.worksheets.WSText
 import com.jigar.me.ui.view.home.screens.worksheets.WorksheetAllowance
+import com.jigar.me.ui.view.home.screens.worksheets.WorksheetDownloads
 import com.jigar.me.ui.view.home.screens.worksheets.WorksheetFiles
 import com.jigar.me.ui.view.home.screens.worksheets.WorksheetModel
 import com.jigar.me.ui.view.home.screens.worksheets.WorksheetPage
@@ -274,5 +275,26 @@ class WorksheetLogicTest {
         assertEquals(7, WorksheetPage.pageSeed(7, 1))
         assertEquals((7L + 0x9E3779B9L).toInt(), WorksheetPage.pageSeed(7, 2))
         assertEquals(((7L + 9L * 0x9E3779B9L) and 0xFFFFFFFFL).toInt(), WorksheetPage.pageSeed(7, 10))
+    }
+
+    // ─── Sheets made per card, for the admin's student report (read by ProgressSyncManager as "worksheets") ───
+    private fun dlCounts(text: String) = com.jigar.me.utils.progress.WorksheetCounts.read(text)
+
+    @Test
+    fun downloadsCountEachFinishedSheetPerCard() {
+        val first = WorksheetDownloads.adding(WSCard.ADD_SUB, "2026-12-04", null)
+        assertEquals(mapOf("n" to 1, "d" to "2026-12-04"), dlCounts(first)["addSub"])
+        val second = WorksheetDownloads.adding(WSCard.ADD_SUB, "2026-12-05", first)
+        assertEquals(mapOf("n" to 2, "d" to "2026-12-05"), dlCounts(second)["addSub"])
+        val other = WorksheetDownloads.adding(WSCard.DIVIDE, "2026-12-05", second)
+        assertEquals(2, (dlCounts(other)["addSub"] as Map<*, *>)["n"])
+        assertEquals(1, (dlCounts(other)["divide"] as Map<*, *>)["n"])
+    }
+
+    @Test
+    fun downloadsStartAgainFromUnreadableText() {
+        assertEquals(1, dlCounts(WorksheetDownloads.adding(WSCard.MULTIPLY, "2026-12-05", "not json")).size)
+        assertEquals("worksheet_downloads", WorksheetDownloads.KEY)
+        assertEquals(com.jigar.me.utils.progress.WorksheetCounts.KEY, WorksheetDownloads.KEY)
     }
 }

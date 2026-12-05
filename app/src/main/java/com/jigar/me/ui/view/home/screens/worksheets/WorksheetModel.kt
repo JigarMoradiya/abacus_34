@@ -345,6 +345,27 @@ object WorksheetAllowance {
 }
 
 /**
+ * Sheets printed or shared per card, for the admin's student report: { "<card>": { "n": count, "d": "yyyy-MM-dd" } }.
+ * Every finished Print / Share counts (a reprint too); ProgressSyncManager reads it under the same key (WorksheetCounts).
+ * Same as iOS.
+ */
+object WorksheetDownloads {
+    const val KEY = "worksheet_downloads"
+
+    /** The saved text after one more sheet of [card] on [day]; an unreadable [text] starts again. */
+    fun adding(card: WSCard, day: String, text: String?): String {
+        val all = runCatching { JsonParser.parseString(text ?: "").asJsonObject }.getOrNull() ?: JsonObject()
+        val old = all.get(card.raw)?.takeIf { it.isJsonObject }?.asJsonObject?.get("n")
+        val n = old?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isNumber }?.asInt ?: 0
+        all.add(card.raw, JsonObject().apply {
+            addProperty("n", maxOf(n, 0) + 1)
+            addProperty("d", day)
+        })
+        return all.toString()
+    }
+}
+
+/**
  * Where the PDFs live (owner 2026-12-05): one folder per PDF in the app's private cache, so the shared file keeps its
  * clean name and a new PDF never replaces one another app may still be reading (a slow Drive upload). PDFs older than
  * 1 day are deleted when a new one is made. Same as iOS.

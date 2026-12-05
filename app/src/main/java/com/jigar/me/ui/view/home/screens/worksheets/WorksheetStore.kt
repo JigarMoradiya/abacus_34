@@ -125,6 +125,12 @@ object WorksheetStore {
         fresh = fresh,
     )
 
+    /** One more finished Print / Share of [card] today, for the student report (WorksheetDownloads; sent by ProgressSyncManager). */
+    fun countDownload(prefs: AppPreferencesHelper, card: WSCard) {
+        val key = WorksheetDownloads.KEY
+        prefs.setCustomParam(key, WorksheetDownloads.adding(card, today(), prefs.getCustomParam(key, "").ifEmpty { null }))
+    }
+
     /** A free user after the free window who already printed or shared today's sheet. */
     fun freeSheetUsedToday(prefs: AppPreferencesHelper): Boolean = !unlimited(prefs) && prefs.getCustomParam(USED_DAY, "") == today()
 
