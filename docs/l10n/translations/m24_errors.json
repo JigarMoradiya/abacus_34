@@ -254,5 +254,37 @@
   "hi": "साइन इन नहीं हो पाया। कृपया फिर से कोशिश करें।",
   "zh": "登录失败，请再试一次。",
   "ko": "로그인이 되지 않았어요. 다시 시도해 주세요."
+ },
+ "session_expired": {
+  "fr": "Vous avez été déconnecté. Connectez-vous à nouveau pour continuer à enregistrer les progrès.",
+  "es": "Se cerró tu sesión. Vuelve a iniciar sesión para seguir guardando tu progreso.",
+  "pt": "Sua sessão foi encerrada. Faça login novamente para continuar salvando seu progresso.",
+  "tr": "Oturumun kapandı. İlerlemeni kaydetmeye devam etmek için tekrar giriş yap.",
+  "ru": "Вы вышли из аккаунта. Войдите снова, чтобы прогресс продолжал сохраняться.",
+  "ja": "ログアウトされました。進み具合を保存するには、もう一度ログインしてください。",
+  "th": "คุณออกจากระบบแล้ว เข้าสู่ระบบอีกครั้งเพื่อบันทึกความก้าวหน้าต่อ",
+  "ar": "تم تسجيل خروجك. سجّل الدخول مرة أخرى لمواصلة حفظ تقدمك.",
+  "de": "Sie wurden abgemeldet. Melden Sie sich erneut an, damit der Fortschritt weiter gespeichert wird.",
+  "id": "Anda telah keluar. Masuk lagi agar kemajuan tetap tersimpan.",
+  "vi": "Bạn đã bị đăng xuất. Hãy đăng nhập lại để tiếp tục lưu sự tiến bộ.",
+  "hi": "आप लॉग आउट हो गए हैं। अपनी प्रगति सेव करते रहने के लिए फिर से लॉगिन करें।",
+  "zh": "你已退出登录。请重新登录，以继续保存进度。",
+  "ko": "로그아웃되었어요. 진도를 계속 저장하려면 다시 로그인해 주세요."
+ },
+ "result_not_saved": {
+  "fr": "Votre résultat n’a pas été enregistré. Vérifiez votre connexion Internet et réessayez.",
+  "es": "Tu resultado no se guardó. Revisa tu conexión a internet e inténtalo de nuevo.",
+  "pt": "Seu resultado não foi salvo. Verifique sua internet e tente novamente.",
+  "tr": "Sonucun kaydedilemedi. İnternet bağlantını kontrol edip tekrar dene.",
+  "ru": "Результат не сохранился. Проверьте интернет и попробуйте ещё раз.",
+  "ja": "結果を保存できませんでした。インターネット接続を確認して、もう一度お試しください。",
+  "th": "ยังบันทึกผลไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง",
+  "ar": "لم يتم حفظ نتيجتك. تحقّق من اتصال الإنترنت وحاول مرة أخرى.",
+  "de": "Ihr Ergebnis wurde nicht gespeichert. Bitte prüfen Sie die Internetverbindung und versuchen Sie es erneut.",
+  "id": "Hasil Anda belum tersimpan. Periksa koneksi internet lalu coba lagi.",
+  "vi": "Chưa lưu được kết quả. Hãy kiểm tra kết nối internet và thử lại.",
+  "hi": "आपका नतीजा सेव नहीं हुआ। अपना इंटरनेट जाँचें और फिर से कोशिश करें।",
+  "zh": "结果未能保存。请检查网络后重试。",
+  "ko": "결과를 저장하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요."
  }
 }

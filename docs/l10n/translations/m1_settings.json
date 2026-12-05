@@ -159,6 +159,22 @@
   "zh": "7档算盘",
   "ko": "7줄 주판"
  },
+ "txt_setting_division_sign": {
+  "fr": "Signe de division",
+  "es": "Signo de división",
+  "pt": "Sinal de divisão",
+  "tr": "Bölme işareti",
+  "ru": "Знак деления",
+  "ja": "割り算の記号",
+  "th": "เครื่องหมายหาร",
+  "ar": "علامة القسمة",
+  "de": "Divisionszeichen",
+  "id": "Tanda bagi",
+  "vi": "Dấu chia",
+  "hi": "भाग का चिह्न",
+  "zh": "除号",
+  "ko": "나눗셈 기호"
+ },
  "txt_setting_display_abacus_number": {
   "fr": "Afficher le nombre actuel",
   "es": "Mostrar el número actual",
