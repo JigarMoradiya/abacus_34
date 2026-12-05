@@ -35,6 +35,9 @@ class ReportHistoryViewModel @Inject constructor(
         add(ReportFilterItem(label = context.getString(R.string.exercise), apiValue = AppConstants.EXAM.type_Exercise))
         add(ReportFilterItem(label = context.getString(R.string.custom_challenge_mode), apiValue = AppConstants.EXAM.type_CCM))
         add(ReportFilterItem(label = context.getString(R.string.practice_set), apiValue = AppConstants.apiParams.answerFormalExam))
+        // Level 3 / Level 4 rounds (saved from 2026-12)
+        add(ReportFilterItem(label = context.getString(R.string.level_name_speed_anzan), apiValue = "level3"))
+        add(ReportFilterItem(label = context.getString(R.string.level_name_times_tables), apiValue = "level4"))
     }
 
     // get selected theme

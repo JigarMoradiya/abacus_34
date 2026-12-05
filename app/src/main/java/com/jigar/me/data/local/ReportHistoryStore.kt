@@ -23,7 +23,8 @@ import javax.inject.Singleton
  * History screen does not download it again on every visit. The server is asked only for results newer than the last sync
  * (its `next_since` cursor), and only when the copy is older than [REFRESH_AFTER_MS] or this phone just submitted a result
  * ([markDirty]). Filters and pages are then read from the copy. One file per phone, for one student: another login starts
- * over, logout clears it. Results never change on the server, so new ones are all there is to fetch.
+ * over, logout clears it. Results never change on the server, so new ones are all there is to fetch. Level 3 / Level 4
+ * rounds come too (with_levels); a copy saved before them starts over once.
  */
 @Singleton
 class ReportHistoryStore @Inject constructor(
@@ -38,6 +39,8 @@ class ReportHistoryStore @Inject constructor(
         val since: String = "",
         val syncedAt: Long = 0L,
         val items: List<AllExamData> = emptyList(),
+        // fetched with Level 3 / Level 4 rounds (with_levels): a copy from before has none, so it starts over once
+        val levels: Boolean = false,
     )
 
     private val mutex = Mutex()
@@ -64,7 +67,10 @@ class ReportHistoryStore @Inject constructor(
      */
     suspend fun results(student: String, fetch: suspend (since: String?, sinceDate: String?) -> Page): List<AllExamData> =
         mutex.withLock {
-            var copy = load().takeIf { it.student == student } ?: Saved(student = student)
+            val loaded = load().takeIf { it.student == student }
+            // a copy from before Level 3 / Level 4 rounds starts over, but stays the offline fallback until the new one is fetched
+            val before = loaded?.takeIf { !it.levels }?.items.orEmpty()
+            var copy = loaded?.takeIf { it.levels } ?: Saved(student = student, levels = true)
             val due = dirty || copy.since.isEmpty() || System.currentTimeMillis() - copy.syncedAt >= REFRESH_AFTER_MS
             if (due) {
                 try {
@@ -73,6 +79,7 @@ class ReportHistoryStore @Inject constructor(
                     save(copy)
                 } catch (e: Exception) {
                     Log.e(TAG, "history sync failed", e)
+                    if (copy.items.isEmpty() && before.isNotEmpty()) return@withLock before
                     if (copy.items.isEmpty()) throw e
                 }
             }

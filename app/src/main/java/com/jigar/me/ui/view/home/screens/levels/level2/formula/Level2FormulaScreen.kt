@@ -207,6 +207,9 @@ fun Level2FormulaScreen(
     onBackClick: () -> Unit,
 ) {
     var selectedGroupId by remember { mutableIntStateOf(initialGroupId.coerceIn(1, 6)) }
+    // chapter 5 (reading only) was opened: shown on the admin's student report
+    val prefs = com.jigar.me.ui.view.home.common_ui.LocalPreferencesHelper.current
+    LaunchedEffect(Unit) { com.jigar.me.utils.progress.LessonParts.markRead(prefs) }
 
     LevelScreenRoot(AbWorld.Sunset) {
         Column(modifier = Modifier.levelForeground()) {

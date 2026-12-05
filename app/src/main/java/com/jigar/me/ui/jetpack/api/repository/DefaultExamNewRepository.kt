@@ -141,6 +141,8 @@ class DefaultExamNewRepository @Inject constructor(
                 val items: List<AllExamData> = if (data?.has("data") == true) {
                     Gson().fromJson(data.getAsJsonArray("data"), object : TypeToken<ArrayList<AllExamData>>() {}.type)
                 } else emptyList()
+                // a Level 3 / Level 4 round is shown at the time it was played (it reaches the server later)
+                items.forEach { item -> item.played_at?.takeIf { it.isNotEmpty() }?.let { item.created_at = it } }
                 return ReportHistoryStore.Page(
                     items = items,
                     nextSince = data?.get("next_since")?.takeIf { !it.isJsonNull }?.asString.orEmpty(),

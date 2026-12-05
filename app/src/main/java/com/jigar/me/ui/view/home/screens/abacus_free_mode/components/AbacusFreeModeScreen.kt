@@ -67,6 +67,7 @@ import com.jigar.me.ui.view.home.screens.abacus_free_mode.viewmodel.AbacusFreeMo
 import com.jigar.me.ui.view.home.theme.AppDimens.Dimens16
 import com.jigar.me.ui.view.home.theme.AppDimens.Dimens8
 import com.jigar.me.utils.AppConstants
+import com.jigar.me.utils.progress.TrackFreeModeTime
 
 
 @Composable
@@ -81,6 +82,9 @@ fun AbacusFreeModeScreen(
     LaunchedEffect(viewModel.abacusCalc.stateVersion) {
         viewModel.handleMatch()
     }
+
+    // time on this screen, per day, for the admin's student report
+    TrackFreeModeTime()
 
     val tourPortal = remember { SpotlightPortal() }
 

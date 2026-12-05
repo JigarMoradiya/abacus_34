@@ -121,11 +121,20 @@ data class FcmTokenRequest(
 )
 
 // PUT student/progress: the parts of the progress summary that changed since the last send (null parts are left out
-// of the body). Shown on the admin's student report. See ProgressSummary for the shapes.
+// of the body). Shown on the admin's student report. See ProgressSummary for the shapes. Every part is optional: an older
+// server skips the ones it does not know (free_mode, worksheets, rounds, ack) and answers as before.
 data class ProgressRequest(
     @SerializedName("learning_path") var learning_path: Map<String, Any>? = null,
     @SerializedName("streak") var streak: Map<String, Any>? = null,
     @SerializedName("games") var games: Map<String, Any>? = null,
     @SerializedName("usage") var usage: Map<String, Int>? = null,
+    // minutes per day on the Free Mode screen: { "yyyy-MM-dd": minutes }
+    @SerializedName("free_mode") var free_mode: Map<String, Int>? = null,
+    // worksheets printed or shared: { "<card>": { n, d } }
+    @SerializedName("worksheets") var worksheets: Map<String, Any>? = null,
+    // finished Level 3 / Level 4 rounds still waiting on the phone (at most 100), see LevelRound.body
+    @SerializedName("rounds") var rounds: List<Map<String, Any>>? = null,
     @SerializedName("app_version") var app_version: String? = null,
+    // true: the server answers which parts (accepted) and rounds (rounds_done) it saved
+    @SerializedName("ack") var ack: Boolean? = null,
 )

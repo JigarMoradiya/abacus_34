@@ -118,6 +118,15 @@ fun TableFillBlankScreen(
                                         currentIndex++
                                         selectedAnswer = null
                                     } else {
+                                        // the finished round for the admin's student report: each question, the chosen number, the time
+                                        val list = questions.mapIndexed { idx, q ->
+                                            val chosen = userAnswers[idx]
+                                            // the missing number of "7 × _ = 56" is 56 ÷ 7: saved that way so "question = answer" reads right
+                                            val text = if (q.blankType == FillBlankType.ANSWER) "${q.multiplier} × ${q.multiplicand}"
+                                                else "${q.multiplier * q.multiplicand} ÷ ${q.multiplier}"
+                                            com.jigar.me.utils.progress.RoundQuestion(text, chosen?.toString() ?: "", chosen == q.correctAnswer, idx + 1)
+                                        }
+                                        Level4Round.save("fill_blank", tables, list, right = score, seconds = elapsedSeconds)
                                         showResult = true
                                     }
                                 }

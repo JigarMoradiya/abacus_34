@@ -67,6 +67,8 @@ fun Level3GuidedScreen(
     val prefs  = LocalPreferencesHelper.current
     val reviewGate = rememberReviewGateController()
     val theme  = AbacusTheme.active(prefs)
+    // every answer of this visit is one round in the admin's student report (auto abacus: the shown total counts as right)
+    val roundLog = rememberLevel3RoundLog(mode.reportLabel, config.reportLevel)
 
     LaunchedEffect(currentStep, config.autoAbacus) {
         if (config.autoAbacus && phase is L3GuidedPhase.Step) {
@@ -183,6 +185,7 @@ fun Level3GuidedScreen(
                                     } else {
                                         if (config.autoAbacus) {
                                             com.jigar.me.utils.WeeklyActivity.record(weeklyPrefs)
+                                            roundLog.answered(session, session.answer)
                                             phase = L3GuidedPhase.Result(true, session.answer, session.answer)
                                         } else {
                                             abCalc.resetAbacusData()
@@ -199,6 +202,7 @@ fun Level3GuidedScreen(
                                 onConfirm  = {
                                     val typed = typedValue.toIntOrNull() ?: 0
                                     if (typed == session.answer) com.jigar.me.utils.WeeklyActivity.record(weeklyPrefs)
+                                    roundLog.answered(session, typed)
                                     phase = L3GuidedPhase.Result(typed == session.answer, session.answer, typed)
                                 },
                             )

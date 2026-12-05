@@ -94,6 +94,8 @@ fun Level3FlashPlayScreen(
     var typedValue    by remember { mutableStateOf("") }
     var numberVisible by remember { mutableStateOf(true) }
     var restartKey    by remember { mutableIntStateOf(0) }
+    // every answer of this visit is one round in the admin's student report
+    val roundLog = rememberLevel3RoundLog(L3Mode.FLASH.reportLabel, diff.reportLevel)
 
     LaunchedEffect(restartKey) {
         for (n in 3 downTo 1) { phase = L3FlashPhase.Countdown(n); delay(700) }
@@ -166,6 +168,7 @@ fun Level3FlashPlayScreen(
                                 onConfirm  = {
                                     val typed = typedValue.toIntOrNull() ?: 0
                                     if (typed == session.answer) com.jigar.me.utils.WeeklyActivity.record(weeklyPrefs)
+                                    roundLog.answered(session, typed)
                                     phase = L3FlashPhase.Result(typed == session.answer, session.answer, typed)
                                 },
                             )

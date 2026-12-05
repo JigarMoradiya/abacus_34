@@ -9,7 +9,8 @@ import org.json.JSONObject
  * same keys the screens write. The shapes are the same on iOS (game and tier names are shared, not the platform's own):
  *
  * - learning_path: `{ "level1": { "1": stars, ... "5": stars }, "level2": { "1": stars, ... "10": stars } }`
- *   (best quiz stars 0..3, 0 = not finished; Level 2 chapter 5 has no quiz). Levels 3 and 4 save no results.
+ *   (best quiz stars 0..3, 0 = not finished; Level 2 chapter 5 has no quiz), plus `parts` (LessonParts) once a lesson's
+ *   Learn or Practice part was finished or chapter 5 was read. Level 3 / Level 4 rounds go as rounds (LevelRound).
  * - streak: `{ current, longest, last_day, active_days, shields, today_problems }`
  * - games: `{ "<game>": { best: {tier: n}, best_time: {tier: s}, stars: {tier: n}, levels_done: {tier: n}, solved: {tier: n},
  *   opened, last_opened } }`, only the numbers a game has (tiers: easy, medium, hard, veryHard; 4x4/6x6/9x9; grid3..grid5).
@@ -54,10 +55,15 @@ object ProgressSummary {
         "number_sequence_puzzle" to ("numberSequenceSolved" to mapOf("grid3" to "grid3", "grid4" to "grid4", "grid5" to "grid5")),
     )
 
-    fun learningPath(prefs: AppPreferencesHelper): Map<String, Any> = mapOf(
-        "level1" to LEVEL1_LESSONS.associate { it.toString() to int(prefs, "l1_quiz_stars_$it") },
-        "level2" to LEVEL2_QUIZ_CHAPTERS.associate { it.toString() to int(prefs, "l2_quiz_stars_$it") },
-    )
+    fun learningPath(prefs: AppPreferencesHelper): Map<String, Any> {
+        val out = linkedMapOf<String, Any>(
+            "level1" to LEVEL1_LESSONS.associate { it.toString() to int(prefs, "l1_quiz_stars_$it") },
+            "level2" to LEVEL2_QUIZ_CHAPTERS.associate { it.toString() to int(prefs, "l2_quiz_stars_$it") },
+        )
+        // the Learn / Practice parts done (and chapter 5 read), only when there are any: else sent exactly as before
+        LessonParts.read { int(prefs, it) }.takeIf { it.isNotEmpty() }?.let { out["parts"] = it }
+        return out
+    }
 
     fun streak(prefs: AppPreferencesHelper): Map<String, Any> {
         val data = StreakManager.read(prefs)

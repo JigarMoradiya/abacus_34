@@ -54,6 +54,8 @@ fun Level3AnzanScreen(
     val prefs  = LocalPreferencesHelper.current
     val reviewGate = rememberReviewGateController()
     val theme  = AbacusTheme.active(prefs)
+    // every answer of this visit is one round in the admin's student report
+    val roundLog = rememberLevel3RoundLog(mode.reportLabel, config.reportLevel)
 
     LaunchedEffect(restartKey) {
         for (n in 3 downTo 1) { phase = L3AnzanPhase.Countdown(n); delay(800) }
@@ -75,6 +77,7 @@ fun Level3AnzanScreen(
     val onConfirm : () -> Unit    = {
         val typed = typedValue.toIntOrNull() ?: 0
         if (typed == session.answer) com.jigar.me.utils.WeeklyActivity.record(weeklyPrefs)
+        roundLog.answered(session, typed)
         phase = L3AnzanPhase.Result(typed == session.answer, session.answer, typed)
     }
 
