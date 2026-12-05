@@ -2211,4 +2211,49 @@
     <string name="ws_pages">Sayfa sayısı</string>
     <string name="ws_pages_premium_note">Premium: tek PDF\'te 10 sayfaya kadar.</string>
     <string name="ws_menu_subtitle">Yazdır, evde çalış</string>
+    <!-- m5_parent: History > Report, the parent's report (2026-12) -->
+    <string name="report_tab_report">Rapor</string>
+    <string name="report_days_practised">Çalışılan günler</string>
+    <string name="report_questions">Soru</string>
+    <string name="report_right_answers">Doğru cevaplar</string>
+    <string name="report_x_of_y">%2$d içinde %1$d</string>
+    <string name="report_practice_time">Çalışma süresi</string>
+    <string name="report_last_activity">Son etkinlik</string>
+    <string name="report_questions_answered">Cevaplanan sorular</string>
+    <string name="report_right">Doğru</string>
+    <string name="report_wrong">Yanlış</string>
+    <string name="report_time_in_app">Uygulamada geçen süre</string>
+    <string name="report_other">Diğer</string>
+    <string name="report_by_activity">Etkinliğe göre</string>
+    <string name="report_needs_practice">Çalışılması gerekenler</string>
+    <string name="report_needs_practice_empty">Zayıf noktaları bulmak için henüz yeterli cevap yok.</string>
+    <string name="report_read">Okundu</string>
+    <string name="report_current_streak">Güncel seri</string>
+    <string name="report_best_streak">En iyi seri</string>
+    <string name="report_best">En iyi: %1$s</string>
+    <string name="report_last_played">Son oynama: %1$s</string>
+    <string name="report_hours_minutes">%1$d sa %2$d dk</string>
+    <string name="report_minutes">%1$d dk</string>
+    <string name="report_so_far">Şimdiye kadar</string>
+    <string name="report_no_practice">Bu tarihlerde henüz çalışma yok. Hadi bir tur oynayalım!</string>
+    <string name="report_lock_title">Çocuğunuzun raporu hazır</string>
+    <string name="report_lock_subtitle">Raporun tamamını görmek için Premium\'a geçin</string>
+    <string name="report_load_error">Rapor yüklenemedi. İnterneti kontrol edip tekrar deneyin.</string>
+    <plurals name="report_rounds">
+        <item quantity="one">%1$d tur</item>
+        <item quantity="other">%1$d tur</item>
+    </plurals>
+    <plurals name="report_questions_count">
+        <item quantity="one">%1$d soru</item>
+        <item quantity="other">%1$d soru</item>
+    </plurals>
+    <plurals name="report_played_times">
+        <item quantity="one">%1$d kez oynandı</item>
+        <item quantity="other">%1$d kez oynandı</item>
+    </plurals>
+    <plurals name="report_sheets">
+        <item quantity="one">%1$d sayfa</item>
+        <item quantity="other">%1$d sayfa</item>
+    </plurals>
+    <string name="report_tab_results">Sonuçlar</string>
 </resources>

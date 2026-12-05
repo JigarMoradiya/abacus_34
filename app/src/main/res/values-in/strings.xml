@@ -2163,4 +2163,45 @@
     <string name="ws_pages">Jumlah halaman</string>
     <string name="ws_pages_premium_note">Premium: hingga 10 halaman dalam satu PDF.</string>
     <string name="ws_menu_subtitle">Cetak dan latihan di rumah</string>
+    <!-- m5_parent: History > Report, the parent's report (2026-12) -->
+    <string name="report_tab_report">Laporan</string>
+    <string name="report_days_practised">Hari berlatih</string>
+    <string name="report_questions">Soal</string>
+    <string name="report_right_answers">Jawaban benar</string>
+    <string name="report_x_of_y">%1$d dari %2$d</string>
+    <string name="report_practice_time">Waktu latihan</string>
+    <string name="report_last_activity">Aktivitas terakhir</string>
+    <string name="report_questions_answered">Soal yang dijawab</string>
+    <string name="report_right">Benar</string>
+    <string name="report_wrong">Salah</string>
+    <string name="report_time_in_app">Waktu di aplikasi</string>
+    <string name="report_other">Lainnya</string>
+    <string name="report_by_activity">Per aktivitas</string>
+    <string name="report_needs_practice">Perlu latihan</string>
+    <string name="report_needs_practice_empty">Belum cukup jawaban untuk menemukan bagian yang lemah.</string>
+    <string name="report_read">Dibaca</string>
+    <string name="report_current_streak">Runtunan saat ini</string>
+    <string name="report_best_streak">Runtunan terbaik</string>
+    <string name="report_best">Terbaik: %1$s</string>
+    <string name="report_last_played">Terakhir dimainkan %1$s</string>
+    <string name="report_hours_minutes">%1$d j %2$d mnt</string>
+    <string name="report_minutes">%1$d mnt</string>
+    <string name="report_so_far">Sejauh ini</string>
+    <string name="report_no_practice">Belum ada latihan di tanggal ini. Ayo main satu ronde!</string>
+    <string name="report_lock_title">Laporan anak Anda sudah siap</string>
+    <string name="report_lock_subtitle">Upgrade ke Premium untuk melihat laporan lengkap</string>
+    <string name="report_load_error">Laporan tidak bisa dimuat. Periksa internet lalu coba lagi.</string>
+    <plurals name="report_rounds">
+        <item quantity="other">%1$d ronde</item>
+    </plurals>
+    <plurals name="report_questions_count">
+        <item quantity="other">%1$d soal</item>
+    </plurals>
+    <plurals name="report_played_times">
+        <item quantity="other">Dimainkan %1$d kali</item>
+    </plurals>
+    <plurals name="report_sheets">
+        <item quantity="other">%1$d lembar</item>
+    </plurals>
+    <string name="report_tab_results">Hasil</string>
 </resources>

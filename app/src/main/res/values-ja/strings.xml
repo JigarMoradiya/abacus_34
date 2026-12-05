@@ -2163,4 +2163,45 @@
     <string name="ws_pages">ページ数</string>
     <string name="ws_pages_premium_note">Premium：1つのPDFに最大10ページ。</string>
     <string name="ws_menu_subtitle">印刷して家で練習</string>
+    <!-- m5_parent: History > Report, the parent's report (2026-12) -->
+    <string name="report_tab_report">レポート</string>
+    <string name="report_days_practised">練習した日数</string>
+    <string name="report_questions">問題数</string>
+    <string name="report_right_answers">正解</string>
+    <string name="report_x_of_y">%2$d問中%1$d問</string>
+    <string name="report_practice_time">練習時間</string>
+    <string name="report_last_activity">最後の練習</string>
+    <string name="report_questions_answered">解いた問題</string>
+    <string name="report_right">正解</string>
+    <string name="report_wrong">不正解</string>
+    <string name="report_time_in_app">アプリの利用時間</string>
+    <string name="report_other">その他</string>
+    <string name="report_by_activity">アクティビティ別</string>
+    <string name="report_needs_practice">苦手なところ</string>
+    <string name="report_needs_practice_empty">苦手を見つけるには、まだ回答が足りません。</string>
+    <string name="report_read">読んだ</string>
+    <string name="report_current_streak">現在の連続記録</string>
+    <string name="report_best_streak">最高連続記録</string>
+    <string name="report_best">ベスト: %1$s</string>
+    <string name="report_last_played">最後のプレイ: %1$s</string>
+    <string name="report_hours_minutes">%1$d時間%2$d分</string>
+    <string name="report_minutes">%1$d分</string>
+    <string name="report_so_far">これまで</string>
+    <string name="report_no_practice">この期間はまだ練習がありません。1回やってみよう！</string>
+    <string name="report_lock_title">お子さまのレポートができました</string>
+    <string name="report_lock_subtitle">Premiumにアップグレードすると、レポートをすべて見られます</string>
+    <string name="report_load_error">レポートを読み込めませんでした。インターネットを確認して、もう一度お試しください。</string>
+    <plurals name="report_rounds">
+        <item quantity="other">%1$dラウンド</item>
+    </plurals>
+    <plurals name="report_questions_count">
+        <item quantity="other">%1$d問</item>
+    </plurals>
+    <plurals name="report_played_times">
+        <item quantity="other">%1$d回プレイ</item>
+    </plurals>
+    <plurals name="report_sheets">
+        <item quantity="other">%1$d枚</item>
+    </plurals>
+    <string name="report_tab_results">結果</string>
 </resources>

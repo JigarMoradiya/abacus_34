@@ -2307,4 +2307,57 @@
     <string name="ws_pages">Страницы</string>
     <string name="ws_pages_premium_note">Premium: до 10 страниц в одном PDF.</string>
     <string name="ws_menu_subtitle">Печатайте и решайте дома</string>
+    <!-- m5_parent: History > Report, the parent's report (2026-12) -->
+    <string name="report_tab_report">Отчёт</string>
+    <string name="report_days_practised">Дней занятий</string>
+    <string name="report_questions">Вопросы</string>
+    <string name="report_right_answers">Верные ответы</string>
+    <string name="report_x_of_y">%1$d из %2$d</string>
+    <string name="report_practice_time">Время занятий</string>
+    <string name="report_last_activity">Последнее занятие</string>
+    <string name="report_questions_answered">Отвеченные вопросы</string>
+    <string name="report_right">Верно</string>
+    <string name="report_wrong">Неверно</string>
+    <string name="report_time_in_app">Время в приложении</string>
+    <string name="report_other">Другое</string>
+    <string name="report_by_activity">По занятиям</string>
+    <string name="report_needs_practice">Нужно потренировать</string>
+    <string name="report_needs_practice_empty">Пока мало ответов, чтобы найти слабые места.</string>
+    <string name="report_read">Прочитано</string>
+    <string name="report_current_streak">Текущая серия</string>
+    <string name="report_best_streak">Лучшая серия</string>
+    <string name="report_best">Рекорд: %1$s</string>
+    <string name="report_last_played">Последняя игра: %1$s</string>
+    <string name="report_hours_minutes">%1$d ч %2$d мин</string>
+    <string name="report_minutes">%1$d мин</string>
+    <string name="report_so_far">Всего</string>
+    <string name="report_no_practice">За эти дни занятий пока нет. Давай сыграем раунд!</string>
+    <string name="report_lock_title">Отчёт вашего ребёнка готов</string>
+    <string name="report_lock_subtitle">Перейдите на Premium, чтобы увидеть весь отчёт</string>
+    <string name="report_load_error">Не удалось загрузить отчёт. Проверьте интернет и попробуйте снова.</string>
+    <plurals name="report_rounds">
+        <item quantity="one">%1$d раунд</item>
+        <item quantity="few">%1$d раунда</item>
+        <item quantity="many">%1$d раундов</item>
+        <item quantity="other">%1$d раундов</item>
+    </plurals>
+    <plurals name="report_questions_count">
+        <item quantity="one">%1$d вопрос</item>
+        <item quantity="few">%1$d вопроса</item>
+        <item quantity="many">%1$d вопросов</item>
+        <item quantity="other">%1$d вопросов</item>
+    </plurals>
+    <plurals name="report_played_times">
+        <item quantity="one">Сыграно %1$d раз</item>
+        <item quantity="few">Сыграно %1$d раза</item>
+        <item quantity="many">Сыграно %1$d раз</item>
+        <item quantity="other">Сыграно %1$d раз</item>
+    </plurals>
+    <plurals name="report_sheets">
+        <item quantity="one">%1$d лист</item>
+        <item quantity="few">%1$d листа</item>
+        <item quantity="many">%1$d листов</item>
+        <item quantity="other">%1$d листов</item>
+    </plurals>
+    <string name="report_tab_results">Результаты</string>
 </resources>

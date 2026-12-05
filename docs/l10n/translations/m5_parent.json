@@ -1310,5 +1310,705 @@
   "hi": "प्लान देखें",
   "zh": "查看方案",
   "ko": "플랜 보기"
+ },
+ "report_tab_report": {
+  "fr": "Rapport",
+  "es": "Informe",
+  "pt": "Relatório",
+  "tr": "Rapor",
+  "ru": "Отчёт",
+  "ja": "レポート",
+  "th": "รายงาน",
+  "ar": "التقرير",
+  "de": "Bericht",
+  "id": "Laporan",
+  "vi": "Báo cáo",
+  "hi": "रिपोर्ट",
+  "zh": "报告",
+  "ko": "리포트"
+ },
+ "report_days_practised": {
+  "fr": "Jours de pratique",
+  "es": "Días de práctica",
+  "pt": "Dias de prática",
+  "tr": "Çalışılan günler",
+  "ru": "Дней занятий",
+  "ja": "練習した日数",
+  "th": "วันที่ฝึก",
+  "ar": "أيام التدريب",
+  "de": "Übungstage",
+  "id": "Hari berlatih",
+  "vi": "Ngày luyện tập",
+  "hi": "अभ्यास के दिन",
+  "zh": "练习天数",
+  "ko": "연습한 날"
+ },
+ "report_questions": {
+  "fr": "Questions",
+  "es": "Preguntas",
+  "pt": "Perguntas",
+  "tr": "Soru",
+  "ru": "Вопросы",
+  "ja": "問題数",
+  "th": "โจทย์",
+  "ar": "الأسئلة",
+  "de": "Aufgaben",
+  "id": "Soal",
+  "vi": "Câu hỏi",
+  "hi": "प्रश्न",
+  "zh": "题目",
+  "ko": "문제"
+ },
+ "report_right_answers": {
+  "fr": "Bonnes réponses",
+  "es": "Respuestas correctas",
+  "pt": "Respostas certas",
+  "tr": "Doğru cevaplar",
+  "ru": "Верные ответы",
+  "ja": "正解",
+  "th": "ตอบถูก",
+  "ar": "الإجابات الصحيحة",
+  "de": "Richtige Antworten",
+  "id": "Jawaban benar",
+  "vi": "Trả lời đúng",
+  "hi": "सही उत्तर",
+  "zh": "答对",
+  "ko": "정답"
+ },
+ "report_x_of_y": {
+  "fr": "%1$d sur %2$d",
+  "es": "%1$d de %2$d",
+  "pt": "%1$d de %2$d",
+  "tr": "%2$d içinde %1$d",
+  "ru": "%1$d из %2$d",
+  "ja": "%2$d問中%1$d問",
+  "th": "%1$d จาก %2$d",
+  "ar": "%1$d من %2$d",
+  "de": "%1$d von %2$d",
+  "id": "%1$d dari %2$d",
+  "vi": "%1$d trên %2$d",
+  "hi": "%2$d में से %1$d",
+  "zh": "%2$d题中%1$d题",
+  "ko": "%2$d개 중 %1$d개"
+ },
+ "report_practice_time": {
+  "fr": "Temps de pratique",
+  "es": "Tiempo de práctica",
+  "pt": "Tempo de prática",
+  "tr": "Çalışma süresi",
+  "ru": "Время занятий",
+  "ja": "練習時間",
+  "th": "เวลาฝึก",
+  "ar": "وقت التدريب",
+  "de": "Übungszeit",
+  "id": "Waktu latihan",
+  "vi": "Thời gian luyện tập",
+  "hi": "अभ्यास का समय",
+  "zh": "练习时间",
+  "ko": "연습 시간"
+ },
+ "report_last_activity": {
+  "fr": "Dernière activité",
+  "es": "Última actividad",
+  "pt": "Última atividade",
+  "tr": "Son etkinlik",
+  "ru": "Последнее занятие",
+  "ja": "最後の練習",
+  "th": "ทำล่าสุด",
+  "ar": "آخر نشاط",
+  "de": "Zuletzt aktiv",
+  "id": "Aktivitas terakhir",
+  "vi": "Hoạt động gần nhất",
+  "hi": "पिछली गतिविधि",
+  "zh": "最近一次",
+  "ko": "마지막 활동"
+ },
+ "report_questions_answered": {
+  "fr": "Questions répondues",
+  "es": "Preguntas respondidas",
+  "pt": "Perguntas respondidas",
+  "tr": "Cevaplanan sorular",
+  "ru": "Отвеченные вопросы",
+  "ja": "解いた問題",
+  "th": "โจทย์ที่ตอบ",
+  "ar": "الأسئلة المُجابة",
+  "de": "Gelöste Aufgaben",
+  "id": "Soal yang dijawab",
+  "vi": "Câu hỏi đã trả lời",
+  "hi": "हल किए गए प्रश्न",
+  "zh": "已答题目",
+  "ko": "푼 문제"
+ },
+ "report_right": {
+  "fr": "Juste",
+  "es": "Correctas",
+  "pt": "Certas",
+  "tr": "Doğru",
+  "ru": "Верно",
+  "ja": "正解",
+  "th": "ถูก",
+  "ar": "صحيح",
+  "de": "Richtig",
+  "id": "Benar",
+  "vi": "Đúng",
+  "hi": "सही",
+  "zh": "答对",
+  "ko": "정답"
+ },
+ "report_wrong": {
+  "fr": "Faux",
+  "es": "Incorrectas",
+  "pt": "Erradas",
+  "tr": "Yanlış",
+  "ru": "Неверно",
+  "ja": "不正解",
+  "th": "ผิด",
+  "ar": "خطأ",
+  "de": "Falsch",
+  "id": "Salah",
+  "vi": "Sai",
+  "hi": "गलत",
+  "zh": "答错",
+  "ko": "오답"
+ },
+ "report_time_in_app": {
+  "fr": "Temps dans l'app",
+  "es": "Tiempo en la app",
+  "pt": "Tempo no app",
+  "tr": "Uygulamada geçen süre",
+  "ru": "Время в приложении",
+  "ja": "アプリの利用時間",
+  "th": "เวลาในแอป",
+  "ar": "الوقت في التطبيق",
+  "de": "Zeit in der App",
+  "id": "Waktu di aplikasi",
+  "vi": "Thời gian trong ứng dụng",
+  "hi": "ऐप में समय",
+  "zh": "使用时长",
+  "ko": "앱 사용 시간"
+ },
+ "report_other": {
+  "fr": "Autre",
+  "es": "Otro",
+  "pt": "Outros",
+  "tr": "Diğer",
+  "ru": "Другое",
+  "ja": "その他",
+  "th": "อื่น ๆ",
+  "ar": "أخرى",
+  "de": "Andere",
+  "id": "Lainnya",
+  "vi": "Khác",
+  "hi": "अन्य",
+  "zh": "其他",
+  "ko": "기타"
+ },
+ "report_by_activity": {
+  "fr": "Par activité",
+  "es": "Por actividad",
+  "pt": "Por atividade",
+  "tr": "Etkinliğe göre",
+  "ru": "По занятиям",
+  "ja": "アクティビティ別",
+  "th": "ตามกิจกรรม",
+  "ar": "حسب النشاط",
+  "de": "Nach Aktivität",
+  "id": "Per aktivitas",
+  "vi": "Theo hoạt động",
+  "hi": "गतिविधि के अनुसार",
+  "zh": "按活动",
+  "ko": "활동별"
+ },
+ "report_needs_practice": {
+  "fr": "À retravailler",
+  "es": "Para practicar más",
+  "pt": "Precisa praticar",
+  "tr": "Çalışılması gerekenler",
+  "ru": "Нужно потренировать",
+  "ja": "苦手なところ",
+  "th": "ควรฝึกเพิ่ม",
+  "ar": "يحتاج إلى تدريب",
+  "de": "Mehr üben",
+  "id": "Perlu latihan",
+  "vi": "Cần luyện thêm",
+  "hi": "और अभ्यास चाहिए",
+  "zh": "需要多练习",
+  "ko": "더 연습해요"
+ },
+ "report_needs_practice_empty": {
+  "fr": "Pas encore assez de réponses pour repérer les points faibles.",
+  "es": "Aún no hay suficientes respuestas para ver los puntos débiles.",
+  "pt": "Ainda não há respostas suficientes para achar os pontos fracos.",
+  "tr": "Zayıf noktaları bulmak için henüz yeterli cevap yok.",
+  "ru": "Пока мало ответов, чтобы найти слабые места.",
+  "ja": "苦手を見つけるには、まだ回答が足りません。",
+  "th": "ยังมีคำตอบไม่พอที่จะหาจุดที่ควรฝึก",
+  "ar": "لا توجد إجابات كافية بعد لمعرفة نقاط الضعف.",
+  "de": "Noch zu wenige Antworten, um Schwächen zu finden.",
+  "id": "Belum cukup jawaban untuk menemukan bagian yang lemah.",
+  "vi": "Chưa đủ câu trả lời để tìm điểm yếu.",
+  "hi": "कमज़ोर हिस्से पहचानने के लिए अभी पर्याप्त उत्तर नहीं हैं।",
+  "zh": "答题还不够多，暂时找不出薄弱点。",
+  "ko": "약한 부분을 찾기엔 아직 답이 부족해요."
+ },
+ "report_read": {
+  "fr": "Lu",
+  "es": "Leído",
+  "pt": "Lido",
+  "tr": "Okundu",
+  "ru": "Прочитано",
+  "ja": "読んだ",
+  "th": "อ่านแล้ว",
+  "ar": "تمت القراءة",
+  "de": "Gelesen",
+  "id": "Dibaca",
+  "vi": "Đã đọc",
+  "hi": "पढ़ा",
+  "zh": "已读",
+  "ko": "읽음"
+ },
+ "report_current_streak": {
+  "fr": "Série actuelle",
+  "es": "Racha actual",
+  "pt": "Sequência atual",
+  "tr": "Güncel seri",
+  "ru": "Текущая серия",
+  "ja": "現在の連続記録",
+  "th": "ต่อเนื่องตอนนี้",
+  "ar": "التتابع الحالي",
+  "de": "Aktuelle Serie",
+  "id": "Runtunan saat ini",
+  "vi": "Chuỗi hiện tại",
+  "hi": "मौजूदा सिलसिला",
+  "zh": "当前连续",
+  "ko": "현재 연속"
+ },
+ "report_best_streak": {
+  "fr": "Meilleure série",
+  "es": "Mejor racha",
+  "pt": "Melhor sequência",
+  "tr": "En iyi seri",
+  "ru": "Лучшая серия",
+  "ja": "最高連続記録",
+  "th": "ต่อเนื่องสูงสุด",
+  "ar": "أفضل تتابع",
+  "de": "Beste Serie",
+  "id": "Runtunan terbaik",
+  "vi": "Chuỗi dài nhất",
+  "hi": "सबसे लंबा सिलसिला",
+  "zh": "最长连续",
+  "ko": "최고 연속"
+ },
+ "report_best": {
+  "fr": "Record : %1$s",
+  "es": "Mejor: %1$s",
+  "pt": "Melhor: %1$s",
+  "tr": "En iyi: %1$s",
+  "ru": "Рекорд: %1$s",
+  "ja": "ベスト: %1$s",
+  "th": "ดีที่สุด: %1$s",
+  "ar": "الأفضل: %1$s",
+  "de": "Bestwert: %1$s",
+  "id": "Terbaik: %1$s",
+  "vi": "Tốt nhất: %1$s",
+  "hi": "सर्वश्रेष्ठ: %1$s",
+  "zh": "最佳：%1$s",
+  "ko": "최고: %1$s"
+ },
+ "report_last_played": {
+  "fr": "Dernière partie le %1$s",
+  "es": "Última vez: %1$s",
+  "pt": "Última vez: %1$s",
+  "tr": "Son oynama: %1$s",
+  "ru": "Последняя игра: %1$s",
+  "ja": "最後のプレイ: %1$s",
+  "th": "เล่นล่าสุด %1$s",
+  "ar": "آخر لعب: %1$s",
+  "de": "Zuletzt gespielt: %1$s",
+  "id": "Terakhir dimainkan %1$s",
+  "vi": "Chơi gần nhất %1$s",
+  "hi": "आख़िरी बार खेला: %1$s",
+  "zh": "最近玩：%1$s",
+  "ko": "마지막 플레이: %1$s"
+ },
+ "report_hours_minutes": {
+  "fr": "%1$d h %2$d min",
+  "es": "%1$d h %2$d min",
+  "pt": "%1$d h %2$d min",
+  "tr": "%1$d sa %2$d dk",
+  "ru": "%1$d ч %2$d мин",
+  "ja": "%1$d時間%2$d分",
+  "th": "%1$d ชม. %2$d นาที",
+  "ar": "%1$d س %2$d د",
+  "de": "%1$d Std. %2$d Min.",
+  "id": "%1$d j %2$d mnt",
+  "vi": "%1$d giờ %2$d phút",
+  "hi": "%1$d घं %2$d मि",
+  "zh": "%1$d小时%2$d分",
+  "ko": "%1$d시간 %2$d분"
+ },
+ "report_minutes": {
+  "fr": "%1$d min",
+  "es": "%1$d min",
+  "pt": "%1$d min",
+  "tr": "%1$d dk",
+  "ru": "%1$d мин",
+  "ja": "%1$d分",
+  "th": "%1$d นาที",
+  "ar": "%1$d د",
+  "de": "%1$d Min.",
+  "id": "%1$d mnt",
+  "vi": "%1$d phút",
+  "hi": "%1$d मि",
+  "zh": "%1$d分钟",
+  "ko": "%1$d분"
+ },
+ "report_so_far": {
+  "fr": "Jusqu'ici",
+  "es": "Hasta ahora",
+  "pt": "Até agora",
+  "tr": "Şimdiye kadar",
+  "ru": "Всего",
+  "ja": "これまで",
+  "th": "จนถึงตอนนี้",
+  "ar": "حتى الآن",
+  "de": "Bisher",
+  "id": "Sejauh ini",
+  "vi": "Đến nay",
+  "hi": "अब तक",
+  "zh": "目前为止",
+  "ko": "지금까지"
+ },
+ "report_no_practice": {
+  "fr": "Pas encore de pratique sur ces dates. On fait une partie ?",
+  "es": "Aún no hay práctica en estas fechas. ¡Juguemos una ronda!",
+  "pt": "Ainda não há prática nessas datas. Vamos jogar uma rodada!",
+  "tr": "Bu tarihlerde henüz çalışma yok. Hadi bir tur oynayalım!",
+  "ru": "За эти дни занятий пока нет. Давай сыграем раунд!",
+  "ja": "この期間はまだ練習がありません。1回やってみよう！",
+  "th": "ช่วงวันที่นี้ยังไม่มีการฝึก มาเล่นกันสักรอบ!",
+  "ar": "لا يوجد تدريب في هذه التواريخ بعد. هيا نلعب جولة!",
+  "de": "In diesem Zeitraum wurde noch nicht geübt. Los, eine Runde!",
+  "id": "Belum ada latihan di tanggal ini. Ayo main satu ronde!",
+  "vi": "Chưa có luyện tập trong khoảng ngày này. Cùng chơi một lượt nhé!",
+  "hi": "इन तारीख़ों में अभी कोई अभ्यास नहीं। चलो एक राउंड खेलें!",
+  "zh": "这段时间还没有练习。来玩一轮吧！",
+  "ko": "이 기간에는 아직 연습이 없어요. 한 판 해 볼까요?"
+ },
+ "report_lock_title": {
+  "fr": "Le rapport de votre enfant est prêt",
+  "es": "El informe de tu hijo o hija está listo",
+  "pt": "O relatório do seu filho está pronto",
+  "tr": "Çocuğunuzun raporu hazır",
+  "ru": "Отчёт вашего ребёнка готов",
+  "ja": "お子さまのレポートができました",
+  "th": "รายงานของลูกคุณพร้อมแล้ว",
+  "ar": "تقرير طفلك جاهز",
+  "de": "Der Bericht Ihres Kindes ist fertig",
+  "id": "Laporan anak Anda sudah siap",
+  "vi": "Báo cáo của con bạn đã sẵn sàng",
+  "hi": "आपके बच्चे की रिपोर्ट तैयार है",
+  "zh": "孩子的报告已准备好",
+  "ko": "아이의 리포트가 준비됐어요"
+ },
+ "report_lock_subtitle": {
+  "fr": "Passez à Premium pour voir le rapport complet",
+  "es": "Hazte Premium para ver el informe completo",
+  "pt": "Assine o Premium para ver o relatório completo",
+  "tr": "Raporun tamamını görmek için Premium'a geçin",
+  "ru": "Перейдите на Premium, чтобы увидеть весь отчёт",
+  "ja": "Premiumにアップグレードすると、レポートをすべて見られます",
+  "th": "อัปเกรดเป็น Premium เพื่อดูรายงานฉบับเต็ม",
+  "ar": "قم بالترقية إلى Premium لرؤية التقرير كاملًا",
+  "de": "Mit Premium sehen Sie den ganzen Bericht",
+  "id": "Upgrade ke Premium untuk melihat laporan lengkap",
+  "vi": "Nâng cấp Premium để xem toàn bộ báo cáo",
+  "hi": "पूरी रिपोर्ट देखने के लिए प्रीमियम में अपग्रेड करें",
+  "zh": "升级到高级版即可查看完整报告",
+  "ko": "프리미엄으로 업그레이드하면 전체 리포트를 볼 수 있어요"
+ },
+ "report_load_error": {
+  "fr": "Impossible de charger le rapport. Vérifiez Internet et réessayez.",
+  "es": "No se pudo cargar el informe. Revisa internet e inténtalo de nuevo.",
+  "pt": "Não foi possível carregar o relatório. Verifique a internet e tente de novo.",
+  "tr": "Rapor yüklenemedi. İnterneti kontrol edip tekrar deneyin.",
+  "ru": "Не удалось загрузить отчёт. Проверьте интернет и попробуйте снова.",
+  "ja": "レポートを読み込めませんでした。インターネットを確認して、もう一度お試しください。",
+  "th": "โหลดรายงานไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง",
+  "ar": "تعذّر تحميل التقرير. تحقّق من الإنترنت وحاول مرة أخرى.",
+  "de": "Der Bericht konnte nicht geladen werden. Prüfen Sie das Internet und versuchen Sie es erneut.",
+  "id": "Laporan tidak bisa dimuat. Periksa internet lalu coba lagi.",
+  "vi": "Không tải được báo cáo. Hãy kiểm tra Internet và thử lại.",
+  "hi": "रिपोर्ट लोड नहीं हो सकी। इंटरनेट जाँचें और फिर से कोशिश करें।",
+  "zh": "无法加载报告。请检查网络后重试。",
+  "ko": "리포트를 불러오지 못했어요. 인터넷을 확인하고 다시 시도해 주세요."
+ },
+ "report_rounds": {
+  "plural": {
+   "fr": {
+    "one": "%1$d partie",
+    "many": "%1$d parties",
+    "other": "%1$d parties"
+   },
+   "es": {
+    "one": "%1$d ronda",
+    "many": "%1$d rondas",
+    "other": "%1$d rondas"
+   },
+   "pt": {
+    "one": "%1$d rodada",
+    "many": "%1$d rodadas",
+    "other": "%1$d rodadas"
+   },
+   "tr": {
+    "one": "%1$d tur",
+    "other": "%1$d tur"
+   },
+   "ru": {
+    "one": "%1$d раунд",
+    "few": "%1$d раунда",
+    "many": "%1$d раундов",
+    "other": "%1$d раундов"
+   },
+   "ja": {
+    "other": "%1$dラウンド"
+   },
+   "th": {
+    "other": "%1$d รอบ"
+   },
+   "ar": {
+    "zero": "%1$d جولات",
+    "one": "جولة واحدة",
+    "two": "جولتان",
+    "few": "%1$d جولات",
+    "many": "%1$d جولة",
+    "other": "%1$d جولة"
+   },
+   "de": {
+    "one": "%1$d Runde",
+    "other": "%1$d Runden"
+   },
+   "id": {
+    "other": "%1$d ronde"
+   },
+   "vi": {
+    "other": "%1$d lượt"
+   },
+   "hi": {
+    "one": "%1$d राउंड",
+    "other": "%1$d राउंड"
+   },
+   "zh": {
+    "other": "%1$d轮"
+   },
+   "ko": {
+    "other": "%1$d회"
+   }
+  }
+ },
+ "report_questions_count": {
+  "plural": {
+   "fr": {
+    "one": "%1$d question",
+    "many": "%1$d questions",
+    "other": "%1$d questions"
+   },
+   "es": {
+    "one": "%1$d pregunta",
+    "many": "%1$d preguntas",
+    "other": "%1$d preguntas"
+   },
+   "pt": {
+    "one": "%1$d pergunta",
+    "many": "%1$d perguntas",
+    "other": "%1$d perguntas"
+   },
+   "tr": {
+    "one": "%1$d soru",
+    "other": "%1$d soru"
+   },
+   "ru": {
+    "one": "%1$d вопрос",
+    "few": "%1$d вопроса",
+    "many": "%1$d вопросов",
+    "other": "%1$d вопросов"
+   },
+   "ja": {
+    "other": "%1$d問"
+   },
+   "th": {
+    "other": "%1$d ข้อ"
+   },
+   "ar": {
+    "zero": "%1$d أسئلة",
+    "one": "سؤال واحد",
+    "two": "سؤالان",
+    "few": "%1$d أسئلة",
+    "many": "%1$d سؤالًا",
+    "other": "%1$d سؤال"
+   },
+   "de": {
+    "one": "%1$d Aufgabe",
+    "other": "%1$d Aufgaben"
+   },
+   "id": {
+    "other": "%1$d soal"
+   },
+   "vi": {
+    "other": "%1$d câu"
+   },
+   "hi": {
+    "one": "%1$d प्रश्न",
+    "other": "%1$d प्रश्न"
+   },
+   "zh": {
+    "other": "%1$d题"
+   },
+   "ko": {
+    "other": "%1$d문제"
+   }
+  }
+ },
+ "report_played_times": {
+  "plural": {
+   "fr": {
+    "one": "Joué %1$d fois",
+    "many": "Joué %1$d fois",
+    "other": "Joué %1$d fois"
+   },
+   "es": {
+    "one": "Jugado %1$d vez",
+    "many": "Jugado %1$d veces",
+    "other": "Jugado %1$d veces"
+   },
+   "pt": {
+    "one": "Jogado %1$d vez",
+    "many": "Jogado %1$d vezes",
+    "other": "Jogado %1$d vezes"
+   },
+   "tr": {
+    "one": "%1$d kez oynandı",
+    "other": "%1$d kez oynandı"
+   },
+   "ru": {
+    "one": "Сыграно %1$d раз",
+    "few": "Сыграно %1$d раза",
+    "many": "Сыграно %1$d раз",
+    "other": "Сыграно %1$d раз"
+   },
+   "ja": {
+    "other": "%1$d回プレイ"
+   },
+   "th": {
+    "other": "เล่น %1$d ครั้ง"
+   },
+   "ar": {
+    "zero": "لُعبت %1$d مرات",
+    "one": "لُعبت مرة واحدة",
+    "two": "لُعبت مرتين",
+    "few": "لُعبت %1$d مرات",
+    "many": "لُعبت %1$d مرة",
+    "other": "لُعبت %1$d مرة"
+   },
+   "de": {
+    "one": "%1$d-mal gespielt",
+    "other": "%1$d-mal gespielt"
+   },
+   "id": {
+    "other": "Dimainkan %1$d kali"
+   },
+   "vi": {
+    "other": "Đã chơi %1$d lần"
+   },
+   "hi": {
+    "one": "%1$d बार खेला",
+    "other": "%1$d बार खेला"
+   },
+   "zh": {
+    "other": "玩了%1$d次"
+   },
+   "ko": {
+    "other": "%1$d번 플레이"
+   }
+  }
+ },
+ "report_sheets": {
+  "plural": {
+   "fr": {
+    "one": "%1$d fiche",
+    "many": "%1$d fiches",
+    "other": "%1$d fiches"
+   },
+   "es": {
+    "one": "%1$d hoja",
+    "many": "%1$d hojas",
+    "other": "%1$d hojas"
+   },
+   "pt": {
+    "one": "%1$d folha",
+    "many": "%1$d folhas",
+    "other": "%1$d folhas"
+   },
+   "tr": {
+    "one": "%1$d sayfa",
+    "other": "%1$d sayfa"
+   },
+   "ru": {
+    "one": "%1$d лист",
+    "few": "%1$d листа",
+    "many": "%1$d листов",
+    "other": "%1$d листов"
+   },
+   "ja": {
+    "other": "%1$d枚"
+   },
+   "th": {
+    "other": "%1$d แผ่น"
+   },
+   "ar": {
+    "zero": "%1$d أوراق",
+    "one": "ورقة واحدة",
+    "two": "ورقتان",
+    "few": "%1$d أوراق",
+    "many": "%1$d ورقة",
+    "other": "%1$d ورقة"
+   },
+   "de": {
+    "one": "%1$d Blatt",
+    "other": "%1$d Blätter"
+   },
+   "id": {
+    "other": "%1$d lembar"
+   },
+   "vi": {
+    "other": "%1$d tờ"
+   },
+   "hi": {
+    "one": "%1$d शीट",
+    "other": "%1$d शीट"
+   },
+   "zh": {
+    "other": "%1$d张"
+   },
+   "ko": {
+    "other": "%1$d장"
+   }
+  }
+ },
+ "report_tab_results": {
+  "fr": "Résultats",
+  "es": "Resultados",
+  "pt": "Resultados",
+  "tr": "Sonuçlar",
+  "ru": "Результаты",
+  "ja": "結果",
+  "th": "ผลลัพธ์",
+  "ar": "النتائج",
+  "de": "Ergebnisse",
+  "id": "Hasil",
+  "vi": "Kết quả",
+  "hi": "नतीजे",
+  "zh": "成绩",
+  "ko": "결과"
  }
 }

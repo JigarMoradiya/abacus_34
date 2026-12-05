@@ -2259,4 +2259,53 @@
     <string name="ws_pages">Páginas</string>
     <string name="ws_pages_premium_note">Premium: hasta 10 páginas en un solo PDF.</string>
     <string name="ws_menu_subtitle">Imprime y practica en casa</string>
+    <!-- m5_parent: History > Report, the parent's report (2026-12) -->
+    <string name="report_tab_report">Informe</string>
+    <string name="report_days_practised">Días de práctica</string>
+    <string name="report_questions">Preguntas</string>
+    <string name="report_right_answers">Respuestas correctas</string>
+    <string name="report_x_of_y">%1$d de %2$d</string>
+    <string name="report_practice_time">Tiempo de práctica</string>
+    <string name="report_last_activity">Última actividad</string>
+    <string name="report_questions_answered">Preguntas respondidas</string>
+    <string name="report_right">Correctas</string>
+    <string name="report_wrong">Incorrectas</string>
+    <string name="report_time_in_app">Tiempo en la app</string>
+    <string name="report_other">Otro</string>
+    <string name="report_by_activity">Por actividad</string>
+    <string name="report_needs_practice">Para practicar más</string>
+    <string name="report_needs_practice_empty">Aún no hay suficientes respuestas para ver los puntos débiles.</string>
+    <string name="report_read">Leído</string>
+    <string name="report_current_streak">Racha actual</string>
+    <string name="report_best_streak">Mejor racha</string>
+    <string name="report_best">Mejor: %1$s</string>
+    <string name="report_last_played">Última vez: %1$s</string>
+    <string name="report_hours_minutes">%1$d h %2$d min</string>
+    <string name="report_minutes">%1$d min</string>
+    <string name="report_so_far">Hasta ahora</string>
+    <string name="report_no_practice">Aún no hay práctica en estas fechas. ¡Juguemos una ronda!</string>
+    <string name="report_lock_title">El informe de tu hijo o hija está listo</string>
+    <string name="report_lock_subtitle">Hazte Premium para ver el informe completo</string>
+    <string name="report_load_error">No se pudo cargar el informe. Revisa internet e inténtalo de nuevo.</string>
+    <plurals name="report_rounds">
+        <item quantity="one">%1$d ronda</item>
+        <item quantity="many">%1$d rondas</item>
+        <item quantity="other">%1$d rondas</item>
+    </plurals>
+    <plurals name="report_questions_count">
+        <item quantity="one">%1$d pregunta</item>
+        <item quantity="many">%1$d preguntas</item>
+        <item quantity="other">%1$d preguntas</item>
+    </plurals>
+    <plurals name="report_played_times">
+        <item quantity="one">Jugado %1$d vez</item>
+        <item quantity="many">Jugado %1$d veces</item>
+        <item quantity="other">Jugado %1$d veces</item>
+    </plurals>
+    <plurals name="report_sheets">
+        <item quantity="one">%1$d hoja</item>
+        <item quantity="many">%1$d hojas</item>
+        <item quantity="other">%1$d hojas</item>
+    </plurals>
+    <string name="report_tab_results">Resultados</string>
 </resources>

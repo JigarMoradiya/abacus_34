@@ -2211,4 +2211,49 @@
     <string name="ws_pages">पेज</string>
     <string name="ws_pages_premium_note">प्रीमियम: एक PDF में 10 पेज तक।</string>
     <string name="ws_menu_subtitle">प्रिंट करें, घर पर अभ्यास करें</string>
+    <!-- m5_parent: History > Report, the parent's report (2026-12) -->
+    <string name="report_tab_report">रिपोर्ट</string>
+    <string name="report_days_practised">अभ्यास के दिन</string>
+    <string name="report_questions">प्रश्न</string>
+    <string name="report_right_answers">सही उत्तर</string>
+    <string name="report_x_of_y">%2$d में से %1$d</string>
+    <string name="report_practice_time">अभ्यास का समय</string>
+    <string name="report_last_activity">पिछली गतिविधि</string>
+    <string name="report_questions_answered">हल किए गए प्रश्न</string>
+    <string name="report_right">सही</string>
+    <string name="report_wrong">गलत</string>
+    <string name="report_time_in_app">ऐप में समय</string>
+    <string name="report_other">अन्य</string>
+    <string name="report_by_activity">गतिविधि के अनुसार</string>
+    <string name="report_needs_practice">और अभ्यास चाहिए</string>
+    <string name="report_needs_practice_empty">कमज़ोर हिस्से पहचानने के लिए अभी पर्याप्त उत्तर नहीं हैं।</string>
+    <string name="report_read">पढ़ा</string>
+    <string name="report_current_streak">मौजूदा सिलसिला</string>
+    <string name="report_best_streak">सबसे लंबा सिलसिला</string>
+    <string name="report_best">सर्वश्रेष्ठ: %1$s</string>
+    <string name="report_last_played">आख़िरी बार खेला: %1$s</string>
+    <string name="report_hours_minutes">%1$d घं %2$d मि</string>
+    <string name="report_minutes">%1$d मि</string>
+    <string name="report_so_far">अब तक</string>
+    <string name="report_no_practice">इन तारीख़ों में अभी कोई अभ्यास नहीं। चलो एक राउंड खेलें!</string>
+    <string name="report_lock_title">आपके बच्चे की रिपोर्ट तैयार है</string>
+    <string name="report_lock_subtitle">पूरी रिपोर्ट देखने के लिए प्रीमियम में अपग्रेड करें</string>
+    <string name="report_load_error">रिपोर्ट लोड नहीं हो सकी। इंटरनेट जाँचें और फिर से कोशिश करें।</string>
+    <plurals name="report_rounds">
+        <item quantity="one">%1$d राउंड</item>
+        <item quantity="other">%1$d राउंड</item>
+    </plurals>
+    <plurals name="report_questions_count">
+        <item quantity="one">%1$d प्रश्न</item>
+        <item quantity="other">%1$d प्रश्न</item>
+    </plurals>
+    <plurals name="report_played_times">
+        <item quantity="one">%1$d बार खेला</item>
+        <item quantity="other">%1$d बार खेला</item>
+    </plurals>
+    <plurals name="report_sheets">
+        <item quantity="one">%1$d शीट</item>
+        <item quantity="other">%1$d शीट</item>
+    </plurals>
+    <string name="report_tab_results">नतीजे</string>
 </resources>

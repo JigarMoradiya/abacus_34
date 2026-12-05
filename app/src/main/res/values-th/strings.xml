@@ -2163,4 +2163,45 @@
     <string name="ws_pages">จำนวนหน้า</string>
     <string name="ws_pages_premium_note">Premium: สูงสุด 10 หน้าใน PDF เดียว</string>
     <string name="ws_menu_subtitle">พิมพ์แล้วฝึกที่บ้าน</string>
+    <!-- m5_parent: History > Report, the parent's report (2026-12) -->
+    <string name="report_tab_report">รายงาน</string>
+    <string name="report_days_practised">วันที่ฝึก</string>
+    <string name="report_questions">โจทย์</string>
+    <string name="report_right_answers">ตอบถูก</string>
+    <string name="report_x_of_y">%1$d จาก %2$d</string>
+    <string name="report_practice_time">เวลาฝึก</string>
+    <string name="report_last_activity">ทำล่าสุด</string>
+    <string name="report_questions_answered">โจทย์ที่ตอบ</string>
+    <string name="report_right">ถูก</string>
+    <string name="report_wrong">ผิด</string>
+    <string name="report_time_in_app">เวลาในแอป</string>
+    <string name="report_other">อื่น ๆ</string>
+    <string name="report_by_activity">ตามกิจกรรม</string>
+    <string name="report_needs_practice">ควรฝึกเพิ่ม</string>
+    <string name="report_needs_practice_empty">ยังมีคำตอบไม่พอที่จะหาจุดที่ควรฝึก</string>
+    <string name="report_read">อ่านแล้ว</string>
+    <string name="report_current_streak">ต่อเนื่องตอนนี้</string>
+    <string name="report_best_streak">ต่อเนื่องสูงสุด</string>
+    <string name="report_best">ดีที่สุด: %1$s</string>
+    <string name="report_last_played">เล่นล่าสุด %1$s</string>
+    <string name="report_hours_minutes">%1$d ชม. %2$d นาที</string>
+    <string name="report_minutes">%1$d นาที</string>
+    <string name="report_so_far">จนถึงตอนนี้</string>
+    <string name="report_no_practice">ช่วงวันที่นี้ยังไม่มีการฝึก มาเล่นกันสักรอบ!</string>
+    <string name="report_lock_title">รายงานของลูกคุณพร้อมแล้ว</string>
+    <string name="report_lock_subtitle">อัปเกรดเป็น Premium เพื่อดูรายงานฉบับเต็ม</string>
+    <string name="report_load_error">โหลดรายงานไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง</string>
+    <plurals name="report_rounds">
+        <item quantity="other">%1$d รอบ</item>
+    </plurals>
+    <plurals name="report_questions_count">
+        <item quantity="other">%1$d ข้อ</item>
+    </plurals>
+    <plurals name="report_played_times">
+        <item quantity="other">เล่น %1$d ครั้ง</item>
+    </plurals>
+    <plurals name="report_sheets">
+        <item quantity="other">%1$d แผ่น</item>
+    </plurals>
+    <string name="report_tab_results">ผลลัพธ์</string>
 </resources>

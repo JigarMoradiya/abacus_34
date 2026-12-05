@@ -2163,4 +2163,45 @@
     <string name="ws_pages">Số trang</string>
     <string name="ws_pages_premium_note">Premium: tối đa 10 trang trong một PDF.</string>
     <string name="ws_menu_subtitle">In ra và luyện tập tại nhà</string>
+    <!-- m5_parent: History > Report, the parent's report (2026-12) -->
+    <string name="report_tab_report">Báo cáo</string>
+    <string name="report_days_practised">Ngày luyện tập</string>
+    <string name="report_questions">Câu hỏi</string>
+    <string name="report_right_answers">Trả lời đúng</string>
+    <string name="report_x_of_y">%1$d trên %2$d</string>
+    <string name="report_practice_time">Thời gian luyện tập</string>
+    <string name="report_last_activity">Hoạt động gần nhất</string>
+    <string name="report_questions_answered">Câu hỏi đã trả lời</string>
+    <string name="report_right">Đúng</string>
+    <string name="report_wrong">Sai</string>
+    <string name="report_time_in_app">Thời gian trong ứng dụng</string>
+    <string name="report_other">Khác</string>
+    <string name="report_by_activity">Theo hoạt động</string>
+    <string name="report_needs_practice">Cần luyện thêm</string>
+    <string name="report_needs_practice_empty">Chưa đủ câu trả lời để tìm điểm yếu.</string>
+    <string name="report_read">Đã đọc</string>
+    <string name="report_current_streak">Chuỗi hiện tại</string>
+    <string name="report_best_streak">Chuỗi dài nhất</string>
+    <string name="report_best">Tốt nhất: %1$s</string>
+    <string name="report_last_played">Chơi gần nhất %1$s</string>
+    <string name="report_hours_minutes">%1$d giờ %2$d phút</string>
+    <string name="report_minutes">%1$d phút</string>
+    <string name="report_so_far">Đến nay</string>
+    <string name="report_no_practice">Chưa có luyện tập trong khoảng ngày này. Cùng chơi một lượt nhé!</string>
+    <string name="report_lock_title">Báo cáo của con bạn đã sẵn sàng</string>
+    <string name="report_lock_subtitle">Nâng cấp Premium để xem toàn bộ báo cáo</string>
+    <string name="report_load_error">Không tải được báo cáo. Hãy kiểm tra Internet và thử lại.</string>
+    <plurals name="report_rounds">
+        <item quantity="other">%1$d lượt</item>
+    </plurals>
+    <plurals name="report_questions_count">
+        <item quantity="other">%1$d câu</item>
+    </plurals>
+    <plurals name="report_played_times">
+        <item quantity="other">Đã chơi %1$d lần</item>
+    </plurals>
+    <plurals name="report_sheets">
+        <item quantity="other">%1$d tờ</item>
+    </plurals>
+    <string name="report_tab_results">Kết quả</string>
 </resources>

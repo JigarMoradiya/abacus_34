@@ -2403,4 +2403,65 @@
     <string name="ws_pages">عدد الصفحات</string>
     <string name="ws_pages_premium_note">Premium: حتى 10 صفحات في ملف PDF واحد.</string>
     <string name="ws_menu_subtitle">اطبع وتدرّب في البيت</string>
+    <!-- m5_parent: History > Report, the parent's report (2026-12) -->
+    <string name="report_tab_report">التقرير</string>
+    <string name="report_days_practised">أيام التدريب</string>
+    <string name="report_questions">الأسئلة</string>
+    <string name="report_right_answers">الإجابات الصحيحة</string>
+    <string name="report_x_of_y">%1$d من %2$d</string>
+    <string name="report_practice_time">وقت التدريب</string>
+    <string name="report_last_activity">آخر نشاط</string>
+    <string name="report_questions_answered">الأسئلة المُجابة</string>
+    <string name="report_right">صحيح</string>
+    <string name="report_wrong">خطأ</string>
+    <string name="report_time_in_app">الوقت في التطبيق</string>
+    <string name="report_other">أخرى</string>
+    <string name="report_by_activity">حسب النشاط</string>
+    <string name="report_needs_practice">يحتاج إلى تدريب</string>
+    <string name="report_needs_practice_empty">لا توجد إجابات كافية بعد لمعرفة نقاط الضعف.</string>
+    <string name="report_read">تمت القراءة</string>
+    <string name="report_current_streak">التتابع الحالي</string>
+    <string name="report_best_streak">أفضل تتابع</string>
+    <string name="report_best">الأفضل: %1$s</string>
+    <string name="report_last_played">آخر لعب: %1$s</string>
+    <string name="report_hours_minutes">%1$d س %2$d د</string>
+    <string name="report_minutes">%1$d د</string>
+    <string name="report_so_far">حتى الآن</string>
+    <string name="report_no_practice">لا يوجد تدريب في هذه التواريخ بعد. هيا نلعب جولة!</string>
+    <string name="report_lock_title">تقرير طفلك جاهز</string>
+    <string name="report_lock_subtitle">قم بالترقية إلى Premium لرؤية التقرير كاملًا</string>
+    <string name="report_load_error">تعذّر تحميل التقرير. تحقّق من الإنترنت وحاول مرة أخرى.</string>
+    <plurals name="report_rounds">
+        <item quantity="zero">%1$d جولات</item>
+        <item quantity="one">جولة واحدة</item>
+        <item quantity="two">جولتان</item>
+        <item quantity="few">%1$d جولات</item>
+        <item quantity="many">%1$d جولة</item>
+        <item quantity="other">%1$d جولة</item>
+    </plurals>
+    <plurals name="report_questions_count">
+        <item quantity="zero">%1$d أسئلة</item>
+        <item quantity="one">سؤال واحد</item>
+        <item quantity="two">سؤالان</item>
+        <item quantity="few">%1$d أسئلة</item>
+        <item quantity="many">%1$d سؤالًا</item>
+        <item quantity="other">%1$d سؤال</item>
+    </plurals>
+    <plurals name="report_played_times">
+        <item quantity="zero">لُعبت %1$d مرات</item>
+        <item quantity="one">لُعبت مرة واحدة</item>
+        <item quantity="two">لُعبت مرتين</item>
+        <item quantity="few">لُعبت %1$d مرات</item>
+        <item quantity="many">لُعبت %1$d مرة</item>
+        <item quantity="other">لُعبت %1$d مرة</item>
+    </plurals>
+    <plurals name="report_sheets">
+        <item quantity="zero">%1$d أوراق</item>
+        <item quantity="one">ورقة واحدة</item>
+        <item quantity="two">ورقتان</item>
+        <item quantity="few">%1$d أوراق</item>
+        <item quantity="many">%1$d ورقة</item>
+        <item quantity="other">%1$d ورقة</item>
+    </plurals>
+    <string name="report_tab_results">النتائج</string>
 </resources>
