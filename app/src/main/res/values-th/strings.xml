@@ -2059,4 +2059,12 @@
     <string name="session_expired">คุณออกจากระบบแล้ว เข้าสู่ระบบอีกครั้งเพื่อบันทึกความก้าวหน้าต่อ</string>
     <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
     <string name="result_not_saved">ยังบันทึกผลไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง</string>
+    <!-- Delete account request (same texts as iOS) -->
+    <string name="delete_account_link">ลบบัญชีหรือไม่</string>
+    <string name="delete_account_alert_title">ลบบัญชี</string>
+    <string name="delete_account_alert_msg">ต้องการลบบัญชีของคุณจริงหรือไม่</string>
+    <string name="delete_account_title">ลบบัญชี</string>
+    <string name="delete_account_request_title">คำขอลบบัญชี!</string>
+    <string name="delete_account_request_msg">ขอบคุณ! เราได้รับคำขอของคุณแล้ว ทีมงานจะติดต่อกลับเร็ว ๆ นี้</string>
+    <string name="delete_account_name_required">ต้องกรอกชื่อ</string>
 </resources>

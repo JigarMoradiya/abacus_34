@@ -2105,4 +2105,12 @@
     <string name="session_expired">Oturumun kapandı. İlerlemeni kaydetmeye devam etmek için tekrar giriş yap.</string>
     <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
     <string name="result_not_saved">Sonucun kaydedilemedi. İnternet bağlantını kontrol edip tekrar dene.</string>
+    <!-- Delete account request (same texts as iOS) -->
+    <string name="delete_account_link">Hesap silinsin mi?</string>
+    <string name="delete_account_alert_title">Hesap silme uyarısı</string>
+    <string name="delete_account_alert_msg">Hesabınızı silmek istediğinizden emin misiniz?</string>
+    <string name="delete_account_title">Hesabı sil</string>
+    <string name="delete_account_request_title">Hesap silme talebi!</string>
+    <string name="delete_account_request_msg">Teşekkürler! Talebiniz alındı. Ekibimiz yakında sizinle iletişime geçecek.</string>
+    <string name="delete_account_name_required">Ad gerekli.</string>
 </resources>

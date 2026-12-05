@@ -2059,4 +2059,12 @@
     <string name="session_expired">Bạn đã bị đăng xuất. Hãy đăng nhập lại để tiếp tục lưu sự tiến bộ.</string>
     <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
     <string name="result_not_saved">Chưa lưu được kết quả. Hãy kiểm tra kết nối internet và thử lại.</string>
+    <!-- Delete account request (same texts as iOS) -->
+    <string name="delete_account_link">Xóa tài khoản?</string>
+    <string name="delete_account_alert_title">Xác nhận xóa tài khoản</string>
+    <string name="delete_account_alert_msg">Bạn có thật sự muốn xóa tài khoản không?</string>
+    <string name="delete_account_title">Xóa tài khoản</string>
+    <string name="delete_account_request_title">Yêu cầu xóa tài khoản!</string>
+    <string name="delete_account_request_msg">Cảm ơn bạn! Chúng tôi đã nhận được yêu cầu của bạn. Đội ngũ của chúng tôi sẽ sớm liên hệ với bạn.</string>
+    <string name="delete_account_name_required">Vui lòng nhập tên.</string>
 </resources>

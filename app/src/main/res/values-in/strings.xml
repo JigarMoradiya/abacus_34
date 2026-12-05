@@ -2059,4 +2059,12 @@
     <string name="session_expired">Anda telah keluar. Masuk lagi agar kemajuan tetap tersimpan.</string>
     <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
     <string name="result_not_saved">Hasil Anda belum tersimpan. Periksa koneksi internet lalu coba lagi.</string>
+    <!-- Delete account request (same texts as iOS) -->
+    <string name="delete_account_link">Hapus Akun?</string>
+    <string name="delete_account_alert_title">Peringatan Hapus Akun!</string>
+    <string name="delete_account_alert_msg">Yakin ingin menghapus akun Anda?</string>
+    <string name="delete_account_title">Hapus Akun</string>
+    <string name="delete_account_request_title">Permintaan Hapus Akun!</string>
+    <string name="delete_account_request_msg">Terima kasih! Permintaan Anda sudah kami terima. Tim kami akan segera menghubungi Anda.</string>
+    <string name="delete_account_name_required">Nama wajib diisi.</string>
 </resources>

@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.Delete
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +46,8 @@ import com.jigar.me.ui.view.ab.AbTheme
 import com.jigar.me.ui.view.ab.AbTopBar
 import com.jigar.me.ui.view.ab.AbWorld
 import com.jigar.me.ui.view.home.HomeActivity
+import com.jigar.me.ui.view.other.ContactUsActivity
+import com.jigar.me.ui.view.other.contactus.viewmodels.ContactUsViewModel
 import com.jigar.me.ui.view.home.common_ui.LocalPreferencesHelper
 import com.jigar.me.ui.view.home.common_ui.dialogs.FreemiumLoginBottomSheet
 import com.jigar.me.ui.view.home.common_ui.sheets.ReviewGateBottomSheet
@@ -91,6 +96,14 @@ fun MyAccountRoute(
         else { pendingNavAction = action; showActionGate = true }
     }
     var showRateUsSheet by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+    // the delete request form (Contact Us, "Delete Account"); once the request is sent the phone logs out, as the Log out button
+    val deleteRequest = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            viewModel.makeLogout()
+            HomeActivity.getInstance(context)
+        }
+    }
 //    var showDebugPreview by remember { mutableStateOf(false) }
 
     AbTheme {
@@ -139,6 +152,7 @@ fun MyAccountRoute(
                         uiState.privacyPolicyUrl?.let { url -> openURLWithGate { context.openURL(url) } }
                     }
                     "logout" -> openWithGate { viewModel.logoutOpenClose(true) }
+                    "delete_account" -> openWithGate { showDeleteConfirm = true }
                 }
             }
 
@@ -179,6 +193,21 @@ fun MyAccountRoute(
         )
 
         if (showFeatures) FeatureListScreen(onClose = { showFeatures = false })
+
+        if (showDeleteConfirm) {
+            AbConfirmDialog(
+                title = stringResource(R.string.delete_account_alert_title),
+                message = stringResource(R.string.delete_account_alert_msg),
+                positiveText = stringResource(R.string.yes_i_m_sure),
+                negativeText = stringResource(R.string.no),
+                icon = Icons.Rounded.Delete,
+                onNegative = { showDeleteConfirm = false },
+                onPositive = {
+                    showDeleteConfirm = false
+                    deleteRequest.launch(ContactUsActivity.intent(context, ContactUsViewModel.DELETE_ACCOUNT))
+                }
+            )
+        }
 
         if (uiState.isShowLogoutPopup) {
             AbConfirmDialog(

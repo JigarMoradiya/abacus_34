@@ -28,8 +28,14 @@ class ContactUsViewModel @Inject constructor(
     override val TAG = "ContactUsViewModel"
 
     private val type: String? = savedStateHandle[AppConstants.extras_Comman.type]
+    private val deleteRequest = type == DELETE_ACCOUNT
 
-    override fun getInitialState() = ContactUsUiState()
+    companion object {
+        /** the contact-us type of an account delete request (the same text iOS sends) */
+        const val DELETE_ACCOUNT = "Delete Account"
+    }
+
+    override fun getInitialState() = ContactUsUiState(deleteRequest = deleteRequest)
 
     init {
         prefillFromLoginData()
@@ -40,10 +46,16 @@ class ContactUsViewModel @Inject constructor(
         if (loginJson.isNullOrEmpty()) return
         val loginData = runCatching { Gson().fromJson(loginJson, LoginData::class.java) }.getOrNull()
             ?: return
+        val email = loginData.email.orEmpty()
+        val name = if (deleteRequest) loginData.name.orEmpty().trim() else ""
         updateState_ {
             copy(
-                email = loginData.email.orEmpty(),
+                email = email,
                 countryNameCode = loginData.country.orEmpty(),
+                name = name,
+                // a delete request is about this account: its name and email cannot be changed (an Apple relay address can)
+                nameLocked = deleteRequest && name.isNotEmpty(),
+                emailLocked = deleteRequest && email.isNotBlank() && !email.contains(".appleid.com"),
             )
         }
     }
@@ -59,35 +71,24 @@ class ContactUsViewModel @Inject constructor(
 
     fun onSubmit() {
         val current = state()
+        if (current.isLoading) return    // already sending: a second tap must not send the request again
         val name = current.name.trim()
         val mobile = current.mobile.trim()
         val email = current.email.trim()
         val description = current.description.trim()
 
-        val nameError: Int? = if (name.isEmpty()) R.string.please_enter_kid_name else null
-        val mobileError: Int? = when {
-            mobile.isEmpty() -> R.string.please_enter_mobile_number
-            !Patterns.PHONE.matcher(mobile).matches() -> R.string.please_enter_valid_mobile_number
-            else -> null
-        }
-        val emailError: Int? = when {
-            email.isEmpty() -> R.string.please_enter_email_id
-            !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> R.string.please_enter_valid_email_id
-            else -> null
-        }
-        val descriptionError: Int? = when {
-            description.isEmpty() -> R.string.please_enter_descritpion
-            description.length < 50 -> R.string.please_enter_descritpion_minimum_50
-            else -> null
-        }
-
-        if (nameError != null || mobileError != null || emailError != null || descriptionError != null) {
+        val check = ContactUsValidation.check(
+            deleteRequest, name, mobile, email, description,
+            isEmail = { Patterns.EMAIL_ADDRESS.matcher(it).matches() },
+            isPhone = { Patterns.PHONE.matcher(it).matches() },
+        )
+        if (!check.ok) {
             updateState_ {
                 copy(
-                    nameError = nameError,
-                    mobileError = mobileError,
-                    emailError = emailError,
-                    descriptionError = descriptionError,
+                    nameError = check.nameError,
+                    mobileError = check.mobileError,
+                    emailError = check.emailError,
+                    descriptionError = check.descriptionError,
                 )
             }
             return
@@ -99,15 +100,15 @@ class ContactUsViewModel @Inject constructor(
                 type = type,
                 name = name,
                 email = email,
-                phone = mobile,
+                phone = if (deleteRequest) null else mobile,                 // iOS sends name, email and the reason only
                 desription = description,
-                country = current.countryName.ifEmpty { current.countryNameCode },
+                country = if (deleteRequest) null else current.countryName.ifEmpty { current.countryNameCode },
                 city = null,
             )
             when (val response = apiRepository.contactUs(request)) {
                 is Resource.Success -> {
                     if (response.value.status == AppConstants.APIStatus.SUCCESS) {
-                        updateState_ { copy(isLoading = false, showSuccessDialog = true) }
+                        updateState_ { copy(isLoading = false, showSuccessDialog = true, requestSent = deleteRequest) }
                     } else {
                         updateState_ {
                             copy(isLoading = false, errorMessage = ApiErrors.text(response.value))

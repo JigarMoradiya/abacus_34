@@ -2304,4 +2304,12 @@
     <string name="session_expired">You were signed out. Please sign in again to keep saving your progress.</string>
     <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
     <string name="result_not_saved">Your result was not saved. Please check your internet and try again.</string>
+    <!-- Delete account request (same texts as iOS) -->
+    <string name="delete_account_link">Delete Account?</string>
+    <string name="delete_account_alert_title">Delete Account Alert!</string>
+    <string name="delete_account_alert_msg">Do you really want to delete your account?</string>
+    <string name="delete_account_title">Delete Account</string>
+    <string name="delete_account_request_title">Account Delete Request!</string>
+    <string name="delete_account_request_msg">Thank you! Your request has been received. Our team will get in touch with you soon.</string>
+    <string name="delete_account_name_required">Name is required.</string>
 </resources>

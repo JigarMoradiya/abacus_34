@@ -2105,4 +2105,12 @@
     <string name="session_expired">आप लॉग आउट हो गए हैं। अपनी प्रगति सेव करते रहने के लिए फिर से लॉगिन करें।</string>
     <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
     <string name="result_not_saved">आपका नतीजा सेव नहीं हुआ। अपना इंटरनेट जाँचें और फिर से कोशिश करें।</string>
+    <!-- Delete account request (same texts as iOS) -->
+    <string name="delete_account_link">अकाउंट डिलीट करें?</string>
+    <string name="delete_account_alert_title">अकाउंट डिलीट की चेतावनी!</string>
+    <string name="delete_account_alert_msg">क्या आप सच में अपना अकाउंट डिलीट करना चाहते हैं?</string>
+    <string name="delete_account_title">अकाउंट डिलीट करें</string>
+    <string name="delete_account_request_title">अकाउंट डिलीट का अनुरोध!</string>
+    <string name="delete_account_request_msg">धन्यवाद! आपका अनुरोध मिल गया है। हमारी टीम जल्द ही आपसे संपर्क करेगी।</string>
+    <string name="delete_account_name_required">नाम ज़रूरी है।</string>
 </resources>

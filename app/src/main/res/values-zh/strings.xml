@@ -2059,4 +2059,12 @@
     <string name="session_expired">你已退出登录。请重新登录，以继续保存进度。</string>
     <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
     <string name="result_not_saved">结果未能保存。请检查网络后重试。</string>
+    <!-- Delete account request (same texts as iOS) -->
+    <string name="delete_account_link">删除账号？</string>
+    <string name="delete_account_alert_title">删除账号提醒！</string>
+    <string name="delete_account_alert_msg">您真的要删除账号吗？</string>
+    <string name="delete_account_title">删除账号</string>
+    <string name="delete_account_request_title">账号删除请求！</string>
+    <string name="delete_account_request_msg">谢谢！我们已收到您的请求，团队会尽快与您联系。</string>
+    <string name="delete_account_name_required">请填写姓名。</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.my_account.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -164,6 +165,21 @@ fun MyAccountScreen(
                 )
             }
 
+        }
+        // "Delete Account?" for a logged-in parent, centred under the cards in the danger colour (as iOS)
+        if (uiState.isLoggedIn) {
+            item {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = stringResource(R.string.delete_account_link),
+                        modifier = Modifier
+                            .clickable { onMenuClick("delete_account") }
+                            .padding(AppDimens.Dimens10),
+                        style = AbTypography.label(LocalAbScale.current.factor),
+                        color = colors.danger,
+                    )
+                }
+            }
         }
     }
 }

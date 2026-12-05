@@ -2105,4 +2105,12 @@
     <string name="session_expired">Sie wurden abgemeldet. Melden Sie sich erneut an, damit der Fortschritt weiter gespeichert wird.</string>
     <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
     <string name="result_not_saved">Ihr Ergebnis wurde nicht gespeichert. Bitte prüfen Sie die Internetverbindung und versuchen Sie es erneut.</string>
+    <!-- Delete account request (same texts as iOS) -->
+    <string name="delete_account_link">Konto löschen?</string>
+    <string name="delete_account_alert_title">Achtung: Konto löschen!</string>
+    <string name="delete_account_alert_msg">Möchten Sie Ihr Konto wirklich löschen?</string>
+    <string name="delete_account_title">Konto löschen</string>
+    <string name="delete_account_request_title">Anfrage zur Kontolöschung!</string>
+    <string name="delete_account_request_msg">Vielen Dank! Ihre Anfrage ist eingegangen. Unser Team meldet sich bald bei Ihnen.</string>
+    <string name="delete_account_name_required">Name ist erforderlich.</string>
 </resources>

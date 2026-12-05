@@ -15,6 +15,9 @@ import dagger.hilt.android.AndroidEntryPoint
 class ContactUsActivity : AppCompatActivity() {
 
     companion object {
+        fun intent(context: Context, type: String) =
+            Intent(context, ContactUsActivity::class.java).putExtra(AppConstants.extras_Comman.type, type)
+
         fun getInstance(context: Context?, type: String) {
             Intent(context, ContactUsActivity::class.java).apply {
                 putExtra(AppConstants.extras_Comman.type, type)
@@ -29,7 +32,11 @@ class ContactUsActivity : AppCompatActivity() {
 
         setContent {
             MyApplicationTheme {
-                ContactUsScreen(onFinish = { finish() })
+                ContactUsScreen(onFinish = { requestSent ->
+                    // a delete request was sent: the Parent page logs out (see MyAccountRoute)
+                    if (requestSent) setResult(RESULT_OK)
+                    finish()
+                })
             }
         }
     }

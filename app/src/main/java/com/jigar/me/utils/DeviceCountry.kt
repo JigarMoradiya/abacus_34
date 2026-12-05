@@ -14,8 +14,20 @@ object DeviceCountry {
         val telephony = try { context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager } catch (e: Exception) { null }
         val sim = try { telephony?.simCountryIso } catch (e: Exception) { null }
         val network = try { telephony?.networkCountryIso } catch (e: Exception) { null }
-        return listOf(store, sim, network, Locale.getDefault().country)
-            .map { it?.trim()?.uppercase(Locale.ROOT).orEmpty() }
-            .firstOrNull { it.length == 2 && it.all { c -> c in 'A'..'Z' } }
+        return pick(listOf(store, sim, network, Locale.getDefault().country))
+    }
+
+    /** The first real two-letter country among [candidates]. A Play account without a country answers "ZZ" (unknown), so the
+     *  placeholder codes count as no answer and the search goes on to the SIM, the network and the phone's region. */
+    fun pick(candidates: List<String?>): String? = candidates
+        .map { it?.trim()?.uppercase(Locale.ROOT).orEmpty() }
+        .firstOrNull { it.length == 2 && it.all { c -> c in 'A'..'Z' } && !isPlaceholder(it) }
+
+    // ISO 3166-1 user-assigned codes: AA, QM-QZ, XA-XZ, ZZ. XK is in that range but is used for Kosovo, a real country.
+    private fun isPlaceholder(code: String): Boolean = when {
+        code == "XK" -> false
+        code == "AA" || code == "ZZ" -> true
+        code[0] == 'Q' -> code[1] >= 'M'
+        else -> code[0] == 'X'
     }
 }

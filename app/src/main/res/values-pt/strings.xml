@@ -2151,4 +2151,12 @@
     <string name="session_expired">Sua sessão foi encerrada. Faça login novamente para continuar salvando seu progresso.</string>
     <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
     <string name="result_not_saved">Seu resultado não foi salvo. Verifique sua internet e tente novamente.</string>
+    <!-- Delete account request (same texts as iOS) -->
+    <string name="delete_account_link">Excluir a conta?</string>
+    <string name="delete_account_alert_title">Excluir conta</string>
+    <string name="delete_account_alert_msg">Tem certeza de que deseja excluir sua conta?</string>
+    <string name="delete_account_title">Excluir conta</string>
+    <string name="delete_account_request_title">Solicitação de exclusão de conta!</string>
+    <string name="delete_account_request_msg">Obrigado! Recebemos sua solicitação. Nossa equipe entrará em contato em breve.</string>
+    <string name="delete_account_name_required">O nome é obrigatório.</string>
 </resources>

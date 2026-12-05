@@ -2059,4 +2059,12 @@
     <string name="session_expired">ログアウトされました。進み具合を保存するには、もう一度ログインしてください。</string>
     <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
     <string name="result_not_saved">結果を保存できませんでした。インターネット接続を確認して、もう一度お試しください。</string>
+    <!-- Delete account request (same texts as iOS) -->
+    <string name="delete_account_link">アカウントを削除しますか？</string>
+    <string name="delete_account_alert_title">アカウント削除の確認</string>
+    <string name="delete_account_alert_msg">本当にアカウントを削除しますか？</string>
+    <string name="delete_account_title">アカウントを削除</string>
+    <string name="delete_account_request_title">アカウント削除のリクエスト！</string>
+    <string name="delete_account_request_msg">ありがとうございます。リクエストを受け付けました。担当者がまもなくご連絡します。</string>
+    <string name="delete_account_name_required">名前を入力してください。</string>
 </resources>

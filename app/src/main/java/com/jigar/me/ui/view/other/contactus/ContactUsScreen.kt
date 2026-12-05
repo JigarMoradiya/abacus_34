@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Person
@@ -66,7 +67,8 @@ import com.jigar.me.utils.extensions.toastL
 
 @Composable
 fun ContactUsScreen(
-    onFinish: () -> Unit,
+    /** `requestSent`: a delete request reached the server (the Parent page then logs out, as iOS) */
+    onFinish: (requestSent: Boolean) -> Unit,
 ) {
     val viewModel: ContactUsViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -88,7 +90,7 @@ fun ContactUsScreen(
                 .windowInsetsPadding(WindowInsets.safeDrawing)
             ) {
                 AbTopBar(
-                    title = stringResource(R.string.contact_us),
+                    title = stringResource(if (uiState.deleteRequest) R.string.delete_account_title else R.string.contact_us),
                     onBack = { viewModel.onBack() },
                     modifier = Modifier.padding(
                         start = DeviceInfo.screenHorizontalPadding(),
@@ -112,7 +114,7 @@ fun ContactUsScreen(
                         modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(AppDimens.Dimens12)
                     ) {
-                        AbSectionLabel(stringResource(R.string.contact_us_fill_detail))
+                        if (!uiState.deleteRequest) AbSectionLabel(stringResource(R.string.contact_us_fill_detail))
 
                         // Name
                         AbFormField(
@@ -121,13 +123,14 @@ fun ContactUsScreen(
                             text = uiState.name,
                             onTextChange = viewModel::onNameChange,
                             capitalization = KeyboardCapitalization.Words,
+                            isDisabled = uiState.nameLocked,
                             error = uiState.nameError?.let { stringResource(it) },
                             imeAction = ImeAction.Next,
                             keyboardActions = moveDown
                         )
 
-                        // Country code + Mobile
-                        Row(
+                        // Country code + Mobile (not asked for a delete request, as iOS)
+                        if (!uiState.deleteRequest) Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens8),
                             verticalAlignment = Alignment.Top
@@ -171,6 +174,7 @@ fun ContactUsScreen(
                             onTextChange = viewModel::onEmailChange,
                             keyboardType = KeyboardType.Email,
                             capitalization = KeyboardCapitalization.None,
+                            isDisabled = uiState.emailLocked,
                             error = uiState.emailError?.let { stringResource(it) },
                             imeAction = ImeAction.Next,
                             keyboardActions = moveDown
@@ -205,7 +209,17 @@ fun ContactUsScreen(
                 Loader()
             }
 
-            if (uiState.showSuccessDialog) {
+            if (uiState.showSuccessDialog && uiState.deleteRequest) {
+                AbConfirmDialog(
+                    title = stringResource(R.string.delete_account_request_title),
+                    message = stringResource(R.string.delete_account_request_msg),
+                    positiveText = stringResource(R.string.ok_thanks),
+                    icon = Icons.Rounded.CheckCircle,
+                    destructive = false,
+                    accent = colors.accentGreen,
+                    onPositive = { viewModel.onSuccessDialogDismissed() }
+                )
+            } else if (uiState.showSuccessDialog) {
                 AbConfirmDialog(
                     title = stringResource(R.string.thank_you_for_reaching_out),
                     message = stringResource(R.string.thank_you_for_reaching_out1),
@@ -226,5 +240,5 @@ fun ContactUsScreen(
         }
     }
 
-    uiState.finishActivity?.consume { onFinish() }
+    uiState.finishActivity?.consume { onFinish(uiState.requestSent) }
 }
