@@ -75,7 +75,8 @@ class ParentReportViewModel @Inject constructor(
             send.join()
             val zone = TimeZone.getDefault()
             val (start, end) = ReportMath.instants(fromDay, toDay, zone)
-            val result = repo.getReport(start, end, zone.id)
+            // at most 20 s (ReportMath.CALL_TIMEOUT_MS); a call that takes longer is cancelled and shows "Try again"
+            val result = ReportMath.withinCallLimit { repo.getReport(start, end, zone.id) }
             if (!gate.isLatest(ask)) return@launch
             val answer = (result as? Resource.Success)?.value?.takeIf { it.status == AppConstants.APIStatus.SUCCESS }
             if (answer != null) {

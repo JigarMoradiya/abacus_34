@@ -92,9 +92,22 @@ object LanguageManager {
      *  that is not in it any more (removed, or the list cleared) goes back to English. */
     fun startUp(rawEnabled: String?) {
         val chosen = AppCompatDelegate.getApplicationLocales()
-        if (chosen.isEmpty) set(savedTag() ?: "en") else chosen[0]?.language?.let { saveTag(normalizeTag(it) ?: it) }
+        if (chosen.isEmpty) set(savedTag() ?: "en") else chosen[0]?.let { picked ->
+            picked.language?.let { saveTag(normalizeTag(it) ?: it) }
+            // Arabic picked before the 0-9 rule: the same language again, now with 0-9 digits (no language-change callbacks)
+            if (needsLatinDigits(picked)) AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(localeTag("ar")))
+        }
         resetIfNotEnabled(rawEnabled)
     }
+
+    /** The locale tag the app sets for language [tag]. Owner rule: digits are always 0-9, also in Arabic; Android fills "%d" in
+     *  a text with the locale's digits and plain Arabic has its own (٥), so Arabic is "ar-u-nu-latn", as on the iPhone. Its texts
+     *  are still values-ar, right to left. Every other language is its own tag. */
+    fun localeTag(tag: String): String = if (tag == "ar") "ar-u-nu-latn" else tag
+
+    /** True for an Arabic pick from before the 0-9 rule ("ar" without "-u-nu-latn"). */
+    fun needsLatinDigits(locale: Locale?): Boolean =
+        locale != null && locale.language == "ar" && locale.getUnicodeLocaleType("nu") != "latn"
 
     /** True when [tag] may stay the language of the app: English always, another language while `enabled_languages` lists it (debug builds too). */
     fun isStillEnabled(tag: String, rawEnabled: String?, includeAll: Boolean = false): Boolean =
@@ -118,7 +131,7 @@ object LanguageManager {
      *  so the screen is not created again; the screens read their strings again. */
     fun set(tag: String) {
         saveTag(tag)
-        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(localeTag(tag)))
         onLanguageChanged?.invoke()
     }
 
@@ -133,7 +146,7 @@ object LanguageManager {
  */
 fun Context.withLanguage(tag: String): Context {
     val config = Configuration(resources.configuration)
-    config.setLocale(Locale.forLanguageTag(tag))
+    config.setLocale(Locale.forLanguageTag(LanguageManager.localeTag(tag)))
     return createConfigurationContext(config)
 }
 

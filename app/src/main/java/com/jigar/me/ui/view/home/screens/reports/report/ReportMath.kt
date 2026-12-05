@@ -3,6 +3,7 @@ package com.jigar.me.ui.view.home.screens.reports.report
 import com.google.gson.JsonObject
 import com.google.gson.JsonPrimitive
 import com.jigar.me.ui.view.home.screens.reports.viewmodels.DateFilterType
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
@@ -74,6 +75,12 @@ data class ReportGame(val id: String, val opened: Int, val lastOpened: String?, 
 data class ReportWorksheet(val card: String, val count: Int, val day: String?)
 
 object ReportMath {
+    /** The report call's time limit (the default is about a minute): on Wi-Fi without internet "Try again" shows sooner. */
+    const val CALL_TIMEOUT_MS = 20_000L
+
+    /** [call]'s answer, or null when it takes longer than [limitMs] (the call is then cancelled). */
+    suspend fun <T> withinCallLimit(limitMs: Long = CALL_TIMEOUT_MS, call: suspend () -> T): T? = withTimeoutOrNull(limitMs) { call() }
+
     /** Right answers in % (rounded), null when there were no questions. */
     fun accuracy(right: Int, questions: Int): Int? =
         if (questions <= 0) null else (right * 100.0 / questions).roundToInt()

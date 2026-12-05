@@ -14,6 +14,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
 import java.util.Calendar
 import java.util.TimeZone
 
@@ -225,5 +227,14 @@ class ParentReportTest {
         val second = gate.next()
         assertFalse(gate.isLatest(first))
         assertTrue(gate.isLatest(second))
+    }
+
+    // the report call gives up after 20 s (the default is about a minute): on Wi-Fi without internet "Try again" shows sooner
+    @Test fun `report call - gives up after its time limit`() = runBlocking {
+        assertEquals(20_000L, ReportMath.CALL_TIMEOUT_MS)
+        val started = System.currentTimeMillis()
+        assertNull(ReportMath.withinCallLimit(100) { delay(5_000); 1 })
+        assertTrue(System.currentTimeMillis() - started < 2_000)
+        assertEquals(1, ReportMath.withinCallLimit(1_000) { 1 })
     }
 }
