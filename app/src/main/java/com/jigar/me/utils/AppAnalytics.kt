@@ -58,6 +58,12 @@ object AppAnalytics {
     const val LEVEL2_COMPLETE_SHOWN = "level2_complete_shown"
     const val LEVEL2_COMPLETE_DONE = "level2_complete_done"
     const val LEVEL2_COMPLETE_CHIP_TAPPED = "level2_complete_chip_tapped"
+    // Worksheets (params: card, and what the sheet holds): opened a card, a new sheet, printed, shared, hit the free daily sheet
+    const val WORKSHEET_OPEN = "worksheet_open"
+    const val WORKSHEET_MAKE = "worksheet_make"
+    const val WORKSHEET_PRINT = "worksheet_print"
+    const val WORKSHEET_SHARE = "worksheet_share"
+    const val WORKSHEET_LIMIT = "worksheet_limit"
 
     /** A user property (for example the freemium group), so results can be compared per group in Firebase. */
     fun setUserProperty(name: String, value: String) {

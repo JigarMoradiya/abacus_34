@@ -82,6 +82,16 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/image_picker_provider_paths" />
         </provider>
+        <!-- Worksheets: the PDF to share. Its own class: two providers with one class name break read grants (Gmail "Permission denied") -->
+        <provider
+            android:name="com.jigar.me.ui.view.home.screens.worksheets.WorksheetFileProvider"
+            android:authorities="${applicationId}.worksheets"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/worksheet_paths" />
+        </provider>
         <!-- Notification -->
         <service
             android:name=".utils.fcm.AppFirebaseMessagingService"

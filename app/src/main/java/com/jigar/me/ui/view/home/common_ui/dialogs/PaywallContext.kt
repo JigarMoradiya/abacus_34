@@ -12,6 +12,8 @@ enum class PaywallContext(@StringRes val headlineRes: Int, @StringRes val subtit
     EXERCISE(R.string.paywall_headline_exercise, R.string.paywall_subtitle_exercise),
     EXAM(R.string.paywall_headline_exam, R.string.paywall_subtitle_exam),
     CCM(R.string.paywall_headline_ccm, R.string.paywall_subtitle_ccm),
+    /** A free user printing or sharing a 2nd worksheet on the same day, or asking for more than 1 page. */
+    WORKSHEETS(R.string.ws_paywall_headline, R.string.ws_paywall_subtitle),
     GAMES(R.string.paywall_headline_games, R.string.paywall_subtitle_games),
     REPORTS(R.string.paywall_headline_reports, R.string.paywall_subtitle_reports),
     GENERIC(R.string.paywall_headline_generic, R.string.paywall_subtitle_generic),
@@ -23,6 +25,13 @@ enum class PaywallContext(@StringRes val headlineRes: Int, @StringRes val subtit
     FREE_ENDED(R.string.paywall_headline_free_ended, R.string.paywall_subtitle_free_ended),
     /** The returning-user prompt: a free parent who keeps coming back (days 3, 10, 21, 45 by default). */
     RETURNING(R.string.paywall_headline_returning, R.string.paywall_subtitle_returning);
+
+    /**
+     * The headline the sheet shows: once the free week is over every locked tap says so, except the first-launch plans
+     * page, the free-week reminder and worksheets (the worksheet headline says why it opened, owner 2026-12-05). Same as iOS.
+     */
+    fun headline(freeTierExpired: Boolean): PaywallContext =
+        if (freeTierExpired && this != ONBOARDING && this != FREE_ENDING && this != WORKSHEETS) FREE_ENDED else this
 
     /** Stable name for analytics, the same as on iOS (for example "level3"). */
     val analyticsName: String get() = name.lowercase()

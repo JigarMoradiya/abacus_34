@@ -352,11 +352,24 @@ class HomeFragmentViewModel @Inject constructor(
             val displayMenuList = getDisplayMenuList()
             abacusDataRepository.getLevels(displayMenuList).collect {
                 updateState_ {
-                    copy(menuLevels = it)
+                    copy(menuLevels = withWorksheetsTile(it))
                 }
             }
         } catch (e: Exception) {
             onFailure(e)
+        }
+    }
+
+    /**
+     * Worksheets: the app's own tile, right after Custom Challenge (owner 2026-12-04); no server row needed, and it is
+     * skipped when the server already sends one. Not saved in the database: only drawn (icon and words: AbMenuKind.Worksheets).
+     */
+    private fun withWorksheetsTile(list: List<com.jigar.me.data.model.dbtable.abacus_all_data.Level>): List<com.jigar.me.data.model.dbtable.abacus_all_data.Level> {
+        if (list.any { it.name == AppConstants.HomeClicks.Menu_Worksheets }) return list
+        val ccm = list.indexOfFirst { it.name == AppConstants.HomeClicks.Menu_CCM }
+        val at = if (ccm >= 0) ccm + 1 else list.size
+        return list.toMutableList().apply {
+            add(at, com.jigar.me.data.model.dbtable.abacus_all_data.Level(id = "app_worksheets", name = AppConstants.HomeClicks.Menu_Worksheets, icon = "", tag = ""))
         }
     }
 
