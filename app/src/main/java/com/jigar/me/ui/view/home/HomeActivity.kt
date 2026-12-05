@@ -158,6 +158,9 @@ class HomeActivity : AppCompatActivity() {   // AppCompat so the chosen app lang
 
             com.jigar.me.ui.view.home.screens.math_game_zone.common.AbDebugFlags.showResult = BuildConfig.DEBUG && intent.getBooleanExtra("ab_show_result", false)
             com.jigar.me.ui.view.home.screens.math_game_zone.common.AbDebugFlags.paywallTrialDays = if (BuildConfig.DEBUG) intent.getIntExtra("ab_paywall_trial", 0) else 0
+            // the parent report's sample (`--ez ab_report_sample true`, and `--ez ab_report_free true` for the free look)
+            com.jigar.me.ui.view.home.screens.reports.report.ParentReportDebug.sample = BuildConfig.DEBUG && intent.getBooleanExtra("ab_report_sample", false)
+            com.jigar.me.ui.view.home.screens.reports.report.ParentReportDebug.forceFree = BuildConfig.DEBUG && intent.getBooleanExtra("ab_report_free", false)
             // Freemium time limit: refresh the cached state the gates read; debug builds can force it
             // (`--ei ab_freemium_days 7 --ei ab_freemium_core 0 --ei ab_freemium_day 8`)
             if (BuildConfig.DEBUG) {

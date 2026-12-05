@@ -28,6 +28,9 @@ interface StudentApi {
     // tokenOverride lets logout clear the token after local prefs (and the auth header source) are wiped
     @PUT("student/device-info")
     suspend fun updateFcmToken(@Body request : FcmTokenRequest, @Header("access-token") tokenOverride: String? = null): MainAPIResponse
+    // the parent's report in the app (History > Report): the logged-in student only; times with the phone's offset
+    @GET("student/report")
+    suspend fun getReport(@Query("start_at") startAt: String, @Query("end_at") endAt: String, @Query("tz") tz: String): MainAPIResponse
     @GET("student/app-reviews-list")
     suspend fun appReviewsList(): MainAPIResponse
     @POST("student/get-abacus-set-pages-categories-levels-data")
