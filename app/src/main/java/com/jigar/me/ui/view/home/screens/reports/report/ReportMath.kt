@@ -127,7 +127,9 @@ object ReportMath {
         fun numbers(key: String): List<Int> = game?.obj(key)?.entrySet()?.mapNotNull { it.value.intOrNull() }.orEmpty()
         numbers("best").maxOrNull()?.let { return GameBest.Score(it) }
         numbers("best_time").filter { it > 0 }.minOrNull()?.let { return GameBest.Time(it) }
-        game?.get("stars").intOrNull()?.takeIf { it > 0 }?.let { return GameBest.Stars(it) }
+        // stars come per tier ({"easy": 3, "hard": 2}); a single number is read too
+        val stars = game?.obj("stars")?.let { numbers("stars").sum() } ?: game?.get("stars").intOrNull()
+        stars?.takeIf { it > 0 }?.let { return GameBest.Stars(it) }
         val solved = numbers("solved").sum()
         return if (solved > 0) GameBest.Solved(solved) else null
     }
@@ -189,6 +191,23 @@ object ReportMath {
             date.add(Calendar.DAY_OF_MONTH, 1)
         }
         return sums.map { (start, s) -> ReportBar(start, s[0], maxOf(s[1] - s[0], 0), s[2], maxOf(s[3], 0)) }
+    }
+
+    /**
+     * True when the report has nothing to show: no results in the dates and nothing "so far" (no lesson progress, streak,
+     * game, worksheet or finished practice set). A free parent then sees the sample under the lock instead of an empty page.
+     * Both apps always send the learning path and streak, so a progress row with only zeros counts as nothing.
+     */
+    fun nothingYet(report: ParentReport): Boolean {
+        if (report.summary.sessions > 0) return false
+        val progress = report.progress
+        val lessons = lessons(1, 5, progress?.learningPath) + lessons(2, 10, progress?.learningPath)
+        val (current, best) = streak(progress?.streak)
+        return lessons.none { (it.stars ?: 0) > 0 || it.learn || it.practice || it.read } &&
+            current <= 0 && best <= 0 &&
+            games(progress?.games).isEmpty() &&
+            worksheets(progress?.worksheets).isEmpty() &&
+            report.practice.none { it.done > 0 }
     }
 
     /** A made-up report for a free parent whose child has nothing yet (shown blurred under the lock card). */

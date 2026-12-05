@@ -29,7 +29,7 @@ class ParentReportTest {
                     {"type":"final_answer","sessions":2,"questions":20,"right_answers":10,"seconds":90},{"type":"puzzle","sessions":1,"questions":99,"right_answers":1,"seconds":1}],
          "needs_practice":[{"type":"level4","name":null,"mode":"fill_blank","level":"Table 7","questions":12,"right_answers":5}],
          "progress":{"learning_path":{"level1":{"1":3,"2":1},"level2":{"1":2},"parts":{"level1":{"1":{"learn":1,"practice":1}},"level2":{"5":{"read":1}}}},
-           "streak":{"current":4,"longest":9},"games":{"sudoku":{"opened":5,"best_time":{"easy":300,"hard":200}},"balloon_pop":{"opened":2,"best":{"easy":10,"hard":40},"stars":3},"kakuro":"bad"},
+           "streak":{"current":4,"longest":9},"games":{"sudoku":{"opened":5,"best_time":{"easy":300,"hard":200}},"balloon_pop":{"opened":2,"best":{"easy":10,"hard":40}},"cross_math":{"opened":1,"stars":{"easy":3,"hard":2},"levels_done":{"easy":1,"hard":1}},"kakuro":"bad"},
            "usage":{"2026-12-05":50},"free_mode":{"2026-12-05":70},"worksheets":{"divide":{"n":2,"d":"2026-12-05"},"addSub":{"n":5}}},
          "practice":[{"id":"c1","name":"Level 3","sets":20,"done":5,"pages":[]}]}
         """
@@ -89,12 +89,15 @@ class ParentReportTest {
     }
 
     @Test fun `games - played ones, most played first, a value that is not an object is skipped`() =
-        assertEquals(listOf("sudoku", "balloon_pop"), ReportMath.games(full.progress?.games).map { it.id })
+        assertEquals(listOf("sudoku", "balloon_pop", "cross_math"), ReportMath.games(full.progress?.games).map { it.id })
+
+    @Test fun `game best - stars as the apps send them (per tier) are added up`() =
+        assertEquals(GameBest.Stars(5), ReportMath.games(full.progress?.games).single { it.id == "cross_math" }.best)
 
     @Test fun `game best - lowest time, highest score`() {
         val games = ReportMath.games(full.progress?.games)
-        assertEquals(GameBest.Time(200), games.first().best)
-        assertEquals(GameBest.Score(40), games.last().best)
+        assertEquals(GameBest.Time(200), games.single { it.id == "sudoku" }.best)
+        assertEquals(GameBest.Score(40), games.single { it.id == "balloon_pop" }.best)
     }
 
     @Test fun `worksheets in card order`() =
@@ -182,7 +185,30 @@ class ParentReportTest {
         ReportMath.instants("2026-07-01", "2026-07-02", TimeZone.getTimeZone("America/New_York")),
     )
 
-    // --- the sample report for a free child with nothing yet
+    // --- the sample report for a free child with nothing yet: "nothing yet" = no results AND nothing so far to show.
+    // Both apps always send learning_path and streak, so a progress row with only zeros is still "nothing yet".
+
+    private val zerosOnly = parse(
+        """{"summary":{"sessions":0},"progress":{"learning_path":{"level1":{"1":0,"2":0},"level2":{"1":0}},"streak":{"current":0,"longest":0}},"practice":[{"name":"Level 1","sets":20,"done":0}]}"""
+    )
+
+    @Test fun `a child with no results and only zeros has nothing yet`() = assertTrue(ReportMath.nothingYet(zerosOnly))
+
+    @Test fun `a child with no progress row at all has nothing yet`() = assertTrue(ReportMath.nothingYet(parse("""{"summary":{"sessions":0},"progress":null}""")))
+
+    @Test fun `results in the dates are something`() = assertFalse(ReportMath.nothingYet(full))
+
+    @Test fun `no results but a streak is something`() = assertFalse(
+        ReportMath.nothingYet(parse("""{"summary":{"sessions":0},"progress":{"streak":{"current":0,"longest":4}}}"""))
+    )
+
+    @Test fun `no results but a played game is something`() = assertFalse(
+        ReportMath.nothingYet(parse("""{"summary":{"sessions":0},"progress":{"games":{"sudoku":{"opened":1}}}}"""))
+    )
+
+    @Test fun `no results but a finished practice set is something`() = assertFalse(
+        ReportMath.nothingYet(parse("""{"summary":{"sessions":0},"practice":[{"name":"Level 1","sets":20,"done":1}]}"""))
+    )
 
     @Test fun `the sample has numbers`() {
         val sample = ReportMath.sample("2026-12-05")

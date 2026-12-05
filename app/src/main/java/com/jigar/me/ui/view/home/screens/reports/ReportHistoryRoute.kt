@@ -59,6 +59,8 @@ fun ReportHistoryRoute(
     val viewModel: ReportHistoryViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isSubscribed by homeActivityViewModel.isPurchasedFlow.collectAsStateWithLifecycle()
+    // read the paid state again on open (a plan the admin gave after a login is not in the flow yet), as the iPhone does
+    LaunchedEffect(Unit) { homeActivityViewModel.refreshPurchaseState() }
     var showPaywall by remember { mutableStateOf(false) }
     var tab by rememberSaveable { mutableStateOf(HistoryTab.REPORT) }
 

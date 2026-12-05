@@ -66,7 +66,7 @@ fun ParentReportScreen(
         is ParentReportState.Loaded -> {
             val report = state.report
             // a free parent whose child has nothing yet sees a sample under the lock, so the preview never looks empty
-            val nothingYet = report.summary.sessions == 0 && report.progress == null
+            val nothingYet = remember(report) { ReportMath.nothingYet(report) }
             val shown = if (locked && nothingYet) remember(toDay) { ReportMath.sample(toDay) } else report
             Box(Modifier.fillMaxSize()) {
                 ReportPage(
