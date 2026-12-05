@@ -19,6 +19,7 @@ import java.util.UUID
  * - LessonParts: the Learn / Practice parts of Level 1 / Level 2 lessons and the Level 2 chapter 5 reading
  * - WorksheetCounts: worksheets printed or shared, per card (written by the worksheet maker)
  * - MinuteLog: seconds per day -> minutes per day (Free Mode), the same rules as the time in the app
+ * - MinuteRule: when the minutes per day go again (every 3 hours, a new day, a new student, or now for the parent report)
  * JSON is read and written by hand (Gson trees, no reflection), so a release build's shrinking cannot rename anything.
  */
 
@@ -262,6 +263,21 @@ object WorksheetCounts {
         out
     } catch (e: Exception) {
         emptyMap()
+    }
+}
+
+/** When the minutes per day (time in the app, Free Mode) go again: at most every 3 hours, or on a new day (so yesterday's
+ *  total is complete), or for a new student; [force] = at once (the parent report is opening). */
+object MinuteRule {
+    const val EVERY_MS = 3 * 60 * 60 * 1000L
+
+    /** [stamp] = "<student>|<epoch ms>|<day>" of the last confirmed send. */
+    fun due(stamp: String?, student: String, nowMs: Long, today: String, force: Boolean): Boolean {
+        if (force) return true
+        val parts = (stamp ?: "").split("|")
+        if (parts.size < 3 || parts[0] != student) return true
+        val at = parts[1].toLongOrNull() ?: return true
+        return parts[2] != today || nowMs - at >= EVERY_MS
     }
 }
 

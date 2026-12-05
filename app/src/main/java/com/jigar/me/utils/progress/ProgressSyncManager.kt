@@ -21,6 +21,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -100,7 +101,21 @@ class ProgressSyncManager @Inject constructor(
         requestSync()
     }
 
-    private suspend fun syncNow() = mutex.withLock {
+    /**
+     * The parent report is opening: send what is waiting now (minutes too, even inside their 3-hour wait) and wait for it,
+     * at most [timeoutMs], so the report shows what the child just did. A send under way finishes first (the lock). Nothing
+     * waiting = no call. It never throws; a send that takes longer keeps going on its own (it runs in [scope]).
+     */
+    suspend fun syncAndWait(timeoutMs: Long = 4_000) {
+        synchronized(this) {
+            pending?.cancel()
+            pending = null
+        }
+        val send = scope.launch { syncNow(forceMinutes = true) }
+        withTimeoutOrNull(timeoutMs) { send.join() }
+    }
+
+    private suspend fun syncNow(forceMinutes: Boolean = false) = mutex.withLock {
         if (!isLoggedIn()) return@withLock
         val student = studentId().ifEmpty { return@withLock }
         val gson = Gson()
@@ -121,10 +136,10 @@ class ProgressSyncManager @Inject constructor(
         check("learning_path", learningPath)
         check("streak", streak)
         if (games.isNotEmpty()) check("games", games)
-        if (usage.isNotEmpty()) check("usage", usage, minutesDue(KEY_USAGE_AT, student))
+        if (usage.isNotEmpty()) check("usage", usage, minutesDue(KEY_USAGE_AT, student, forceMinutes))
         // an older server does not save the new parts: leave them out for a while (they stay on the phone)
         val paused = ProgressAck.newPartsPaused(oldServerAt, System.currentTimeMillis())
-        if (!paused && freeMode.isNotEmpty()) check("free_mode", freeMode, minutesDue(KEY_FREE_MODE_AT, student))
+        if (!paused && freeMode.isNotEmpty()) check("free_mode", freeMode, minutesDue(KEY_FREE_MODE_AT, student, forceMinutes))
         if (!paused && worksheets.isNotEmpty()) check("worksheets", worksheets)
         val rounds = if (paused) emptyList() else RoundQueue.batch(RoundQueue.load(prefs), student)
 
@@ -157,13 +172,9 @@ class ProgressSyncManager @Inject constructor(
         }
     }
 
-    // minutes go at most every few hours, or on a new day (so yesterday's total is complete), or for a new student
-    private fun minutesDue(key: String, student: String): Boolean {
-        val parts = prefs.getCustomParam(key, "").split("|")
-        if (parts.size < 3 || parts[0] != student) return true
-        val at = parts[1].toLongOrNull() ?: return true
-        return parts[2] != StreakManager.today() || System.currentTimeMillis() - at >= MINUTES_EVERY_MS
-    }
+    // minutes go at most every few hours, or on a new day, or for a new student, or now (the parent report): see MinuteRule
+    private fun minutesDue(key: String, student: String, force: Boolean): Boolean =
+        MinuteRule.due(prefs.getCustomParam(key, ""), student, System.currentTimeMillis(), StreakManager.today(), force)
 
     // the server's reply when it saved the send, null when it did not (then everything goes again next time)
     private suspend fun send(request: ProgressRequest): ProgressAck.Reply? = try {
@@ -190,7 +201,6 @@ class ProgressSyncManager @Inject constructor(
 
     companion object {
         private const val TAG = "ProgressSync"
-        private const val MINUTES_EVERY_MS = 3 * 60 * 60 * 1000L
         private const val KEY_SENT = "progress_sent_"
         private const val KEY_USAGE_AT = "progress_usage_sent_at"
         private const val KEY_FREE_MODE_AT = "progress_free_mode_sent_at"
@@ -201,6 +211,11 @@ class ProgressSyncManager @Inject constructor(
         /** From a screen: asks for a (throttled) check. */
         fun ask() {
             shared?.requestSync()
+        }
+
+        /** The parent report is opening: send what is waiting and wait for it (at most 4 s). See [syncAndWait]. */
+        suspend fun sendWaiting() {
+            shared?.syncAndWait()
         }
 
         /**

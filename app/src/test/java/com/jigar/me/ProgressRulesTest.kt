@@ -4,6 +4,7 @@ import com.google.gson.JsonParser
 import com.jigar.me.utils.progress.LessonParts
 import com.jigar.me.utils.progress.LevelRound
 import com.jigar.me.utils.progress.MinuteLog
+import com.jigar.me.utils.progress.MinuteRule
 import com.jigar.me.utils.progress.ProgressAck
 import com.jigar.me.utils.progress.ProgressThrottle
 import com.jigar.me.utils.progress.RoundQuestion
@@ -163,4 +164,15 @@ class ProgressRulesTest {
         mapOf("2026-12-04" to 1, "2026-12-05" to 2),
         MinuteLog.minutes(mapOf("2026-12-03" to 20L, "2026-12-04" to 50L, "2026-12-05" to 90L, "2026-11-01" to 600L), "2026-11-22"),
     )
+
+    // --- minutes: at most every 3 hours, on a new day, for a new student, or at once when the parent report opens
+
+    private val mStamp = "s1|$t0|2026-12-05"
+
+    @Test fun `minutes - 1 h after a send, not due`() = assertFalse(MinuteRule.due(mStamp, "s1", t0 + 3_600_000, "2026-12-05", false))
+    @Test fun `minutes - forced by the report`() = assertTrue(MinuteRule.due(mStamp, "s1", t0 + 3_600_000, "2026-12-05", true))
+    @Test fun `minutes - another student`() = assertTrue(MinuteRule.due(mStamp, "s2", t0 + 3_600_000, "2026-12-05", false))
+    @Test fun `minutes - a new day`() = assertTrue(MinuteRule.due(mStamp, "s1", t0 + 3_600_000, "2026-12-06", false))
+    @Test fun `minutes - 3 h after a send`() = assertTrue(MinuteRule.due(mStamp, "s1", t0 + 3 * 3_600_000, "2026-12-05", false))
+    @Test fun `minutes - never sent`() = assertTrue(MinuteRule.due(null, "s1", t0, "2026-12-05", false))
 }
