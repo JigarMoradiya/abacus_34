@@ -125,7 +125,7 @@ private fun reportIcon(type: String?): ImageVector = when (type) {
 
 /** "Full Anzan", "Fill the Blanks · 7 Times Table": the mode (and the table) in the app language; the settings text is for the admin only. */
 @Composable
-private fun levelRoundText(label: String?, level: String?): String {
+internal fun levelRoundText(label: String?, level: String?): String {
     val mode = when (label?.lowercase()) {
         "guided" -> R.string.l3_mode_guided_title
         "semi_anzan" -> R.string.l3_mode_semi_title
@@ -226,7 +226,7 @@ private fun ReportLine(label: String, value: String) {
 
 /** The exam level as the Exam screen names it: an exam taken on iOS is saved with the key ("exam_beginner"), one taken on Android with the name. */
 @Composable
-private fun examLevelName(level: String?): String = when (level?.lowercase()?.removePrefix("exam_")) {
+internal fun examLevelName(level: String?): String = when (level?.lowercase()?.removePrefix("exam_")) {
     "beginner" -> stringResource(R.string.beginner)
     "intermediate" -> stringResource(R.string.intermediate)
     "expert" -> stringResource(R.string.expert)
