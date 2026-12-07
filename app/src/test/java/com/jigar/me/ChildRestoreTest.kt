@@ -115,6 +115,17 @@ class ChildRestoreTest {
         assertEquals(sv(13, "2026-12-05", 1), StreakMerge.merge(saved = sv(13, "2026-12-05", 1), mine = sv(1, "2026-12-05")))
     @Test fun `streak across a month end carries on`() =
         assertEquals(sv(4, "2026-12-01"), StreakMerge.merge(saved = sv(3, "2026-11-30"), mine = sv(1, "2026-12-01")))
+    // days that touch or overlap are one unbroken run, like the server (review 2026-12-07)
+    @Test fun `streak a guest who also played the saved last day joins into one run`() =
+        assertEquals(sv(6, "2026-12-04"), StreakMerge.merge(saved = sv(5, "2026-12-03"), mine = sv(2, "2026-12-04")))
+    @Test fun `streak the phone's run covering the saved one stays`() =
+        assertEquals(sv(10, "2026-12-06"), StreakMerge.merge(saved = sv(3, "2026-12-05"), mine = sv(10, "2026-12-06")))
+    @Test fun `streak a giant saved number is capped and never wraps`() =
+        assertEquals(sv(100_000, "2026-12-07"), StreakMerge.merge(saved = sv(Int.MAX_VALUE, "2026-12-06"), mine = sv(1, "2026-12-07")))
+    @Test fun `streak an impossible saved day counts as none`() {
+        assertEquals(sv(1, "2026-12-07"), StreakMerge.merge(saved = sv(5, "2026-12-32"), mine = sv(1, "2026-12-07")))
+        assertEquals(sv(1, "2026-03-01"), StreakMerge.merge(saved = sv(5, "2026-02-30"), mine = sv(1, "2026-03-01")))
+    }
 
     @Test fun `login after a guest day the saved 12 carries on to 13`() {
         val store = MapStore(mutableMapOf("streak_current" to 1, "streak_last_date" to "2026-12-05", "streak_longest" to 1))

@@ -5,7 +5,6 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.jigar.me.data.pref.AppPreferencesHelper
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
@@ -321,29 +320,36 @@ private fun JsonObject.bool(name: String): Boolean = get(name)?.takeIf { it.isJs
 /**
  * The streak at login: the phone's (a guest's play before the login, or nothing after a logout) and the saved one, combined
  * the way the server does it (backend progress-rules.js mergeStreak, 2026-12-07): the newer last day wins; a phone streak
- * that starts the day after the saved one's last day carries it on (they add up); the same day: the higher. Same as the
- * iPhone's StreakMerge.
+ * that reaches back to the saved one's last day or the day after it carries it on (one unbroken run); the same day: the
+ * higher. Impossible days count as none, numbers are capped at MAX_COUNT. Same as the iPhone's StreakMerge.
  */
 object StreakMerge {
     /** last: "yyyy-MM-dd", "" = no day finished yet */
     data class Value(val current: Int, val last: String, val shields: Int)
 
+    /** numbers above this are capped, so odd saved data can never wrap or crash */
+    const val MAX_COUNT = 100_000
+
     fun merge(saved: Value, mine: Value): Value {
-        if (mine.last > saved.last) {
-            val carriesOn = saved.last.isNotEmpty() && saved.current > 0 && mine.current > 0 &&
-                day(mine.last, -(mine.current - 1)).let { it != null && it == day(saved.last, 1) }
-            return if (carriesOn) Value(saved.current + mine.current, mine.last, maxOf(saved.shields, mine.shields)) else mine
+        val s = clean(saved)
+        val m = clean(mine)
+        if (m.last > s.last) {
+            // the phone's days reach back to the saved last day or the day after it: one unbroken run from the saved start
+            val savedLast = ZoneDay.index(s.last)
+            val myLast = ZoneDay.index(m.last)
+            val carriesOn = savedLast != null && myLast != null && s.current > 0 && m.current > 0 &&
+                myLast - (m.current - 1) <= savedLast + 1
+            if (!carriesOn) return m
+            val run = myLast!! - (savedLast!! - (s.current - 1)) + 1
+            return Value(maxOf(m.current.toLong(), run).coerceAtMost(MAX_COUNT.toLong()).toInt(), m.last, maxOf(s.shields, m.shields))
         }
-        if (mine.last == saved.last) return if (mine.current >= saved.current) mine else saved
-        return saved
+        if (m.last == s.last) return if (m.current >= s.current) m else s
+        return s
     }
 
-    private fun day(text: String, adding: Int): String? {
-        val format = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC"); isLenient = false }
-        val date = try { format.parse(text) } catch (e: Exception) { null } ?: return null
-        val c = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { time = date; add(Calendar.DAY_OF_MONTH, adding) }
-        return format.format(c.time)
-    }
+    /** an impossible day ("2026-12-32") counts as none; numbers 0..MAX_COUNT */
+    private fun clean(v: Value) = Value(v.current.coerceIn(0, MAX_COUNT), if (ZoneDay.index(v.last) != null) v.last else "",
+        v.shields.coerceIn(0, MAX_COUNT))
 }
 
 /**
