@@ -9,6 +9,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import java.util.UUID
+import kotlin.math.roundToInt
 
 /*
  * The plain rules of the progress call (no screens, no network), checked by ProgressRulesTest. Same rules as the iPhone's
@@ -279,6 +280,13 @@ object MinuteRule {
         val at = parts[1].toLongOrNull() ?: return true
         return parts[2] != today || nowMs - at >= EVERY_MS
     }
+}
+
+/** Custom Challenge time: from the first number shown to the first Submit tap, in whole seconds, at most an hour (a phone left open). */
+object ChallengeTime {
+    const val MAX_SECONDS = 3_600
+
+    fun seconds(startMs: Long, nowMs: Long): Int = ((nowMs - startMs) / 1000.0).roundToInt().coerceIn(0, MAX_SECONDS)
 }
 
 object MinuteLog {
