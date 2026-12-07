@@ -38,8 +38,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -378,10 +381,18 @@ fun ReportPracticeCard(levels: List<ReportPracticeLevel>, modifier: Modifier = M
         // every bar ends at the same place: the count keeps the room of the widest one ("20/20")
         val widest = levels.maxOfOrNull { maxOf(it.sets, 1) } ?: 1
         // two columns, filled row by row (owner 2026-12-07): Level 1 | Level 2, Level 3 | Level 4 ... A last level alone
-        // keeps half the width, so its bar is as long as the others.
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp * s)) {
+        // keeps half the width, so its bar is as long as the others. A thin line in the card's colour runs down the middle
+        // of the gap between the columns (owner: "between 2 column we need some separator").
+        val line = tone.copy(alpha = if (colors.isDark) 0.45f else 0.3f)
+        Column(
+            Modifier.drawBehind {
+                val x = size.width / 2
+                drawLine(line, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.5.dp.toPx() * s, cap = StrokeCap.Round)
+            },
+            verticalArrangement = Arrangement.spacedBy(8.dp * s),
+        ) {
             levels.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp * s)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp * s)) {
                     row.forEach { level ->
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp * s)) {
                             AbShrinkText(
