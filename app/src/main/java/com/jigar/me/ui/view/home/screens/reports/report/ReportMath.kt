@@ -4,6 +4,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonPrimitive
 import com.jigar.me.R
 import com.jigar.me.ui.view.home.screens.reports.viewmodels.DateFilterType
+import com.jigar.me.utils.StreakManager
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Calendar
 import java.util.Locale
@@ -102,9 +103,17 @@ object ReportMath {
             .sortedByDescending { it.questions }
     }
 
-    /** (current, best) days. */
-    fun streak(value: JsonObject?): Pair<Int, Int> =
-        (value?.get("current").intOrNull() ?: 0) to (value?.get("longest").intOrNull() ?: 0)
+    /**
+     * (current, best) days. The current one as Home shows it (StreakManager.displayStreak): the saved one while it is alive
+     * (its last day is [today] or yesterday, or the day before with a shield), 0 once broken (2026-12-07).
+     */
+    fun streak(value: JsonObject?, today: String = StreakManager.today()): Pair<Int, Int> {
+        val last = value?.str("last_day").orEmpty()
+        val shields = value?.get("shields").intOrNull() ?: 0
+        fun back(days: Int) = utcDay(today)?.let { text(it.apply { add(Calendar.DAY_OF_MONTH, -days) }) }
+        val alive = last.isNotEmpty() && (last == today || last == back(1) || (last == back(2) && shields > 0))
+        return (if (alive) value?.get("current").intOrNull() ?: 0 else 0) to (value?.get("longest").intOrNull() ?: 0)
+    }
 
     /** Lessons 1..[count] of Level [level] (1 or 2) from the learning path the app sent. */
     fun lessons(level: Int, count: Int, learningPath: JsonObject?): List<ReportLesson> {
@@ -248,7 +257,8 @@ object ReportMath {
                 "level2" to obj("1" to 2),
                 "parts" to obj("level1" to obj("1" to obj("learn" to 1, "practice" to 1), "2" to obj("learn" to 1, "practice" to 1))),
             ),
-            streak = obj("current" to 5, "longest" to 12),
+            // last day today, so the sample's streak shows as alive
+            streak = obj("current" to 5, "longest" to 12, "last_day" to StreakManager.today()),
             games = obj(
                 "balloon_pop" to obj("opened" to 8, "best" to obj("easy" to 42)),
                 "sudoku" to obj("opened" to 3, "best_time" to obj("easy" to 260)),

@@ -18,8 +18,10 @@ import com.google.gson.Gson
 import com.jigar.me.data.model.data.LoginData
 import com.jigar.me.utils.progress.ProgressSyncManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -49,6 +51,10 @@ class ReportHistoryViewModel @Inject constructor(
     val dateFilterList = buildDateFilterList(context)
     override fun getInitialState() = ReportHistoryUiState(selectedTheme = AbacusTheme.active(prefs),filterList = list, selectedFilter = list[1], dateFilterList = dateFilterList, selectedDateFilter = dateFilterList.first())
 
+    // the list load under way: a filter change cancels it first, so two loads never add the same items (the list's keys
+    // must be unique, 2026-12-07)
+    private var loadJob: Job? = null
+
     init {
         callApi()
     }
@@ -65,8 +71,9 @@ class ReportHistoryViewModel @Inject constructor(
     fun onFilterSelected(item: ReportFilterItem) {
         // same logic as XML
         if (item.label != context.getString(R.string.select_report_type)) {
+            loadJob?.cancel()
             updateState_ {
-                copy(selectedFilter = item, isDropdownExpanded = false, from = 0, list = emptyList())
+                copy(selectedFilter = item, isDropdownExpanded = false, from = 0, list = emptyList(), isPagingLoader = false)
             }
             callApi()
         }
@@ -83,9 +90,10 @@ class ReportHistoryViewModel @Inject constructor(
     fun onDateFilterSelected(item: ReportDateFilterItem) {
         val (fromDate, toDate) = DateTimeUtils.getDateRange(item.type)
 
+        loadJob?.cancel()
         updateState_ {
             copy(selectedDateFilter = item, from_date = fromDate, to_date = toDate,
-                from = 0, isDateDropdownExpanded = false, list = emptyList())
+                from = 0, isDateDropdownExpanded = false, list = emptyList(), isPagingLoader = false)
         }
 
         callApi()
@@ -125,6 +133,7 @@ class ReportHistoryViewModel @Inject constructor(
     }
 
     private fun callApi() = viewModelScope.launch {
+        val self = coroutineContext.job
         if (state().from == 0) sendWaitingRoundsFirst()
         val from = state().from
         val type = state().selectedFilter?.apiValue
@@ -140,20 +149,23 @@ class ReportHistoryViewModel @Inject constructor(
                 }
             },
             onEachEmit = { data ->
+                // a load cancelled by a filter change adds nothing (this runs on the IO thread: checked inside the update)
                 if (from == 0){
                     updateState_ {
-                        copy(isLoading = false)
+                        if (!self.isActive) this else copy(isLoading = false)
                     }
                 }
                 updateState_ {
-                    copy(
+                    if (!self.isActive) this else copy(
                         totalRecord = data.totalRecord,
                         list = list + data.list,
                         isPagingLoader = false
                     )
                 }
             },
-            onError = {
+            onError = onError@{
+                // a load cancelled by a filter change: not an error
+                if (!self.isActive) return@onError
                 if (from == 0){
                     updateState_ {
                         copy(isLoading = false)
@@ -162,7 +174,7 @@ class ReportHistoryViewModel @Inject constructor(
                 onFailure(it)
             }
         ).catch {}.collect()
-    }
+    }.also { loadJob = it }
 
     fun showExerciseExamDialog(it: AllExamData) {
         updateState_ {

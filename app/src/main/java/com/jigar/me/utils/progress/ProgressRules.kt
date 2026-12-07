@@ -319,9 +319,11 @@ private fun JsonObject.bool(name: String): Boolean = get(name)?.takeIf { it.isJs
 
 /**
  * The streak at login: the phone's (a guest's play before the login, or nothing after a logout) and the saved one, combined
- * the way the server does it (backend progress-rules.js mergeStreak, 2026-12-07): the newer last day wins; a phone streak
- * that reaches back to the saved one's last day or the day after it carries it on (one unbroken run); the same day: the
- * higher. Impossible days count as none, numbers are capped at MAX_COUNT. Same as the iPhone's StreakMerge.
+ * the way the server does it (backend progress-rules.js mergeStreak, 2026-12-07): the newer last day wins; a shorter phone
+ * streak that reaches back to the saved one's last day or the day after it carries it on by the phone's days after the saved
+ * last day; a phone with at least the saved count keeps its own count and shields (a day saved by a shield adds 1, not 2);
+ * the same day: the higher. Impossible days and days after tomorrow (a phone clock set ahead) count as none, numbers are
+ * capped at MAX_COUNT. Same as the iPhone's StreakMerge.
  */
 object StreakMerge {
     /** last: "yyyy-MM-dd", "" = no day finished yet */
@@ -330,26 +332,34 @@ object StreakMerge {
     /** numbers above this are capped, so odd saved data can never wrap or crash */
     const val MAX_COUNT = 100_000
 
-    fun merge(saved: Value, mine: Value): Value {
-        val s = clean(saved)
-        val m = clean(mine)
+    /** [today]: the phone's own day ("yyyy-MM-dd"); a last day after today + 1 counts as none */
+    fun merge(saved: Value, mine: Value, today: String = localToday()): Value {
+        val limit = ZoneDay.index(today)?.plus(1)
+        val s = clean(saved, limit)
+        val m = clean(mine, limit)
         if (m.last > s.last) {
-            // the phone's days reach back to the saved last day or the day after it: one unbroken run from the saved start
+            // a shorter phone streak whose days reach back to the saved last day or the day after it: the saved streak goes on
+            // by the phone's days after the saved last day
             val savedLast = ZoneDay.index(s.last)
             val myLast = ZoneDay.index(m.last)
-            val carriesOn = savedLast != null && myLast != null && s.current > 0 && m.current > 0 &&
+            val carriesOn = savedLast != null && myLast != null && s.current > 0 && m.current > 0 && m.current <= s.current &&
                 myLast - (m.current - 1) <= savedLast + 1
             if (!carriesOn) return m
-            val run = myLast!! - (savedLast!! - (s.current - 1)) + 1
-            return Value(maxOf(m.current.toLong(), run).coerceAtMost(MAX_COUNT.toLong()).toInt(), m.last, maxOf(s.shields, m.shields))
+            val newDays = minOf(m.current.toLong(), myLast!! - savedLast!!)
+            return Value((s.current + newDays).coerceAtMost(MAX_COUNT.toLong()).toInt(), m.last, maxOf(s.shields, m.shields))
         }
         if (m.last == s.last) return if (m.current >= s.current) m else s
         return s
     }
 
-    /** an impossible day ("2026-12-32") counts as none; numbers 0..MAX_COUNT */
-    private fun clean(v: Value) = Value(v.current.coerceIn(0, MAX_COUNT), if (ZoneDay.index(v.last) != null) v.last else "",
-        v.shields.coerceIn(0, MAX_COUNT))
+    /** an impossible day ("2026-12-32") or one after [limit] counts as none; numbers 0..MAX_COUNT */
+    private fun clean(v: Value, limit: Long?): Value {
+        val day = ZoneDay.index(v.last)
+        val last = if (day != null && (limit == null || day <= limit)) v.last else ""
+        return Value(v.current.coerceIn(0, MAX_COUNT), last, v.shields.coerceIn(0, MAX_COUNT))
+    }
+
+    private fun localToday(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 }
 
 /**

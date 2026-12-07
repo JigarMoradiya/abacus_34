@@ -198,18 +198,23 @@ class ProgressSyncManager @Inject constructor(
     /**
      * The Log out button: sends everything still waiting at once (every changed part, minutes too, all Level 3 / 4 rounds,
      * 100 per call). True when the server has it all (or nothing was waiting); false when a send failed (no internet, server
-     * error): the screen asks the parent then. It runs on its own, so leaving the screen does not cut a send in half.
+     * error) or it all took longer than 20 s (LogoutSend.WAIT_MS): the screen asks the parent then. It runs on its own, so
+     * leaving the screen (or the 20 s) does not cut a send in half.
      */
-    suspend fun sendAllBeforeLogout(): Boolean = scope.async {
-        synchronized(this@ProgressSyncManager) {
-            pending?.cancel()
-            pending = null
+    suspend fun sendAllBeforeLogout(): Boolean {
+        val sending = scope.async {
+            synchronized(this@ProgressSyncManager) {
+                pending?.cancel()
+                pending = null
+            }
+            AppUsageTracker.saveStretch(prefs)   // the minutes up to now go too
+            // a send under way finishes first (at most 20 s)
+            withTimeoutOrNull(BUSY_WAIT_MS) { mutex.withLock { } } ?: return@async false
+            LogoutSend.run { syncNow(forceMinutes = true) }
         }
-        AppUsageTracker.saveStretch(prefs)   // the minutes up to now go too
-        // a send under way finishes first (at most 20 s)
-        withTimeoutOrNull(BUSY_WAIT_MS) { mutex.withLock { } } ?: return@async false
-        LogoutSend.run { syncNow(forceMinutes = true) }
-    }.await()
+        // the parent waits at most 20 s in all (2026-12-07; on bad Wi-Fi one call may take 2 minutes)
+        return LogoutSend.within { sending.await() }
+    }
 
     /**
      * Login (and the first check after the app update): brings this student's progress saved on the server back to the

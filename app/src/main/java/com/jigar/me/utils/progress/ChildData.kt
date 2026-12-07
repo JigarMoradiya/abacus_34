@@ -8,11 +8,13 @@ import com.jigar.me.data.pref.AppPreferencesHelper
 import com.jigar.me.utils.ApiErrors
 import com.jigar.me.utils.AppConstants
 import com.jigar.me.utils.Resource
+import kotlinx.coroutines.withTimeoutOrNull
 
 /*
  * Log out and log in (owner, 2026-12-05: "when user login all data is new user's data"). Same rules as the iPhone's
  * ChildRestore and ProgressSync.sendAllBeforeLogout, checked by ChildRestoreTest:
- * - LogoutSend: the Log out button sends everything still waiting first (until nothing waits, at most 8 sends).
+ * - LogoutSend: the Log out button sends everything still waiting first (until nothing waits, at most 8 sends; the parent
+ *   waits at most 20 s in all).
  * - The child's data is then cleared with the rest of the preferences (AppPreferencesHelper.clearPref keeps only the
  *   phone's own settings and timers, and the Level 3 / Level 4 rounds still waiting, which only their own student sends;
  *   the streak is cleared too).
@@ -95,7 +97,7 @@ object ChildRestore {
             val mine = StreakMerge.Value(store.int(AppConstants.Streak.currentStreak), store.string(AppConstants.Streak.lastActivityDate),
                 store.int(AppConstants.Streak.streakShields))
             val merged = StreakMerge.merge(
-                StreakMerge.Value(number(streak.get("current")) ?: 0, serverLast, number(streak.get("shields")) ?: 0), mine)
+                StreakMerge.Value(number(streak.get("current")) ?: 0, serverLast, number(streak.get("shields")) ?: 0), mine, today)
             if (merged != mine) {
                 store.setInt(AppConstants.Streak.currentStreak, merged.current)
                 store.setString(AppConstants.Streak.lastActivityDate, merged.last)
@@ -121,7 +123,7 @@ object ChildRestore {
                 val savedLast = daily.text("last_day")?.takeIf { ZoneDay.index(it) != null } ?: return@let
                 val myDay = store.string(DAILY_DAY).toLongOrNull()?.let { ZoneDay.date(it) } ?: ""
                 val mine = StreakMerge.Value(if (myDay.isEmpty()) 0 else store.int(DAILY_STREAK), myDay, 0)
-                val merged = StreakMerge.merge(StreakMerge.Value(number(daily.get("current")) ?: 0, savedLast, 0), mine)
+                val merged = StreakMerge.merge(StreakMerge.Value(number(daily.get("current")) ?: 0, savedLast, 0), mine, today)
                 val index = ZoneDay.index(merged.last)
                 if (merged != mine && index != null) {
                     store.setString(DAILY_DAY, index.toString())
@@ -131,12 +133,13 @@ object ChildRestore {
             streak.text("buddy")?.takeIf { it in buddies && store.string(BUDDY).isBlank() }?.let { store.setString(BUDDY, it) }
 
             // the "This Week" numbers on the Parent screen, combined like the server: the later week wins, the same week keeps
-            // the higher problems and every active day
+            // the higher problems and every active day; a week ending after today + 7 or a day after tomorrow (a phone clock
+            // set ahead) counts as none (2026-12-07)
             streak.child("weekly")?.let { weekly ->
-                val week = weekly.text("week")?.takeIf { ZoneDay.index(it) != null } ?: return@let
+                val week = weekly.text("week")?.takeIf { upTo(it, today, 7) } ?: return@let
                 val myWeek = store.string(AppConstants.WeeklySummary.weekStartDate)
                 if (week < myWeek) return@let
-                val savedDays = weekly.texts("days").filter { ZoneDay.index(it) != null }.distinct().take(7)
+                val savedDays = weekly.texts("days").filter { upTo(it, today, 1) }.distinct().take(7)
                 val problems = maxOf(number(weekly.get("problems")) ?: 0, 0)
                 if (week > myWeek) {
                     store.setString(AppConstants.WeeklySummary.weekStartDate, week)
@@ -232,6 +235,13 @@ object ChildRestore {
         store.setString(key, mine.toString())
     }
 
+    /** [day] is a real day at most [ahead] days after [today] */
+    private fun upTo(day: String, today: String, ahead: Int): Boolean {
+        val index = ZoneDay.index(day) ?: return false
+        val limit = ZoneDay.index(today) ?: return true
+        return index <= limit + ahead
+    }
+
     private fun number(value: JsonElement?): Int? {
         val p = value?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive ?: return null
         return when {
@@ -313,6 +323,12 @@ object LogoutSend {
         }
         return false
     }
+
+    /** the parent waits at most this long for the whole log-out send (on bad Wi-Fi one call may take 2 minutes), 2026-12-07 */
+    const val WAIT_MS = 20_000L
+
+    /** [wait]'s answer, or false (not saved: the parent is asked) when it takes longer than [limitMs]. */
+    suspend fun within(limitMs: Long = WAIT_MS, wait: suspend () -> Boolean): Boolean = withTimeoutOrNull(limitMs) { wait() } ?: false
 }
 
 private fun JsonObject.child(name: String): JsonObject? = get(name)?.asChild()

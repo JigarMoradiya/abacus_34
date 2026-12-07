@@ -31,7 +31,7 @@ class ParentReportTest {
                     {"type":"final_answer","sessions":2,"questions":20,"right_answers":10,"seconds":90},{"type":"puzzle","sessions":1,"questions":99,"right_answers":1,"seconds":1}],
          "needs_practice":[{"type":"level4","name":null,"mode":"fill_blank","level":"Table 7","questions":12,"right_answers":5}],
          "progress":{"learning_path":{"level1":{"1":3,"2":1},"level2":{"1":2},"parts":{"level1":{"1":{"learn":1,"practice":1}},"level2":{"5":{"read":1}}}},
-           "streak":{"current":4,"longest":9},"games":{"sudoku":{"opened":5,"best_time":{"easy":300,"hard":200}},"balloon_pop":{"opened":2,"best":{"easy":10,"hard":40}},"cross_math":{"opened":1,"stars":{"easy":3,"hard":2},"levels_done":{"easy":1,"hard":1}},"kakuro":"bad"},
+           "streak":{"current":4,"longest":9,"last_day":"2026-12-05"},"games":{"sudoku":{"opened":5,"best_time":{"easy":300,"hard":200}},"balloon_pop":{"opened":2,"best":{"easy":10,"hard":40}},"cross_math":{"opened":1,"stars":{"easy":3,"hard":2},"levels_done":{"easy":1,"hard":1}},"kakuro":"bad"},
            "usage":{"2026-12-05":50},"free_mode":{"2026-12-05":70},"worksheets":{"divide":{"n":2,"d":"2026-12-05"},"addSub":{"n":5}}},
          "practice":[{"id":"c1","name":"Level 3","sets":20,"done":5,"pages":[]}]}
         """
@@ -85,7 +85,31 @@ class ParentReportTest {
         assertEquals(20, level.sets)
     }
 
-    @Test fun `streak`() = assertEquals(4 to 9, ReportMath.streak(full.progress?.streak))
+    @Test fun `streak`() = assertEquals(4 to 9, ReportMath.streak(full.progress?.streak, today = "2026-12-05"))
+
+    // the current streak as Home shows it: alive when the last day is today or yesterday, or the day before with a shield;
+    // 0 once broken, the best stays (review 2026-12-07)
+    private fun streakOn(today: String, text: String) = ReportMath.streak(JsonParser.parseString(text).asJsonObject, today)
+
+    @Test fun `streak - alive today or yesterday`() {
+        assertEquals(12 to 15, streakOn("2026-12-07", """{"current":12,"longest":15,"last_day":"2026-12-07","shields":0}"""))
+        assertEquals(12 to 15, streakOn("2026-12-07", """{"current":12,"longest":15,"last_day":"2026-12-06","shields":0}"""))
+        assertEquals(3 to 3, streakOn("2027-01-01", """{"current":3,"longest":3,"last_day":"2026-12-31","shields":0}"""))
+    }
+
+    @Test fun `streak - the day before yesterday only with a shield`() {
+        assertEquals(12 to 15, streakOn("2026-12-07", """{"current":12,"longest":15,"last_day":"2026-12-05","shields":1}"""))
+        assertEquals(0 to 15, streakOn("2026-12-07", """{"current":12,"longest":15,"last_day":"2026-12-05","shields":0}"""))
+    }
+
+    @Test fun `streak - a broken one shows 0, the best stays`() {
+        assertEquals(0 to 15, streakOn("2026-12-07", """{"current":12,"longest":15,"last_day":"2026-12-01","shields":2}"""))
+        assertEquals(0 to 15, streakOn("2026-12-07", """{"current":12,"longest":15,"last_day":""}"""))
+        assertEquals(0 to 15, streakOn("2026-12-07", """{"current":12,"longest":15}"""))
+    }
+
+    @Test fun `streak - the sample's streak is alive`() =
+        assertEquals(5 to 12, ReportMath.streak(ReportMath.sample("2026-12-05").progress?.streak))
 
     @Test fun `level 1 lessons`() {
         val l1 = ReportMath.lessons(1, 5, full.progress?.learningPath)

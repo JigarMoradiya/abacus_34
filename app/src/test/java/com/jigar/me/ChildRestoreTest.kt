@@ -15,6 +15,7 @@ import com.jigar.me.utils.progress.StarMap
 import com.jigar.me.utils.progress.StreakMerge
 import com.jigar.me.utils.progress.SyncOutcome
 import com.jigar.me.utils.progress.ZoneDay
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -127,6 +128,37 @@ class ChildRestoreTest {
         assertEquals(sv(1, "2026-03-01"), StreakMerge.merge(saved = sv(5, "2026-02-30"), mine = sv(1, "2026-03-01")))
     }
 
+    // a day saved by a shield adds 1, not 2: a longer or equal phone streak keeps its own count and shields; a day after
+    // tomorrow (a phone clock set ahead) counts as none (backend mergeStreak, review 2026-12-07)
+    private fun merge(saved: StreakMerge.Value, mine: StreakMerge.Value, today: String = "2026-12-20") =
+        StreakMerge.merge(saved, mine, today)
+
+    @Test fun `streak a shield day is not counted twice and the spent shield stays spent`() {
+        val first = merge(saved = sv(5, "2026-12-01", 1), mine = sv(6, "2026-12-03"))
+        assertEquals(sv(6, "2026-12-03"), first)
+        assertEquals(sv(7, "2026-12-04"), merge(saved = first, mine = sv(7, "2026-12-04")))
+    }
+
+    @Test fun `streak a guest day then the next day each add one`() {
+        val first = merge(saved = sv(5, "2026-12-06"), mine = sv(1, "2026-12-07"))
+        assertEquals(sv(6, "2026-12-07"), first)
+        assertEquals(sv(7, "2026-12-08"), merge(saved = first, mine = sv(2, "2026-12-08")))
+    }
+
+    @Test fun `streak a longer phone run keeps its own count`() =
+        assertEquals(sv(10, "2026-12-06"), merge(saved = sv(3, "2026-12-05"), mine = sv(10, "2026-12-06")))
+
+    @Test fun `streak a phone day far ahead counts as none`() =
+        assertEquals(sv(5, "2026-12-04"), merge(saved = sv(5, "2026-12-04"), mine = sv(9, "2027-06-01"), today = "2026-12-05"))
+
+    @Test fun `streak a saved day far ahead counts as none`() =
+        assertEquals(sv(6, "2026-12-05"), merge(saved = sv(9, "2027-06-01"), mine = sv(6, "2026-12-05"), today = "2026-12-05"))
+
+    @Test fun `streak a day up to tomorrow is allowed, the day after is not`() {
+        assertEquals(sv(6, "2026-12-06"), merge(saved = sv(5, "2026-12-05"), mine = sv(6, "2026-12-06"), today = "2026-12-05"))
+        assertEquals(sv(5, "2026-12-05"), merge(saved = sv(5, "2026-12-05"), mine = sv(6, "2026-12-07"), today = "2026-12-05"))
+    }
+
     @Test fun `login after a guest day the saved 12 carries on to 13`() {
         val store = MapStore(mutableMapOf("streak_current" to 1, "streak_last_date" to "2026-12-05", "streak_longest" to 1))
         restore(store, """{"streak":{"current":12,"longest":12,"last_day":"2026-12-04","active_days":30,"shields":1}}""")
@@ -224,6 +256,33 @@ class ChildRestoreTest {
         assertEquals("2026-12-13", store.string("weekly_start_date"))
         assertEquals(5, store.int("weekly_problems"))
         assertEquals("2026-12-07", store.string("weekly_active_dates"))
+    }
+
+    // a phone clock set ahead must not freeze the week or the daily challenge (like the server, review 2026-12-07)
+    @Test fun `login a saved week more than 7 days ahead changes nothing`() {
+        val store = MapStore(mutableMapOf("weekly_start_date" to "2026-12-13", "weekly_problems" to 5, "weekly_active_dates" to "2026-12-07"))
+        restoreZone(store, """{"streak":{"weekly":{"week":"2026-12-20","problems":90,"days":["2026-12-07"]}}}""")
+        assertEquals("2026-12-13", store.string("weekly_start_date"))
+        assertEquals(5, store.int("weekly_problems"))
+        // today + 7 is still taken
+        restoreZone(store, """{"streak":{"weekly":{"week":"2026-12-14","problems":30,"days":["2026-12-07"]}}}""")
+        assertEquals("2026-12-14", store.string("weekly_start_date"))
+    }
+
+    @Test fun `login saved active days after tomorrow are dropped`() {
+        val store = MapStore()
+        restoreZone(store, """{"streak":{"weekly":{"week":"2026-12-13","problems":40,"days":["2026-12-07","2026-12-08","2026-12-09"]}}}""")
+        assertEquals("2026-12-07,2026-12-08", store.string("weekly_active_dates"))
+    }
+
+    @Test fun `login a saved daily challenge day far ahead is skipped`() {
+        val store = MapStore(mutableMapOf("dailyChallengeLastDay" to "20794", "dailyChallengeStreak" to 1))
+        restoreZone(store, """{"streak":{"daily_challenge":{"current":9,"last_day":"2027-06-01"}}}""")
+        assertEquals("20794", store.string("dailyChallengeLastDay"))
+        assertEquals(1, store.int("dailyChallengeStreak"))
+        val cleared = MapStore()
+        restoreZone(cleared, """{"streak":{"daily_challenge":{"current":9,"last_day":"2027-06-01"}}}""")
+        assertNull(cleared.values["dailyChallengeLastDay"])
     }
 
     @Test fun `login the recently played games come back after the phone's own`() {
@@ -371,5 +430,16 @@ class ChildRestoreTest {
         val (saved, calls) = logout()
         assertFalse(saved)
         assertEquals(8, calls)
+    }
+
+    // the whole log-out send waits at most 20 s (on bad Wi-Fi one call may take 2 minutes): not done by then = not saved, the
+    // parent is asked (review 2026-12-07)
+    @Test fun `log out send gives up after its time limit`() = runBlocking {
+        assertEquals(20_000L, LogoutSend.WAIT_MS)
+        val started = System.currentTimeMillis()
+        assertFalse(LogoutSend.within(100) { delay(5_000); true })
+        assertTrue(System.currentTimeMillis() - started < 2_000)
+        assertTrue(LogoutSend.within(1_000) { true })
+        assertFalse(LogoutSend.within(1_000) { false })
     }
 }
