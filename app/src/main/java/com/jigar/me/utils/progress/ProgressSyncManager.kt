@@ -59,6 +59,7 @@ class ProgressSyncManager @Inject constructor(
     private val mutex = Mutex()
     // one restore at a time (login and the first send may both ask)
     private val restoreLock = Mutex()
+    private val restoreMark = RestoreMark(PrefsChildStore(prefs))
     // only the wait before a send (cancelled when the app goes to the back, which sends at once)
     private var pending: Job? = null
     @Volatile private var lastSentAt: Long? = null
@@ -207,17 +208,18 @@ class ProgressSyncManager @Inject constructor(
 
     /**
      * Login (and the first check after the app update): brings this student's progress saved on the server back to the
-     * phone, once (ChildRestore). True when it is back, or the server has nothing / does not have the address yet; false when
-     * it could not be asked (no internet, server error): it is tried again before the next send.
+     * phone, once (ChildRestore). True when it is back, or the server has nothing / does not have the address yet (asked
+     * again at the next launch, see [RestoreMark]); false when it could not be asked (no internet, server error): it is tried
+     * again before the next send.
      */
     suspend fun restoreIfNeeded(): Boolean {
         // the access token, not the logged-in flag: the same check as the iPhone
         if (prefs.getAccessToken().isNullOrEmpty()) return false
         val student = studentId().ifEmpty { return false }
-        if (prefs.getCustomParam(KEY_RESTORED, "") == student) return true
+        if (restoreMark.settled(student)) return true
         return restoreLock.withLock {
             // brought back meanwhile by the other ask
-            if (prefs.getCustomParam(KEY_RESTORED, "") == student) return@withLock true
+            if (restoreMark.settled(student)) return@withLock true
             val saved = fetchSaved()
             // still this student (no log out meanwhile)
             if (prefs.getAccessToken().isNullOrEmpty() || studentId() != student) return@withLock false
@@ -228,7 +230,7 @@ class ProgressSyncManager @Inject constructor(
                     ChildRestore.apply(it, PrefsChildStore(prefs), StreakManager.today(), AppConstants.Streak.milestones)
                 }
             }
-            prefs.setCustomParam(KEY_RESTORED, student)
+            restoreMark.settle(student, saved)
             restoredFlow.value = restoredFlow.value + 1
             true
         }
@@ -246,6 +248,7 @@ class ProgressSyncManager @Inject constructor(
             pending = null
         }
         lastSentAt = null
+        restoreMark.forget()
     }
 
     // GET student/progress, at most 20 s
@@ -292,7 +295,6 @@ class ProgressSyncManager @Inject constructor(
         private const val KEY_FREE_MODE_AT = "progress_free_mode_sent_at"
         private const val KEY_OLD_SERVER_AT = "progress_old_server_at"
         // the student whose saved progress is back on this phone (cleared at log out with the rest of the preferences)
-        private const val KEY_RESTORED = "progress_restored_for"
         private const val RESTORE_TIMEOUT_MS = 20_000L
         private const val BUSY_WAIT_MS = 20_000L
 

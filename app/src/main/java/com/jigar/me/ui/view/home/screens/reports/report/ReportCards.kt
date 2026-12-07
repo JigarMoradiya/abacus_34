@@ -151,14 +151,14 @@ private fun ReportTotalTile(icon: ImageVector, tone: Color, value: String, label
         AbHeroBadge(icon, accent = tone, size = 26.dp * s)
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp * s)) {
+                // the big number is measured first (as on the iPhone): the small line after it gives way when the room is short
                 AbShrinkText(
                     value, style = AbTypography.fixed(19f * s, FontWeight.ExtraBold), color = colors.textPrimary, minScale = 0.6f,
-                    modifier = Modifier.weight(1f, fill = false),
                 )
                 if (detail != null) {
                     AbShrinkText(
                         detail, style = AbTypography.fixed(10f * s, FontWeight.Bold), color = colors.textSecondary, minScale = 0.7f,
-                        modifier = Modifier.padding(bottom = 3.dp * s),
+                        modifier = Modifier.weight(1f, fill = false).padding(bottom = 3.dp * s),
                     )
                 }
             }

@@ -8,6 +8,7 @@ import com.jigar.me.utils.Resource
 import com.jigar.me.utils.progress.ChildRestore
 import com.jigar.me.utils.progress.ChildStore
 import com.jigar.me.utils.progress.LogoutSend
+import com.jigar.me.utils.progress.RestoreMark
 import com.jigar.me.utils.progress.SavedProgress
 import com.jigar.me.utils.progress.SyncOutcome
 import kotlinx.coroutines.runBlocking
@@ -170,6 +171,41 @@ class ChildRestoreTest {
         assertEquals(SavedProgress.Failed, SavedProgress.from(Resource.Failure(false, 500, "x", null)))
         assertEquals(SavedProgress.Failed, SavedProgress.from(Resource.Failure(false, 404, "x", "NOT_FOUND")))
         assertEquals(SavedProgress.Failed, SavedProgress.from(ok(null, status = "ERROR")))
+    }
+
+    // --- which student's saved progress is settled on this phone (asked once per login, see ProgressSyncManager.restoreIfNeeded)
+
+    @Test fun `a server answer settles the student for good`() {
+        val store = MapStore()
+        RestoreMark(store).settle("7", SavedProgress.Saved(null))
+        val nextLaunch = RestoreMark(store)
+        assertTrue(nextLaunch.settled("7"))
+        assertFalse(nextLaunch.settled("8"))
+    }
+
+    // the server may get the address later (or a wrong page came from a deploy): the next launch asks again
+    @Test fun `an old server's answer settles the student only until the app closes`() {
+        val store = MapStore()
+        val mark = RestoreMark(store)
+        mark.settle("7", SavedProgress.Unavailable)
+        assertTrue(mark.settled("7"))
+        assertFalse(mark.settled("8"))
+        assertFalse(RestoreMark(store).settled("7"))
+    }
+
+    @Test fun `log out forgets the old server's answer`() {
+        val mark = RestoreMark(MapStore())
+        mark.settle("7", SavedProgress.Unavailable)
+        mark.forget()
+        assertFalse(mark.settled("7"))
+    }
+
+    @Test fun `a failed answer settles nothing`() {
+        val store = MapStore()
+        val mark = RestoreMark(store)
+        mark.settle("7", SavedProgress.Failed)
+        assertFalse(mark.settled("7"))
+        assertFalse(RestoreMark(store).settled("7"))
     }
 
     // --- Log out: send until nothing waits

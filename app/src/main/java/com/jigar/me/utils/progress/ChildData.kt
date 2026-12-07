@@ -190,6 +190,34 @@ sealed class SavedProgress {
     }
 }
 
+/**
+ * Which student's saved progress is settled on this phone (asked once per login). The server's answer settles it for good;
+ * an old server's answer (no address yet, or a wrong page during a deploy) only until the app closes, so the next launch
+ * asks again and brings the progress back once the server has it (it never lowers what the phone has).
+ */
+class RestoreMark(private val store: ChildStore) {
+    @Volatile private var oldServerFor: String? = null
+
+    fun settled(student: String): Boolean = store.string(KEY) == student || oldServerFor == student
+
+    fun settle(student: String, saved: SavedProgress) {
+        when (saved) {
+            is SavedProgress.Saved -> store.setString(KEY, student)
+            SavedProgress.Unavailable -> oldServerFor = student
+            SavedProgress.Failed -> Unit
+        }
+    }
+
+    /** Log out: the saved mark goes with the preferences; this one is kept in memory. */
+    fun forget() {
+        oldServerFor = null
+    }
+
+    companion object {
+        const val KEY = "progress_restored_for"
+    }
+}
+
 /** What one progress check did. */
 enum class SyncOutcome { NOTHING, SENT, FAILED }
 

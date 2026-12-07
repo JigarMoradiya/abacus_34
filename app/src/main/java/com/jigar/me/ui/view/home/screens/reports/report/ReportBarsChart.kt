@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -136,9 +135,15 @@ fun ReportBarsChart(
             horizontalArrangement = Arrangement.spacedBy(12.dp * s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LegendItem(lowColor, lowLabel, lowValue)
-            LegendItem(highColor, highLabel, highValue)
-            Spacer(Modifier.weight(1f))
+            // the two items share the room left of the date: a long one gets smaller instead of being cut off
+            Row(
+                Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(12.dp * s),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LegendItem(lowColor, lowLabel, lowValue, Modifier.weight(1f, fill = false))
+                LegendItem(highColor, highLabel, highValue, Modifier.weight(1f, fill = false))
+            }
             if (picked != null) {
                 val day = ReportNames.day(picked.start)
                 if (day != null) {
@@ -164,13 +169,17 @@ fun ReportBarsChart(
 }
 
 @Composable
-private fun LegendItem(color: Color, label: String, value: String) {
+private fun LegendItem(color: Color, label: String, value: String, modifier: Modifier = Modifier) {
     val colors = LocalAbColors.current
     val s = LocalAbScale.current.factor
-    Row(horizontalArrangement = Arrangement.spacedBy(5.dp * s), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(5.dp * s), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(12.dp * s).background(color, RoundedCornerShape(3.dp * s)))
-        AbShrinkText(label, style = AbTypography.fixed(12f * s, FontWeight.Bold), color = colors.textSecondary, minScale = 0.7f)
-        Text("($value)", style = AbTypography.fixed(13f * s, FontWeight.ExtraBold), color = colors.textPrimary, maxLines = 1)
+        // the number keeps its room first; the name gives way when the room is short
+        AbShrinkText(
+            label, style = AbTypography.fixed(12f * s, FontWeight.Bold), color = colors.textSecondary, minScale = 0.7f,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        AbShrinkText("($value)", style = AbTypography.fixed(13f * s, FontWeight.ExtraBold), color = colors.textPrimary, minScale = 0.7f)
     }
 }
 
