@@ -157,6 +157,14 @@ class ChildRestoreTest {
     @Test fun `a server from before the address (plain 404 page) is skipped`() =
         assertEquals(SavedProgress.Unavailable, SavedProgress.from(Resource.Failure(false, 404, "x", null)))
 
+    // what the app's network layer really makes of the old server's "Cannot GET" page (seen on the Xiaomi, 2026-12-07): not
+    // our JSON, so it builds its own answer (CLIENT_SERVER) and keeps the page's 404
+    @Test fun `the old server's page as the network layer reports it is skipped`() =
+        assertEquals(SavedProgress.Unavailable, SavedProgress.from(Resource.Failure(false, 404, "x", ApiErrors.CODE_SERVER)))
+
+    @Test fun `a server error page as the network layer reports it is tried again later`() =
+        assertEquals(SavedProgress.Failed, SavedProgress.from(Resource.Failure(false, 500, "x", ApiErrors.CODE_SERVER)))
+
     @Test fun `no internet a server error or a refused answer is tried again later`() {
         assertEquals(SavedProgress.Failed, SavedProgress.from(Resource.Failure(true, null, "x", ApiErrors.CODE_NETWORK)))
         assertEquals(SavedProgress.Failed, SavedProgress.from(Resource.Failure(false, 500, "x", null)))

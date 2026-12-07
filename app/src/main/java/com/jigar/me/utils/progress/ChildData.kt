@@ -5,6 +5,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.jigar.me.data.model.MainAPIResponse
 import com.jigar.me.data.pref.AppPreferencesHelper
+import com.jigar.me.utils.ApiErrors
 import com.jigar.me.utils.AppConstants
 import com.jigar.me.utils.Resource
 
@@ -176,8 +177,14 @@ sealed class SavedProgress {
         fun from(answer: Resource<MainAPIResponse>): SavedProgress = when (answer) {
             is Resource.Success ->
                 if (answer.value.status == AppConstants.APIStatus.SUCCESS) Saved(answer.value.data?.child("progress")) else Failed
-            // a page that is not our JSON has no error code
-            is Resource.Failure -> if (!answer.isNetworkError && answer.errorCode == 404 && answer.errorType == null) Unavailable else Failed
+            // the old server's "Cannot GET" page: not our JSON, so the network layer reports it as its own CLIENT_SERVER answer
+            // and keeps the 404 (RemoteDataSource.unreadableReply); a 404 with none of our codes counts the same
+            is Resource.Failure ->
+                if (!answer.isNetworkError && answer.errorCode == 404 && (answer.errorType == null || answer.errorType == ApiErrors.CODE_SERVER)) {
+                    Unavailable
+                } else {
+                    Failed
+                }
             else -> Failed
         }
     }

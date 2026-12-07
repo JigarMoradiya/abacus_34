@@ -32,6 +32,27 @@ class RemoteDataSource @Inject constructor() {
     companion object {
         // when the last 401 logged out: requests that fail together must not restart Home again and again
         @Volatile private var lastForbiddenAt = 0L
+
+        /** The app's own error answer, made when there is no usable reply (no answer, or not our JSON). */
+        internal fun emptyReply(request: Request, errorCode: String?, status: Int = 500): Response {
+            // no sentence: the app writes the text itself from the code (ApiErrors)
+            val mainAPIResponse = MainAPIResponse(null, AppConstants.APIStatus.ERROR, error = ErrorData(null, errorCode), statusCode = status)
+            return Response.Builder()
+                .request(request)
+                .protocol(Protocol.HTTP_1_1)
+                .code(status)
+                .message("Something went wrong, Please try after sometime")
+                .body(Gson().toJson(mainAPIResponse).toResponseBody("application/json".toMediaType()))
+                .build()
+        }
+
+        /**
+         * A reply that is not our JSON (a web page). It stays a 500 server error, except a page with 404: the old server's
+         * "Cannot GET" page for an address it does not have yet keeps its 404, so a new call can tell "not on this server yet"
+         * from a broken server (the progress check, ChildData.kt SavedProgress). The text shown is the same (CLIENT_SERVER).
+         */
+        internal fun unreadableReply(request: Request, httpCode: Int): Response =
+            emptyReply(request, ApiErrors.CODE_SERVER, if (httpCode == 404) 404 else 500)
     }
 
     lateinit var prefManager : AppPreferencesHelper
@@ -77,8 +98,10 @@ class RemoteDataSource @Inject constructor() {
         val strNewBody = buffer.readUtf8()
         Log.e("post_request_new_body", "Without encryption enabled body $strNewBody")
         Log.e("post_request_new_body", "headers ${request.headers}")
+        var httpCode = 0
         try {
             val response: Response = chain.proceed(request) // get the API response
+            httpCode = response.code
 
             Log.e("post_response_main", "Response from direct API $response")
             val rawResponseBody = response.body!!
@@ -114,7 +137,7 @@ class RemoteDataSource @Inject constructor() {
 
         } catch (e: Exception) {
             Log.e("post_response_Issue with response of API ", request.url.toString())
-            return handleException(chain, e)
+            return handleException(chain, e, httpCode)
         }
     }
 
@@ -135,7 +158,8 @@ class RemoteDataSource @Inject constructor() {
 
     private fun handleException(
         chain: Interceptor.Chain,
-        e: Exception
+        e: Exception,
+        httpCode: Int,
     ): Response {
         Log.e("post_response_message", e.message + " " + e.javaClass.canonicalName)
         //logout user while facing error related to JWT
@@ -151,27 +175,12 @@ class RemoteDataSource @Inject constructor() {
 
             else -> {
                 //in case content/error dose not fount in json
-                createEmptyResponse(chain, ApiErrors.CODE_SERVER)
+                unreadableReply(chain.request(), httpCode)
             }
         }
     }
 
-    private fun createEmptyResponse(chain: Interceptor.Chain, errorCode: String?): Response {
-        val mediaType = "application/json".toMediaType()
-
-        // no sentence: the app writes the text itself from the code (ApiErrors)
-        val mainAPIResponse = MainAPIResponse(null, AppConstants.APIStatus.ERROR, error = ErrorData(null, errorCode), statusCode = 500)
-        val responseBody = Gson().toJson(mainAPIResponse).toResponseBody(mediaType)
-
-        return Response.Builder()
-            .request(chain.request())
-            .protocol(Protocol.HTTP_1_1)
-            .code(500)
-            .message("Something went wrong, Please try after sometime")
-            .body(responseBody)
-            .build()
-
-    }
+    private fun createEmptyResponse(chain: Interceptor.Chain, errorCode: String?): Response = emptyReply(chain.request(), errorCode)
 
 
 }
