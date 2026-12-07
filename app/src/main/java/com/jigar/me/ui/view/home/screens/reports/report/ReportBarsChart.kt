@@ -35,6 +35,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -65,17 +66,45 @@ import kotlin.math.pow
  * Mode below, the rest on top). Bars have rounded ends, grow in once when the card first shows, and a tap on a bar shows that
  * period's numbers in the legend. The two parts of a bar are split by a small gap, so they read apart without colour too.
  * Charts read left to right in every language. Drawn by hand on a Canvas (no chart library). iOS mirror: ReportBarsChart.swift
+ * Owner 2026-12-07: the legend always shows its numbers in brackets ("Right (20)  Wrong (2)") and the card title the total
+ * ("Questions answered (22)"): the whole range, or the tapped period.
  */
 
 enum class ReportChartKind { QUESTIONS, MINUTES }
 
+private fun ReportChartKind.low(b: ReportBar) = if (this == ReportChartKind.QUESTIONS) b.right else b.freeMinutes
+private fun ReportChartKind.high(b: ReportBar) = if (this == ReportChartKind.QUESTIONS) b.wrong else b.otherMinutes
+/** a count ("22") or minutes ("1 h 5 min") */
 @Composable
-fun ReportBarsChart(bars: List<ReportBar>, kind: ReportChartKind, step: BarStep, modifier: Modifier = Modifier) {
+private fun ReportChartKind.text(n: Int) = if (this == ReportChartKind.QUESTIONS) "$n" else ReportNames.durationMinutes(n)
+
+/** A chart card: the total of what the chart shows sits in brackets after the title. */
+@Composable
+fun ReportChartCard(title: String, icon: ImageVector, tone: Color, bars: List<ReportBar>, kind: ReportChartKind, step: BarStep, modifier: Modifier) {
+    var selected by remember(bars) { mutableStateOf<String?>(null) }
+    val count = if (bars.none { kind.low(it) + kind.high(it) > 0 }) null else {
+        val shown = bars.firstOrNull { it.start == selected }?.let { listOf(it) } ?: bars
+        kind.text(shown.sumOf { kind.low(it) + kind.high(it) })
+    }
+    ReportCardShell(title, icon, tone, modifier, count = count) {
+        ReportBarsChart(bars, kind, step, selected, onSelect = { selected = it })
+    }
+}
+
+@Composable
+fun ReportBarsChart(
+    bars: List<ReportBar>,
+    kind: ReportChartKind,
+    step: BarStep,
+    selected: String?,
+    onSelect: (String?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = LocalAbColors.current
     val s = LocalAbScale.current.factor
     val questions = kind == ReportChartKind.QUESTIONS
-    val low = { b: ReportBar -> if (questions) b.right else b.freeMinutes }
-    val high = { b: ReportBar -> if (questions) b.wrong else b.otherMinutes }
+    val low = { b: ReportBar -> kind.low(b) }
+    val high = { b: ReportBar -> kind.high(b) }
 
     if (bars.all { low(it) + high(it) == 0 }) {
         ReportEmptyLine(modifier = modifier)
@@ -87,20 +116,21 @@ fun ReportBarsChart(bars: List<ReportBar>, kind: ReportChartKind, step: BarStep,
     val lowLabel = stringResource(if (questions) R.string.report_right else R.string.ob_feat_free_mode)
     val highLabel = stringResource(if (questions) R.string.report_wrong else R.string.report_other)
 
-    var selected by remember(bars) { mutableStateOf<String?>(null) }
     val grow = remember { Animatable(0f) }
     LaunchedEffect(Unit) { grow.animateTo(1f, tween(700, easing = EaseOut)) }
 
+    // the legend's numbers: the tapped period's, else the whole range's
     val picked = bars.firstOrNull { it.start == selected }
-    val lowValue = picked?.let { if (questions) "${low(it)}" else ReportNames.durationMinutes(low(it)) }
-    val highValue = picked?.let { if (questions) "${high(it)}" else ReportNames.durationMinutes(high(it)) }
+    val shown = picked?.let { listOf(it) } ?: bars
+    val lowValue = kind.text(shown.sumOf { low(it) })
+    val highValue = kind.text(shown.sumOf { high(it) })
     val lowTotal = bars.sumOf { low(it) }
     val highTotal = bars.sumOf { high(it) }
     val summary = if (questions) "$lowLabel $lowTotal, $highLabel $highTotal"
     else "$lowLabel ${ReportNames.durationMinutes(lowTotal)}, $highLabel ${ReportNames.durationMinutes(highTotal)}"
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp * s)) {
-        // the legend, and the tapped period's numbers
+        // the legend with its numbers, and the tapped period's date
         Row(
             Modifier.fillMaxWidth().heightIn(min = 22.dp * s),
             horizontalArrangement = Arrangement.spacedBy(12.dp * s),
@@ -126,7 +156,7 @@ fun ReportBarsChart(bars: List<ReportBar>, kind: ReportChartKind, step: BarStep,
             Plot(
                 bars = bars, step = step, low = low, high = high, lowColor = lowColor, highColor = highColor,
                 grow = grow.value, selected = selected,
-                onTap = { id -> selected = if (id == selected) null else id },
+                onTap = { id -> onSelect(if (id == selected) null else id) },
                 modifier = Modifier.fillMaxWidth().height(140.dp * s).semantics { contentDescription = summary },
             )
         }
@@ -134,15 +164,13 @@ fun ReportBarsChart(bars: List<ReportBar>, kind: ReportChartKind, step: BarStep,
 }
 
 @Composable
-private fun LegendItem(color: Color, label: String, value: String?) {
+private fun LegendItem(color: Color, label: String, value: String) {
     val colors = LocalAbColors.current
     val s = LocalAbScale.current.factor
     Row(horizontalArrangement = Arrangement.spacedBy(5.dp * s), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(12.dp * s).background(color, RoundedCornerShape(3.dp * s)))
-        AbShrinkText(label, style = AbTypography.fixed(12f * s, FontWeight.Bold), color = colors.textSecondary, minScale = 0.8f)
-        if (value != null) {
-            Text(value, style = AbTypography.fixed(13f * s, FontWeight.ExtraBold), color = colors.textPrimary, maxLines = 1)
-        }
+        AbShrinkText(label, style = AbTypography.fixed(12f * s, FontWeight.Bold), color = colors.textSecondary, minScale = 0.7f)
+        Text("($value)", style = AbTypography.fixed(13f * s, FontWeight.ExtraBold), color = colors.textPrimary, maxLines = 1)
     }
 }
 

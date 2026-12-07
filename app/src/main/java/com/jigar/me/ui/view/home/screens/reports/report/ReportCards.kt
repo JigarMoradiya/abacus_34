@@ -72,7 +72,10 @@ import java.util.Locale
  * iOS mirror: ReportCards.swift
  */
 
-/** The frame of a report card: badge, title, an optional "So far" chip (not dated: the latest state), then the content. */
+/**
+ * The frame of a report card: badge, title (with an optional "(count)" after it), an optional "So far" chip (not dated: the
+ * latest state), then the content.
+ */
 @Composable
 fun ReportCardShell(
     title: String,
@@ -80,6 +83,7 @@ fun ReportCardShell(
     tone: Color,
     modifier: Modifier = Modifier,
     soFar: Boolean = false,
+    count: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalAbColors.current
@@ -100,7 +104,8 @@ fun ReportCardShell(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
             AbHeroBadge(icon, accent = tone, size = 34.dp * s)
             AbShrinkText(
-                title, style = AbTypography.fixed(18f * s, FontWeight.ExtraBold), color = colors.textPrimary,
+                if (count != null) "$title ($count)" else title,
+                style = AbTypography.fixed(18f * s, FontWeight.ExtraBold), color = colors.textPrimary,
                 minScale = 0.7f, modifier = Modifier.weight(1f),
             )
             if (soFar) AbChip(stringResource(R.string.report_so_far), face = tone, icon = Icons.Rounded.History)
@@ -121,13 +126,16 @@ fun ReportPair(first: @Composable (Modifier) -> Unit, second: @Composable (Modif
 
 // --- 1. Totals
 
-/** One of the five totals: a badge, a big number, a short label and an optional small line ("84 of 92"). */
+/**
+ * One of the five totals: a badge beside a big number (with an optional small "84 of 92" after it) and a short label under it.
+ * Kept low (owner 2026-12-07: the row took too much height).
+ */
 @Composable
 private fun ReportTotalTile(icon: ImageVector, tone: Color, value: String, label: String, detail: String?, modifier: Modifier) {
     val colors = LocalAbColors.current
     val s = LocalAbScale.current.factor
     val shape = RoundedCornerShape(AbShapes.md * s)
-    Column(
+    Row(
         modifier
             .abChunkyFace(
                 face = colors.bgSecondary.copy(alpha = if (colors.isDark) 0.97f else 0.95f),
@@ -136,14 +144,26 @@ private fun ReportTotalTile(icon: ImageVector, tone: Color, value: String, label
             )
             .background(tone.copy(alpha = if (colors.isDark) 0.16f else 0.08f), shape)
             .border(2.dp, tone.copy(alpha = if (colors.isDark) 0.7f else 0.45f), shape)
-            .padding(horizontal = 6.dp * s, vertical = 8.dp * s),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp * s),
+            .padding(horizontal = 8.dp * s, vertical = 6.dp * s),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp * s),
     ) {
-        AbHeroBadge(icon, accent = tone, size = 30.dp * s)
-        AbShrinkText(value, style = AbTypography.fixed(22f * s, FontWeight.ExtraBold), color = colors.textPrimary, minScale = 0.6f, textAlign = TextAlign.Center)
-        AbShrinkText(label, style = AbTypography.fixed(11f * s, FontWeight.Bold), color = colors.textSecondary, minScale = 0.7f, textAlign = TextAlign.Center)
-        AbShrinkText(detail ?: " ", style = AbTypography.fixed(10f * s, FontWeight.Bold), color = colors.textSecondary, minScale = 0.7f, textAlign = TextAlign.Center)
+        AbHeroBadge(icon, accent = tone, size = 26.dp * s)
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp * s)) {
+                AbShrinkText(
+                    value, style = AbTypography.fixed(19f * s, FontWeight.ExtraBold), color = colors.textPrimary, minScale = 0.6f,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (detail != null) {
+                    AbShrinkText(
+                        detail, style = AbTypography.fixed(10f * s, FontWeight.Bold), color = colors.textSecondary, minScale = 0.7f,
+                        modifier = Modifier.padding(bottom = 3.dp * s),
+                    )
+                }
+            }
+            AbShrinkText(label, style = AbTypography.fixed(11f * s, FontWeight.Bold), color = colors.textSecondary, minScale = 0.7f)
+        }
     }
 }
 

@@ -169,14 +169,12 @@ private fun ReportPage(report: ParentReport, fromDay: String, toDay: String, ste
 
         ReportPair(
             { m ->
-                ReportCardShell(stringResource(R.string.report_questions_answered), Icons.Rounded.BarChart, colors.accentGreen, m) {
-                    ReportBarsChart(page.bars, ReportChartKind.QUESTIONS, step)
-                }
+                ReportChartCard(stringResource(R.string.report_questions_answered), Icons.Rounded.BarChart, colors.accentGreen,
+                    page.bars, ReportChartKind.QUESTIONS, step, m)
             },
             { m ->
-                ReportCardShell(stringResource(R.string.report_time_in_app), Icons.Rounded.AccessTimeFilled, colors.brandSecondary, m) {
-                    ReportBarsChart(page.bars, ReportChartKind.MINUTES, step)
-                }
+                ReportChartCard(stringResource(R.string.report_time_in_app), Icons.Rounded.AccessTimeFilled, colors.brandSecondary,
+                    page.bars, ReportChartKind.MINUTES, step, m)
             },
         )
 
