@@ -2,6 +2,7 @@ package com.jigar.me.ui.view.home.screens.reports.report
 
 import com.google.gson.JsonObject
 import com.google.gson.JsonPrimitive
+import com.jigar.me.R
 import com.jigar.me.ui.view.home.screens.reports.viewmodels.DateFilterType
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Calendar
@@ -80,6 +81,10 @@ object ReportMath {
 
     /** [call]'s answer, or null when it takes longer than [limitMs] (the call is then cancelled). */
     suspend fun <T> withinCallLimit(limitMs: Long = CALL_TIMEOUT_MS, call: suspend () -> T): T? = withTimeoutOrNull(limitMs) { call() }
+
+    /** The Needs practice card with no topic: "great work" when the dates had enough answers, else "not enough answers yet". */
+    fun needsPracticeEmptyText(enough: Boolean): Int =
+        if (enough) R.string.report_needs_practice_great else R.string.report_needs_practice_empty
 
     /** Right answers in % (rounded), null when there were no questions. */
     fun accuracy(right: Int, questions: Int): Int? =
@@ -265,6 +270,7 @@ object ReportMath {
             ),
             progress = progress,
             practice = listOf(ReportPracticeLevel("Level 1", 20, 14), ReportPracticeLevel("Level 2", 20, 3)),
+            needsPracticeEnough = true,
         )
     }
 

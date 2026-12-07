@@ -1826,6 +1826,8 @@
     <string name="report_by_activity">Nach Aktivität</string>
     <string name="report_needs_practice">Mehr üben</string>
     <string name="report_needs_practice_empty">Noch zu wenige Antworten, um Schwächen zu finden.</string>
+    <string name="report_needs_practice_hint">Themen mit unter 80 % richtigen Antworten in diesem Zeitraum</string>
+    <string name="report_needs_practice_great">Super, in diesem Zeitraum keine Schwächen.</string>
     <string name="report_read">Gelesen</string>
     <string name="report_current_streak">Aktuelle Serie</string>
     <string name="report_best_streak">Beste Serie</string>

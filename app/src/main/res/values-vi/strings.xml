@@ -1788,6 +1788,8 @@
     <string name="report_by_activity">Theo hoạt động</string>
     <string name="report_needs_practice">Cần luyện thêm</string>
     <string name="report_needs_practice_empty">Chưa đủ câu trả lời để tìm điểm yếu.</string>
+    <string name="report_needs_practice_hint">Chủ đề có dưới 80% câu trả lời đúng trong khoảng ngày này</string>
+    <string name="report_needs_practice_great">Làm tốt lắm, không có điểm yếu nào trong khoảng ngày này.</string>
     <string name="report_read">Đã đọc</string>
     <string name="report_current_streak">Chuỗi hiện tại</string>
     <string name="report_best_streak">Chuỗi dài nhất</string>

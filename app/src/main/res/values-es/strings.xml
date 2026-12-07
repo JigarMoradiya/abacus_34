@@ -1864,6 +1864,8 @@
     <string name="report_by_activity">Por actividad</string>
     <string name="report_needs_practice">Para practicar más</string>
     <string name="report_needs_practice_empty">Aún no hay suficientes respuestas para ver los puntos débiles.</string>
+    <string name="report_needs_practice_hint">Temas con menos del 80% de respuestas correctas en estas fechas</string>
+    <string name="report_needs_practice_great">¡Buen trabajo! No hay puntos débiles en estas fechas.</string>
     <string name="report_read">Leído</string>
     <string name="report_current_streak">Racha actual</string>
     <string name="report_best_streak">Mejor racha</string>

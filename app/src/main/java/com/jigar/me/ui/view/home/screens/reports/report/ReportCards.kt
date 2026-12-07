@@ -87,6 +87,8 @@ fun ReportCardShell(
     modifier: Modifier = Modifier,
     soFar: Boolean = false,
     count: String? = null,
+    /** a small line under the title that says what the card shows */
+    hint: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalAbColors.current
@@ -106,11 +108,14 @@ fun ReportCardShell(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
             AbHeroBadge(icon, accent = tone, size = 34.dp * s)
-            AbShrinkText(
-                if (count != null) "$title ($count)" else title,
-                style = AbTypography.fixed(18f * s, FontWeight.ExtraBold), color = colors.textPrimary,
-                minScale = 0.7f, modifier = Modifier.weight(1f),
-            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp * s)) {
+                AbShrinkText(
+                    if (count != null) "$title ($count)" else title,
+                    style = AbTypography.fixed(18f * s, FontWeight.ExtraBold), color = colors.textPrimary,
+                    minScale = 0.7f, modifier = Modifier.fillMaxWidth(),
+                )
+                if (hint != null) Text(hint, style = AbTypography.fixed(12f * s, FontWeight.Bold), color = colors.textSecondary)
+            }
             if (soFar) AbChip(stringResource(R.string.report_so_far), face = tone, icon = Icons.Rounded.History)
         }
         content()
@@ -274,12 +279,15 @@ fun ReportActivitiesCard(rows: List<ActivityRow>, modifier: Modifier = Modifier)
 // --- 5. Needs practice
 
 @Composable
-fun ReportNeedsPracticeCard(topics: List<ReportTopicRow>, modifier: Modifier = Modifier) {
+fun ReportNeedsPracticeCard(topics: List<ReportTopicRow>, modifier: Modifier = Modifier, enough: Boolean = false) {
     val colors = LocalAbColors.current
     val s = LocalAbScale.current.factor
-    ReportCardShell(stringResource(R.string.report_needs_practice), Icons.Rounded.Lightbulb, colors.accentYellow.abDarkened(0.1f), modifier) {
+    ReportCardShell(
+        stringResource(R.string.report_needs_practice), Icons.Rounded.Lightbulb, colors.accentYellow.abDarkened(0.1f), modifier,
+        hint = stringResource(R.string.report_needs_practice_hint),
+    ) {
         if (topics.isEmpty()) {
-            ReportEmptyLine(text = R.string.report_needs_practice_empty)
+            ReportEmptyLine(text = ReportMath.needsPracticeEmptyText(enough))
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
                 topics.forEach { topic ->
@@ -490,7 +498,8 @@ private fun StreakBlock(icon: ImageVector, tone: Color, days: Int, label: String
 fun ReportGamesCard(games: List<ReportGame>, modifier: Modifier = Modifier) {
     val colors = LocalAbColors.current
     val s = LocalAbScale.current.factor
-    ReportCardShell(stringResource(R.string.math_game_zone), Icons.Rounded.SportsEsports, colors.brandPrimary, modifier, soFar = true) {
+    // pink: blue is the By activity card (owner 2026-12-07)
+    ReportCardShell(stringResource(R.string.math_game_zone), Icons.Rounded.SportsEsports, colors.accentPink, modifier, soFar = true) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp * s)) {
             games.forEach { game ->
                 Column(verticalArrangement = Arrangement.spacedBy(1.dp * s)) {

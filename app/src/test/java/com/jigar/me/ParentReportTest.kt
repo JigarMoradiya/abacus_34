@@ -65,6 +65,19 @@ class ParentReportTest {
         assertNull(topic.name)
     }
 
+    // the server says whether the dates had enough answers (old servers send nothing: the old "not enough answers" line stays)
+    @Test fun `enough answers flag is read, missing or odd means no`() {
+        assertTrue(parse("""{"needs_practice_enough":true}""").needsPracticeEnough)
+        assertFalse(parse("{}").needsPracticeEnough)
+        assertFalse(parse("""{"needs_practice_enough":"yes"}""").needsPracticeEnough)
+        assertFalse(parse("""{"needs_practice_enough":null}""").needsPracticeEnough)
+    }
+
+    @Test fun `empty needs practice text`() {
+        assertEquals(com.jigar.me.R.string.report_needs_practice_great, ReportMath.needsPracticeEmptyText(enough = true))
+        assertEquals(com.jigar.me.R.string.report_needs_practice_empty, ReportMath.needsPracticeEmptyText(enough = false))
+    }
+
     @Test fun `practice level`() {
         val level = full.practice.single()
         assertEquals("Level 3", level.name)

@@ -1864,6 +1864,8 @@
     <string name="report_by_activity">Par activité</string>
     <string name="report_needs_practice">À retravailler</string>
     <string name="report_needs_practice_empty">Pas encore assez de réponses pour repérer les points faibles.</string>
+    <string name="report_needs_practice_hint">Sujets à moins de 80 % de bonnes réponses sur ces dates</string>
+    <string name="report_needs_practice_great">Bravo, aucun point faible sur ces dates.</string>
     <string name="report_read">Lu</string>
     <string name="report_current_streak">Série actuelle</string>
     <string name="report_best_streak">Meilleure série</string>

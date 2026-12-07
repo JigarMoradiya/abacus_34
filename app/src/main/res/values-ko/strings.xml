@@ -1788,6 +1788,8 @@
     <string name="report_by_activity">활동별</string>
     <string name="report_needs_practice">더 연습해요</string>
     <string name="report_needs_practice_empty">약한 부분을 찾기엔 아직 답이 부족해요.</string>
+    <string name="report_needs_practice_hint">이 기간에 정답률이 80% 미만인 주제</string>
+    <string name="report_needs_practice_great">잘했어요! 이 기간에는 약한 부분이 없어요.</string>
     <string name="report_read">읽음</string>
     <string name="report_current_streak">현재 연속</string>
     <string name="report_best_streak">최고 연속</string>

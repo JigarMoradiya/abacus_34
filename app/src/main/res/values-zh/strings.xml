@@ -1788,6 +1788,8 @@
     <string name="report_by_activity">按活动</string>
     <string name="report_needs_practice">需要多练习</string>
     <string name="report_needs_practice_empty">答题还不够多，暂时找不出薄弱点。</string>
+    <string name="report_needs_practice_hint">这段时间正确率低于80%的内容</string>
+    <string name="report_needs_practice_great">做得很好，这段时间没有薄弱点。</string>
     <string name="report_read">已读</string>
     <string name="report_current_streak">当前连续</string>
     <string name="report_best_streak">最长连续</string>

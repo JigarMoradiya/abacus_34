@@ -1788,6 +1788,8 @@
     <string name="report_by_activity">Per aktivitas</string>
     <string name="report_needs_practice">Perlu latihan</string>
     <string name="report_needs_practice_empty">Belum cukup jawaban untuk menemukan bagian yang lemah.</string>
+    <string name="report_needs_practice_hint">Topik dengan jawaban benar di bawah 80% pada tanggal ini</string>
+    <string name="report_needs_practice_great">Kerja bagus, tidak ada bagian yang lemah di tanggal ini.</string>
     <string name="report_read">Dibaca</string>
     <string name="report_current_streak">Runtunan saat ini</string>
     <string name="report_best_streak">Runtunan terbaik</string>

@@ -181,7 +181,7 @@ private fun ReportPage(report: ParentReport, fromDay: String, toDay: String, ste
         if (page.activities.isNotEmpty()) {
             ReportPair(
                 { m -> ReportActivitiesCard(page.activities, m) },
-                { m -> ReportNeedsPracticeCard(report.needsPractice, m) },
+                { m -> ReportNeedsPracticeCard(report.needsPractice, m, enough = report.needsPracticeEnough) },
             )
         }
 

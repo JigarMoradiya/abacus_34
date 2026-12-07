@@ -1788,6 +1788,8 @@
     <string name="report_by_activity">ตามกิจกรรม</string>
     <string name="report_needs_practice">ควรฝึกเพิ่ม</string>
     <string name="report_needs_practice_empty">ยังมีคำตอบไม่พอที่จะหาจุดที่ควรฝึก</string>
+    <string name="report_needs_practice_hint">หัวข้อที่ตอบถูกไม่ถึง 80% ในช่วงวันที่นี้</string>
+    <string name="report_needs_practice_great">เก่งมาก! ช่วงวันที่นี้ไม่มีจุดที่ควรฝึก</string>
     <string name="report_read">อ่านแล้ว</string>
     <string name="report_current_streak">ต่อเนื่องตอนนี้</string>
     <string name="report_best_streak">ต่อเนื่องสูงสุด</string>

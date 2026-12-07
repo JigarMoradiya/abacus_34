@@ -1902,6 +1902,8 @@
     <string name="report_by_activity">По занятиям</string>
     <string name="report_needs_practice">Нужно потренировать</string>
     <string name="report_needs_practice_empty">Пока мало ответов, чтобы найти слабые места.</string>
+    <string name="report_needs_practice_hint">Темы, где за эти дни меньше 80% верных ответов</string>
+    <string name="report_needs_practice_great">Отлично! За эти дни слабых мест нет.</string>
     <string name="report_read">Прочитано</string>
     <string name="report_current_streak">Текущая серия</string>
     <string name="report_best_streak">Лучшая серия</string>

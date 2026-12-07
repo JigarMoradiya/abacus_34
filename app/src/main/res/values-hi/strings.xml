@@ -1826,6 +1826,8 @@
     <string name="report_by_activity">गतिविधि के अनुसार</string>
     <string name="report_needs_practice">और अभ्यास चाहिए</string>
     <string name="report_needs_practice_empty">कमज़ोर हिस्से पहचानने के लिए अभी पर्याप्त उत्तर नहीं हैं।</string>
+    <string name="report_needs_practice_hint">इन तारीख़ों में 80% से कम सही उत्तर वाले विषय</string>
+    <string name="report_needs_practice_great">बहुत बढ़िया, इन तारीख़ों में कोई कमज़ोर हिस्सा नहीं।</string>
     <string name="report_read">पढ़ा</string>
     <string name="report_current_streak">मौजूदा सिलसिला</string>
     <string name="report_best_streak">सबसे लंबा सिलसिला</string>

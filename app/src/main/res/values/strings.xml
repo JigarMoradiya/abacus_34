@@ -2427,6 +2427,8 @@
     <string name="report_by_activity">By activity</string>
     <string name="report_needs_practice">Needs practice</string>
     <string name="report_needs_practice_empty">Not enough answers yet to find weak spots.</string>
+    <string name="report_needs_practice_hint">Topics with under 80% right answers in these dates</string>
+    <string name="report_needs_practice_great">Great work, no weak spots in these dates.</string>
     <string name="report_read">Read</string>
     <string name="report_current_streak">Current streak</string>
     <string name="report_best_streak">Best streak</string>

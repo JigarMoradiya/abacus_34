@@ -1864,6 +1864,8 @@
     <string name="report_by_activity">Por atividade</string>
     <string name="report_needs_practice">Precisa praticar</string>
     <string name="report_needs_practice_empty">Ainda não há respostas suficientes para achar os pontos fracos.</string>
+    <string name="report_needs_practice_hint">Temas com menos de 80% de respostas certas nessas datas</string>
+    <string name="report_needs_practice_great">Ótimo trabalho, nenhum ponto fraco nessas datas.</string>
     <string name="report_read">Lido</string>
     <string name="report_current_streak">Sequência atual</string>
     <string name="report_best_streak">Melhor sequência</string>

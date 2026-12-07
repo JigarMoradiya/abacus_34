@@ -1978,6 +1978,8 @@
     <string name="report_by_activity">حسب النشاط</string>
     <string name="report_needs_practice">يحتاج إلى تدريب</string>
     <string name="report_needs_practice_empty">لا توجد إجابات كافية بعد لمعرفة نقاط الضعف.</string>
+    <string name="report_needs_practice_hint">مواضيع إجاباتها الصحيحة أقل من 80% في هذه التواريخ</string>
+    <string name="report_needs_practice_great">عمل رائع، لا توجد نقاط ضعف في هذه التواريخ.</string>
     <string name="report_read">تمت القراءة</string>
     <string name="report_current_streak">التتابع الحالي</string>
     <string name="report_best_streak">أفضل تتابع</string>

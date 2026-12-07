@@ -1788,6 +1788,8 @@
     <string name="report_by_activity">アクティビティ別</string>
     <string name="report_needs_practice">苦手なところ</string>
     <string name="report_needs_practice_empty">苦手を見つけるには、まだ回答が足りません。</string>
+    <string name="report_needs_practice_hint">この期間に正解率が80%未満だったところ</string>
+    <string name="report_needs_practice_great">よくできました！この期間に苦手なところはありません。</string>
     <string name="report_read">読んだ</string>
     <string name="report_current_streak">現在の連続記録</string>
     <string name="report_best_streak">最高連続記録</string>

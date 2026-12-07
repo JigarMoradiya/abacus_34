@@ -1826,6 +1826,8 @@
     <string name="report_by_activity">Etkinliğe göre</string>
     <string name="report_needs_practice">Çalışılması gerekenler</string>
     <string name="report_needs_practice_empty">Zayıf noktaları bulmak için henüz yeterli cevap yok.</string>
+    <string name="report_needs_practice_hint">Bu tarihlerde doğru cevabı %80\'in altında kalan konular</string>
+    <string name="report_needs_practice_great">Harika! Bu tarihlerde zayıf nokta yok.</string>
     <string name="report_read">Okundu</string>
     <string name="report_current_streak">Güncel seri</string>
     <string name="report_best_streak">En iyi seri</string>

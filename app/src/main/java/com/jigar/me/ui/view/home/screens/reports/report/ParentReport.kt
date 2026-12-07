@@ -59,6 +59,8 @@ data class ParentReport(
     val needsPractice: List<ReportTopicRow> = emptyList(),
     val progress: ReportProgress? = null,
     val practice: List<ReportPracticeLevel> = emptyList(),
+    /** the dates had enough answers to judge (newer servers only): an empty Needs practice list then means no weak spots */
+    val needsPracticeEnough: Boolean = false,
 )
 
 object ParentReportParser {
@@ -87,7 +89,8 @@ object ParentReportParser {
             )
         }
         val practice = data.rows("practice") { row -> ReportPracticeLevel(row.str("name").orEmpty(), row.int("sets"), row.int("done")) }
-        return ParentReport(data.str("time_zone"), summary, daily, byType, needsPractice, progress, practice)
+        val enough = data.get("needs_practice_enough")?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean == true
+        return ParentReport(data.str("time_zone"), summary, daily, byType, needsPractice, progress, practice, enough)
     }
 
     /** The items of a list that are objects and that [read] accepts (one odd row never hides the rest). */
