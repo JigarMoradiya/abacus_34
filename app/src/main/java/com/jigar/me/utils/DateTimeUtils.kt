@@ -58,7 +58,9 @@ object DateTimeUtils {
 
     /** "03 Nov-26 10:30 PM" (English) / the same fields in the pattern of the app language. */
     fun shortDateTime(date: Date): String = format(date, localPattern("dd MMM-yy hh:mm a", "ddMMMyyjmm"))
-    var yyyy_MM_dd_T_HH_mm_ss_sssz: String = "yyyy-MM-dd'T'HH:mm:ss.sss'Z'"
+    // the server's times, to the millisecond ("SSS"; it was "sss" = seconds again, which added the milliseconds as seconds:
+    // Results cards up to 16 minutes late, in a mixed order — owner 2026-12-07)
+    var yyyy_MM_dd_T_HH_mm_ss_sssz: String = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
     var ddMMMyyyyhhmma: String = "dd MMM yyyy hh:mm a"
     var yyyy_MM_dd_HH_mm: String = "yyyy_MM_dd_hh_mm"
     var MMMM_dd_yyyy: String = "MMMM dd, yyyy"
