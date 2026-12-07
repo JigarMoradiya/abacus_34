@@ -48,16 +48,26 @@ class PrefsChildStore(private val prefs: AppPreferencesHelper) : ChildStore {
  * lowering what the phone has: lesson stars and parts, the streak (the server's when its last day is newer; longest and
  * active days the higher; badges up to the longest streak marked as earned so their popups do not open again), Game Zone
  * best scores / best times / solved / opened counts, worksheet counts, and the level-complete card marks for levels already
- * done, and the 50-level star maps (Cross Math, Number Path, Kakuro) level by level. The streak is combined the way the
- * server combines it (StreakMerge). Not brought back: minutes (only the report uses them; the server keeps them).
+ * done, the 50-level star maps (Cross Math, Number Path, Kakuro) level by level, and the Game Zone daily challenge, buddy
+ * and games played (Trophy Room). The streak and the daily challenge are combined the way the server combines them
+ * (StreakMerge). Not brought back: minutes (only the report uses them; the server keeps them).
  */
 object ChildRestore {
     private const val LEVEL1_DONE = "l1_complete_card_shown"
     private const val LEVEL2_FREE_DONE = "l2_free_card_shown"
     private const val LEVEL2_ALL_DONE = "l2_done_card_shown"
     private const val OPEN_STATS_KEY = "gameZoneOpenStats"
+    // the Game Zone's own keys (ZoneDailyChallenge, ZoneBuddy, MathGameZoneViewModel)
+    private const val DAILY_DAY = "dailyChallengeLastDay"
+    private const val DAILY_STREAK = "dailyChallengeStreak"
+    private const val BUDDY = "zoneBuddy"
+    private const val PLAYED = "gameZonePlayedGames"
 
-    fun apply(progress: JsonObject, store: ChildStore, today: String, milestones: IntArray) {
+    /** [zoneGames]: shared game id -> this app's name in the games-played list; [buddies]: the Game Zone buddies there are. */
+    fun apply(
+        progress: JsonObject, store: ChildStore, today: String, milestones: IntArray,
+        zoneGames: Map<String, String> = emptyMap(), buddies: List<String> = emptyList(),
+    ) {
         fun raise(key: String, value: JsonElement?) {
             val n = number(value) ?: return
             if (n > store.int(key)) store.setInt(key, n)
@@ -103,6 +113,20 @@ object ChildRestore {
             val claimed = store.string(AppConstants.Streak.claimedRewards).split(",").mapNotNull { it.trim().toIntOrNull() }.toMutableSet()
             claimed.addAll(milestones.filter { it <= longest })
             if (claimed.isNotEmpty()) store.setString(AppConstants.Streak.claimedRewards, claimed.sorted().joinToString(","))
+
+            // the Game Zone daily challenge, combined like the streak, and the buddy (a buddy chosen on the phone is kept)
+            streak.child("daily_challenge")?.let { daily ->
+                val savedLast = daily.text("last_day")?.takeIf { ZoneDay.index(it) != null } ?: return@let
+                val myDay = store.string(DAILY_DAY).toLongOrNull()?.let { ZoneDay.date(it) } ?: ""
+                val mine = StreakMerge.Value(if (myDay.isEmpty()) 0 else store.int(DAILY_STREAK), myDay, 0)
+                val merged = StreakMerge.merge(StreakMerge.Value(number(daily.get("current")) ?: 0, savedLast, 0), mine)
+                val index = ZoneDay.index(merged.last)
+                if (merged != mine && index != null) {
+                    store.setString(DAILY_DAY, index.toString())
+                    store.setInt(DAILY_STREAK, merged.current)
+                }
+            }
+            streak.text("buddy")?.takeIf { it in buddies && store.string(BUDDY).isBlank() }?.let { store.setString(BUDDY, it) }
         }
 
         // Game Zone
@@ -131,6 +155,14 @@ object ChildRestore {
                 if (merged != phone) store.setString(key, merged)
             }
         }
+        // games played (the Trophy Room's Explorer / All-Rounder): every game played or opened, in this app's names
+        val played = store.string(PLAYED).split(",").filter { it.isNotBlank() }
+        val added = games?.entrySet().orEmpty().mapNotNull { (id, value) ->
+            val game = value.asChild() ?: return@mapNotNull null
+            val own = zoneGames[id] ?: return@mapNotNull null
+            own.takeIf { (number(game.get("played")) ?: 0) > 0 || (number(game.get("opened")) ?: 0) > 0 }
+        }.filter { it !in played }.distinct().sorted()
+        if (added.isNotEmpty()) store.setString(PLAYED, (played + added).joinToString(","))
         val opened = JsonObject()
         games?.entrySet()?.forEach { (id, value) ->
             val game = value.asChild() ?: return@forEach

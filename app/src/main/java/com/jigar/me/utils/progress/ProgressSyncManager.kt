@@ -10,6 +10,7 @@ import com.jigar.me.data.pref.AppPreferencesHelper
 import com.jigar.me.data.repositories.StudentApiRepository
 import com.jigar.me.utils.AppConstants
 import com.jigar.me.utils.Resource
+import com.jigar.me.ui.view.home.screens.math_game_zone.common.ZoneBuddy
 import com.jigar.me.utils.StreakManager
 import com.jigar.me.utils.WeeklySummaryManager
 import kotlinx.coroutines.CancellationException
@@ -231,7 +232,8 @@ class ProgressSyncManager @Inject constructor(
                 SavedProgress.Failed -> return@withLock false
                 SavedProgress.Unavailable -> Unit
                 is SavedProgress.Saved -> saved.progress?.let {
-                    ChildRestore.apply(it, PrefsChildStore(prefs), StreakManager.today(), AppConstants.Streak.milestones)
+                    ChildRestore.apply(it, PrefsChildStore(prefs), StreakManager.today(), AppConstants.Streak.milestones,
+                        ProgressSummary.playedNames(), ZoneBuddy.all.map { buddy -> buddy.emoji })
                 }
             }
             restoreMark.settle(student, saved)

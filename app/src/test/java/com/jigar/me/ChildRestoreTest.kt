@@ -13,6 +13,7 @@ import com.jigar.me.utils.progress.SavedProgress
 import com.jigar.me.utils.progress.StarMap
 import com.jigar.me.utils.progress.StreakMerge
 import com.jigar.me.utils.progress.SyncOutcome
+import com.jigar.me.utils.progress.ZoneDay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -145,6 +146,46 @@ class ChildRestoreTest {
         assertEquals("3,3,0,1", store.string("crossMathStars_easy"))
         assertEquals("2", store.string("kakuroStars_hard"))
         assertNull(store.values["numberPathStars_easy"])
+    }
+
+    // --- the Game Zone extras come back at login: daily challenge, buddy, games played (Trophy Room) (owner 2026-12-07)
+
+    private val zoneNames = mapOf("target_number" to "TARGET_NUMBER", "kakuro" to "KAKURO", "sudoku" to "SUDOKU")
+    private val buddyList = listOf("\uD83D\uDC3B", "\uD83D\uDC30", "\uD83E\uDD84")
+    private fun restoreZone(store: MapStore, text: String) =
+        ChildRestore.apply(json(text), store, "2026-12-07", milestones, zoneNames, buddyList)
+
+    @Test fun `zone day number to date and back`() {
+        assertEquals("2026-12-07", ZoneDay.date(20_794))
+        assertEquals(20_794L, ZoneDay.index("2026-12-07"))
+        assertNull(ZoneDay.index("x"))
+    }
+
+    @Test fun `login the daily challenge buddy and games played come back`() {
+        val store = MapStore(mutableMapOf("gameZonePlayedGames" to "SUDOKU"))
+        restoreZone(store, """{"streak":{"current":2,"last_day":"2026-12-06","daily_challenge":{"current":4,"last_day":"2026-12-06"},
+            "buddy":"\uD83E\uDD84"},
+            "games":{"target_number":{"played":1},"kakuro":{"opened":2},"math_bingo":{"played":1},"sudoku":{"opened":1}}}""")
+        assertEquals("20793", store.string("dailyChallengeLastDay"))
+        assertEquals(4, store.int("dailyChallengeStreak"))
+        assertEquals("\uD83E\uDD84", store.string("zoneBuddy"))
+        assertEquals("SUDOKU,KAKURO,TARGET_NUMBER", store.string("gameZonePlayedGames"))
+    }
+
+    @Test fun `login after a guest day the daily challenge carries on and the phone's buddy is kept`() {
+        val store = MapStore(mutableMapOf("dailyChallengeLastDay" to "20794", "dailyChallengeStreak" to 1, "zoneBuddy" to "\uD83D\uDC30"))
+        restoreZone(store, """{"streak":{"current":2,"last_day":"2026-12-06","daily_challenge":{"current":4,"last_day":"2026-12-06"},
+            "buddy":"\uD83E\uDD84"}}""")
+        assertEquals("20794", store.string("dailyChallengeLastDay"))
+        assertEquals(5, store.int("dailyChallengeStreak"))
+        assertEquals("\uD83D\uDC30", store.string("zoneBuddy"))
+    }
+
+    @Test fun `login a bad saved day or an unknown buddy is skipped`() {
+        val store = MapStore()
+        restoreZone(store, """{"streak":{"current":2,"last_day":"2026-12-06","daily_challenge":{"current":4,"last_day":"bad"},"buddy":"X"}}""")
+        assertNull(store.values["dailyChallengeLastDay"])
+        assertNull(store.values["zoneBuddy"])
     }
 
     // --- Game Zone and worksheets

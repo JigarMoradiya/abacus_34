@@ -347,6 +347,22 @@ object StreakMerge {
 }
 
 /**
+ * The Game Zone daily challenge keeps its last day as a day number (days since 1970, UTC, as the games count them); the
+ * progress call sends it as "yyyy-MM-dd". Same as the iPhone's ZoneDay.
+ */
+object ZoneDay {
+    private fun format() = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC"); isLenient = false }
+
+    fun date(index: Long): String = format().format(Date(index * 86_400_000L))
+
+    fun index(date: String): Long? {
+        val d = try { format().parse(date) } catch (e: Exception) { null } ?: return null
+        if (format().format(d) != date) return null
+        return Math.floorDiv(d.time, 86_400_000L)
+    }
+}
+
+/**
  * A 50-level map as the games keep it ("3,2,0,...": stars 0..3 per level, level 1 first) and as the progress call sends it:
  * { "<level>": stars } for the levels with stars (owner 2026-12-07: the maps come back after a new login). Same as the
  * iPhone's StarMap.

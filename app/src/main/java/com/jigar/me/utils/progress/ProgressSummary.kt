@@ -1,6 +1,9 @@
 package com.jigar.me.utils.progress
 
 import com.jigar.me.data.pref.AppPreferencesHelper
+import com.jigar.me.ui.view.home.screens.math_game_zone.GameCategoryType
+import com.jigar.me.ui.view.home.screens.math_game_zone.common.ZoneBuddy
+import com.jigar.me.ui.view.home.screens.math_game_zone.common.ZoneDailyChallenge
 import com.jigar.me.utils.StreakManager
 import org.json.JSONObject
 
@@ -11,14 +14,19 @@ import org.json.JSONObject
  * - learning_path: `{ "level1": { "1": stars, ... "5": stars }, "level2": { "1": stars, ... "10": stars } }`
  *   (best quiz stars 0..3, 0 = not finished; Level 2 chapter 5 has no quiz), plus `parts` (LessonParts) once a lesson's
  *   Learn or Practice part was finished or chapter 5 was read. Level 3 / Level 4 rounds go as rounds (LevelRound).
- * - streak: `{ current, longest, last_day, active_days, shields, today_problems }`
+ * - streak: `{ current, longest, last_day, active_days, shields, today_problems }`, plus the Game Zone daily_challenge
+ *   `{ current, last_day }` and buddy (an emoji) when there are any
  * - games: `{ "<game>": { best: {tier: n}, best_time: {tier: s}, stars: {tier: n}, levels_done: {tier: n},
- *   levels: {tier: {level: stars}} (the 50-level maps), solved: {tier: n}, opened, last_opened } }`, only the numbers a game has (tiers: easy, medium, hard, veryHard; 4x4/6x6/9x9; grid3..grid5).
+ *   levels: {tier: {level: stars}} (the 50-level maps), played: 1 (Trophy Room), solved: {tier: n}, opened, last_opened } }`, only the numbers a game has (tiers: easy, medium, hard, veryHard; 4x4/6x6/9x9; grid3..grid5).
  */
 object ProgressSummary {
     private val LEVEL1_LESSONS = 1..5
     private val LEVEL2_QUIZ_CHAPTERS = (1..10).filter { it != 5 }
     internal val DIFFICULTIES = listOf("easy", "medium", "hard", "veryHard")
+    private const val PLAYED_KEY = "gameZonePlayedGames"
+
+    /** shared game id -> this app's name in the games-played list (ChildRestore puts the played games back) */
+    fun playedNames(): Map<String, String> = GameCategoryType.entries.associate { it.name.lowercase() to it.name }
 
     // shared game id -> best-score key prefix (one Int per difficulty)
     internal val BEST = mapOf(
@@ -67,7 +75,7 @@ object ProgressSummary {
 
     fun streak(prefs: AppPreferencesHelper): Map<String, Any> {
         val data = StreakManager.read(prefs)
-        return mapOf(
+        val out = linkedMapOf<String, Any>(
             "current" to StreakManager.displayStreak(prefs),
             "longest" to data.longestStreak,
             "last_day" to data.lastActivityDate,
@@ -75,6 +83,12 @@ object ProgressSummary {
             "shields" to data.shields,
             "today_problems" to StreakManager.todayProblems(prefs),
         )
+        // the Game Zone daily challenge and buddy ride along, so they come back after a new login (2026-12-07)
+        val dailyStreak = int(prefs, ZoneDailyChallenge.KEY_STREAK)
+        val dailyDay = prefs.getCustomParam(ZoneDailyChallenge.KEY_DAY, "").toLongOrNull()
+        if (dailyDay != null && dailyStreak > 0) out["daily_challenge"] = mapOf("current" to dailyStreak, "last_day" to ZoneDay.date(dailyDay))
+        prefs.getCustomParam(ZoneBuddy.KEY, "").takeIf { it.isNotBlank() }?.let { out["buddy"] = it }
+        return out
     }
 
     fun games(prefs: AppPreferencesHelper): Map<String, Any> {
@@ -102,6 +116,8 @@ object ProgressSummary {
             val (prefix, tierKeys) = keyAndTiers
             tiers(tierKeys.mapValues { (_, own) -> int(prefs, "${prefix}_$own") }).takeIf { it.isNotEmpty() }?.let { game(id)["solved"] = it }
         }
+        // games ever played (the Trophy Room counts them), so they come back after a new login (shared lower-case ids)
+        prefs.getCustomParam(PLAYED_KEY, "").split(",").filter { it.isNotBlank() }.forEach { game(it.trim().lowercase())["played"] = 1 }
         GameOpenStats.read(prefs).forEach { (id, stat) ->
             game(id)["opened"] = stat.first
             if (stat.second.isNotEmpty()) game(id)["last_opened"] = stat.second
