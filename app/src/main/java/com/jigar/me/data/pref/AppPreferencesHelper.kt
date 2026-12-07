@@ -128,7 +128,12 @@ override fun getAccessToken(): String? = mPrefs.getString(PREF_KEY_ACCESS_TOKEN,
         val billingDay   = getCustomParam(AppConstants.Freemium.billingIssueDay, "")
         val lifetimeMin  = getCustomParamInt(AppConstants.RemoteConfig.lifetimeMinPaywalls, 0)
         val onboardingSeen = getCustomParamBoolean("ab_onboarding_seen", false)   // the first-launch tutorial is shown once per device
+        // the app version this phone last ran: device-level. Without it the next app start takes the phone for a very old
+        // install and runs the 136 -> 137 update step, which clears everything again (the child logged in after a log out
+        // was logged out at the next start; found 2026-12-07)
+        val appVersionCode = getCustomParamInt(AppConstants.PREF_KEY_APP_VERSION_CODE, 0)
         mPrefs.edit { clear() }
+        if (appVersionCode > 0) setCustomParamInt(AppConstants.PREF_KEY_APP_VERSION_CODE, appVersionCode)
         setCustomParam(Constants.last_sync_time, lastSyncTime)
         setCustomParamInt(AppConstants.Settings.Setting_bg_music_volume, bgMusicVolume)
         setCustomParamInt(AppConstants.Streak.currentStreak, streakCurrent)
