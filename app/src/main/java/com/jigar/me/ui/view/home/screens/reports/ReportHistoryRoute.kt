@@ -70,7 +70,8 @@ fun ReportHistoryRoute(
     val dateType = uiState.selectedDateFilter?.type ?: DateFilterType.LAST_30_DAYS
     val reportDays = remember(dateType) { DateTimeUtils.getDateRange(dateType) }
     LaunchedEffect(reportDays) { reportViewModel.load(reportDays.first, reportDays.second) }
-    val reportLocked = !isSubscribed || (BuildConfig.DEBUG && ParentReportDebug.forceFree)
+    // debug builds: the sample shows the full report (a test copy cannot buy), and as a free parent sees it with ab_report_free
+    val reportLocked = if (BuildConfig.DEBUG && ParentReportDebug.sample) ParentReportDebug.forceFree else !isSubscribed
 
     AbTheme {
         Box(Modifier.fillMaxSize()) {

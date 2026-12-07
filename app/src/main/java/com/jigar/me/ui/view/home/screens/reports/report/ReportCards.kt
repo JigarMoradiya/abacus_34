@@ -355,11 +355,13 @@ fun ReportPracticeCard(levels: List<ReportPracticeLevel>, modifier: Modifier = M
     val s = LocalAbScale.current.factor
     val tone = ReportActivity.PRACTICE.tone
     ReportCardShell(stringResource(R.string.menu_practice_title), ReportActivity.PRACTICE.icon, tone, modifier, soFar = true) {
+        // every bar ends at the same place: the count keeps the room of the widest one ("20/20")
+        val widest = levels.maxOfOrNull { maxOf(it.sets, 1) } ?: 1
         Column(verticalArrangement = Arrangement.spacedBy(8.dp * s)) {
             levels.forEach { level ->
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp * s)) {
                     Text(ReportNames.practiceLevel(level.name), style = AbTypography.fixed(14f * s, FontWeight.ExtraBold), color = colors.textPrimary)
-                    ReportSetsBar(level.done, level.sets, tone)
+                    ReportSetsBar(level.done, level.sets, tone, widest)
                 }
             }
         }
@@ -371,7 +373,7 @@ fun ReportPracticeCard(levels: List<ReportPracticeLevel>, modifier: Modifier = M
  * bar cannot be measured inside two cards of the same height.
  */
 @Composable
-private fun ReportSetsBar(filled: Int, total: Int, accent: Color) {
+private fun ReportSetsBar(filled: Int, total: Int, accent: Color, widest: Int = total) {
     val colors = LocalAbColors.current
     val s = LocalAbScale.current.factor
     val count = maxOf(total, 1)
@@ -395,7 +397,12 @@ private fun ReportSetsBar(filled: Int, total: Int, accent: Color) {
                     )
                 }
             }
-            Text("$lit/$count", style = AbTypography.fixed(15f * s, FontWeight.ExtraBold, tabular = true), color = colors.textPrimary, maxLines = 1)
+            val style = AbTypography.fixed(15f * s, FontWeight.ExtraBold, tabular = true)
+            Box(contentAlignment = Alignment.CenterEnd) {
+                // the widest count, unseen, keeps the room
+                Text("$widest/$widest", style = style, color = Color.Transparent, maxLines = 1)
+                Text("$lit/$count", style = style, color = colors.textPrimary, maxLines = 1)
+            }
         }
     }
 }
