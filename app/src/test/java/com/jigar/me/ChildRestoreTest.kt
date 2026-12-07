@@ -8,6 +8,7 @@ import com.jigar.me.utils.Resource
 import com.jigar.me.utils.progress.ChildRestore
 import com.jigar.me.utils.progress.ChildStore
 import com.jigar.me.utils.progress.LogoutSend
+import com.jigar.me.utils.progress.ProgressSummary
 import com.jigar.me.utils.progress.RestoreMark
 import com.jigar.me.utils.progress.SavedProgress
 import com.jigar.me.utils.progress.StarMap
@@ -186,6 +187,45 @@ class ChildRestoreTest {
         restoreZone(store, """{"streak":{"current":2,"last_day":"2026-12-06","daily_challenge":{"current":4,"last_day":"bad"},"buddy":"X"}}""")
         assertNull(store.values["dailyChallengeLastDay"])
         assertNull(store.values["zoneBuddy"])
+    }
+
+    // --- the "This Week" numbers (Parent screen) and the recently played games come back at login (owner 2026-12-07)
+
+    @Test fun `login this week's numbers come back`() {
+        val store = MapStore()
+        restoreZone(store, """{"streak":{"weekly":{"week":"2026-12-13","problems":40,"days":["2026-12-07"]}}}""")
+        assertEquals("2026-12-13", store.string("weekly_start_date"))
+        assertEquals(40, store.int("weekly_problems"))
+        assertEquals("2026-12-07", store.string("weekly_active_dates"))
+    }
+
+    @Test fun `login the same week keeps the higher problems and every active day`() {
+        val store = MapStore(mutableMapOf("weekly_start_date" to "2026-12-13", "weekly_problems" to 10, "weekly_active_dates" to "2026-12-08"))
+        restoreZone(store, """{"streak":{"weekly":{"week":"2026-12-13","problems":40,"days":["2026-12-07","2026-12-08"]}}}""")
+        assertEquals(40, store.int("weekly_problems"))
+        assertEquals("2026-12-08,2026-12-07", store.string("weekly_active_dates"))
+    }
+
+    @Test fun `login an older saved week or a bad one changes nothing`() {
+        val store = MapStore(mutableMapOf("weekly_start_date" to "2026-12-13", "weekly_problems" to 5, "weekly_active_dates" to "2026-12-07"))
+        restoreZone(store, """{"streak":{"weekly":{"week":"2026-12-06","problems":90,"days":["2026-12-01"]}}}""")
+        restoreZone(store, """{"streak":{"weekly":{"week":"bad","problems":90,"days":[]}}}""")
+        assertEquals("2026-12-13", store.string("weekly_start_date"))
+        assertEquals(5, store.int("weekly_problems"))
+        assertEquals("2026-12-07", store.string("weekly_active_dates"))
+    }
+
+    @Test fun `login the recently played games come back after the phone's own`() {
+        val store = MapStore(mutableMapOf("gameZoneRecentGames" to "SUDOKU"))
+        restoreZone(store, """{"streak":{"recent_games":["kakuro","math_bingo","sudoku","target_number"]}}""")
+        assertEquals("SUDOKU,KAKURO,TARGET_NUMBER", store.string("gameZoneRecentGames"))
+    }
+
+    @Test fun `this week's numbers and the recent games are sent in the shared names`() {
+        assertEquals(mapOf("week" to "2026-12-13", "problems" to 40, "days" to listOf("2026-12-07", "2026-12-08")),
+            ProgressSummary.weekly("2026-12-13", 40, "2026-12-07,,2026-12-08"))
+        assertNull(ProgressSummary.weekly("", 0, ""))
+        assertEquals(listOf("place_value", "balloon_pop"), ProgressSummary.recentGames("PLACE_VALUE,,BALLOON_POP"))
     }
 
     // --- Game Zone and worksheets

@@ -4,6 +4,7 @@ import com.jigar.me.data.pref.AppPreferencesHelper
 import com.jigar.me.ui.view.home.screens.math_game_zone.GameCategoryType
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.ZoneBuddy
 import com.jigar.me.ui.view.home.screens.math_game_zone.common.ZoneDailyChallenge
+import com.jigar.me.utils.AppConstants
 import com.jigar.me.utils.StreakManager
 import org.json.JSONObject
 
@@ -15,7 +16,8 @@ import org.json.JSONObject
  *   (best quiz stars 0..3, 0 = not finished; Level 2 chapter 5 has no quiz), plus `parts` (LessonParts) once a lesson's
  *   Learn or Practice part was finished or chapter 5 was read. Level 3 / Level 4 rounds go as rounds (LevelRound).
  * - streak: `{ current, longest, last_day, active_days, shields, today_problems }`, plus the Game Zone daily_challenge
- *   `{ current, last_day }` and buddy (an emoji) when there are any
+ *   `{ current, last_day }`, buddy (an emoji), this week's numbers `weekly { week, problems, days }` and the recently played
+ *   games `recent_games` (shared ids, newest first) when there are any
  * - games: `{ "<game>": { best: {tier: n}, best_time: {tier: s}, stars: {tier: n}, levels_done: {tier: n},
  *   levels: {tier: {level: stars}} (the 50-level maps), played: 1 (Trophy Room), solved: {tier: n}, opened, last_opened } }`, only the numbers a game has (tiers: easy, medium, hard, veryHard; 4x4/6x6/9x9; grid3..grid5).
  */
@@ -24,6 +26,7 @@ object ProgressSummary {
     private val LEVEL2_QUIZ_CHAPTERS = (1..10).filter { it != 5 }
     internal val DIFFICULTIES = listOf("easy", "medium", "hard", "veryHard")
     private const val PLAYED_KEY = "gameZonePlayedGames"
+    private const val RECENT_GAMES = "gameZoneRecentGames"
 
     /** shared game id -> this app's name in the games-played list (ChildRestore puts the played games back) */
     fun playedNames(): Map<String, String> = GameCategoryType.entries.associate { it.name.lowercase() to it.name }
@@ -88,8 +91,19 @@ object ProgressSummary {
         val dailyDay = prefs.getCustomParam(ZoneDailyChallenge.KEY_DAY, "").toLongOrNull()
         if (dailyDay != null && dailyStreak > 0) out["daily_challenge"] = mapOf("current" to dailyStreak, "last_day" to ZoneDay.date(dailyDay))
         prefs.getCustomParam(ZoneBuddy.KEY, "").takeIf { it.isNotBlank() }?.let { out["buddy"] = it }
+        // the "This Week" numbers (Parent screen) and the Game Zone's recently played row too (2026-12-07)
+        weekly(prefs.getCustomParam(AppConstants.WeeklySummary.weekStartDate, ""), int(prefs, AppConstants.WeeklySummary.weeklyProblems),
+            prefs.getCustomParam(AppConstants.WeeklySummary.weeklyActiveDates, ""))?.let { out["weekly"] = it }
+        recentGames(prefs.getCustomParam(RECENT_GAMES, "")).takeIf { it.isNotEmpty() }?.let { out["recent_games"] = it }
         return out
     }
+
+    /** this week's numbers as sent: { week (the Sunday that ends it), problems, days }; null before the first week */
+    fun weekly(week: String, problems: Int, days: String): Map<String, Any>? =
+        if (week.isBlank()) null else mapOf("week" to week, "problems" to problems, "days" to days.split(",").filter { it.isNotBlank() })
+
+    /** the recently played games as sent: the shared game ids, newest first */
+    fun recentGames(csv: String): List<String> = csv.split(",").filter { it.isNotBlank() }.map { it.lowercase() }
 
     fun games(prefs: AppPreferencesHelper): Map<String, Any> {
         val games = sortedMapOf<String, MutableMap<String, Any>>()

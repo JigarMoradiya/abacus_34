@@ -48,9 +48,10 @@ class PrefsChildStore(private val prefs: AppPreferencesHelper) : ChildStore {
  * lowering what the phone has: lesson stars and parts, the streak (the server's when its last day is newer; longest and
  * active days the higher; badges up to the longest streak marked as earned so their popups do not open again), Game Zone
  * best scores / best times / solved / opened counts, worksheet counts, and the level-complete card marks for levels already
- * done, the 50-level star maps (Cross Math, Number Path, Kakuro) level by level, and the Game Zone daily challenge, buddy
- * and games played (Trophy Room). The streak and the daily challenge are combined the way the server combines them
- * (StreakMerge). Not brought back: minutes (only the report uses them; the server keeps them).
+ * done, the 50-level star maps (Cross Math, Number Path, Kakuro) level by level, the Game Zone daily challenge, buddy,
+ * games played (Trophy Room) and recently played row, and this week's numbers (Parent screen). The streak, the daily
+ * challenge and the week are combined the way the server combines them (StreakMerge; the week: the later one wins, the same
+ * week keeps the higher problems and every day). Not brought back: minutes (only the report uses them; the server keeps them).
  */
 object ChildRestore {
     private const val LEVEL1_DONE = "l1_complete_card_shown"
@@ -62,6 +63,7 @@ object ChildRestore {
     private const val DAILY_STREAK = "dailyChallengeStreak"
     private const val BUDDY = "zoneBuddy"
     private const val PLAYED = "gameZonePlayedGames"
+    private const val RECENT = "gameZoneRecentGames"
 
     /** [zoneGames]: shared game id -> this app's name in the games-played list; [buddies]: the Game Zone buddies there are. */
     fun apply(
@@ -127,6 +129,32 @@ object ChildRestore {
                 }
             }
             streak.text("buddy")?.takeIf { it in buddies && store.string(BUDDY).isBlank() }?.let { store.setString(BUDDY, it) }
+
+            // the "This Week" numbers on the Parent screen, combined like the server: the later week wins, the same week keeps
+            // the higher problems and every active day
+            streak.child("weekly")?.let { weekly ->
+                val week = weekly.text("week")?.takeIf { ZoneDay.index(it) != null } ?: return@let
+                val myWeek = store.string(AppConstants.WeeklySummary.weekStartDate)
+                if (week < myWeek) return@let
+                val savedDays = weekly.texts("days").filter { ZoneDay.index(it) != null }.distinct().take(7)
+                val problems = maxOf(number(weekly.get("problems")) ?: 0, 0)
+                if (week > myWeek) {
+                    store.setString(AppConstants.WeeklySummary.weekStartDate, week)
+                    store.setInt(AppConstants.WeeklySummary.weeklyProblems, problems)
+                    store.setString(AppConstants.WeeklySummary.weeklyActiveDates, savedDays.joinToString(","))
+                } else {
+                    val days = store.string(AppConstants.WeeklySummary.weeklyActiveDates).split(",").filter { it.isNotBlank() }
+                    val added = savedDays.filter { it !in days }
+                    if (problems > store.int(AppConstants.WeeklySummary.weeklyProblems)) store.setInt(AppConstants.WeeklySummary.weeklyProblems, problems)
+                    if (added.isNotEmpty()) store.setString(AppConstants.WeeklySummary.weeklyActiveDates, (days + added).joinToString(","))
+                }
+            }
+            // the Game Zone's recently played row: the phone's own first (played here before the login), then the saved ones
+            if (streak.has("recent_games")) {
+                val mine = store.string(RECENT).split(",").filter { it.isNotBlank() }
+                val merged = (mine + streak.texts("recent_games").mapNotNull { zoneGames[it] }).distinct().take(3)
+                if (merged != mine) store.setString(RECENT, merged.joinToString(","))
+            }
         }
 
         // Game Zone
@@ -290,3 +318,7 @@ object LogoutSend {
 private fun JsonObject.child(name: String): JsonObject? = get(name)?.asChild()
 private fun JsonElement.asChild(): JsonObject? = takeIf { it.isJsonObject }?.asJsonObject
 private fun JsonObject.text(name: String): String? = get(name)?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.asString
+
+/** the texts in a list (anything else in it, or no list, is skipped) */
+private fun JsonObject.texts(name: String): List<String> = get(name)?.takeIf { it.isJsonArray }?.asJsonArray
+    ?.mapNotNull { it.takeIf { e -> e.isJsonPrimitive && e.asJsonPrimitive.isString }?.asString } ?: emptyList()
