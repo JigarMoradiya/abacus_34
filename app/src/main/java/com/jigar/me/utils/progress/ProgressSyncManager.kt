@@ -127,8 +127,12 @@ class ProgressSyncManager @Inject constructor(
 
     private suspend fun syncNow(forceMinutes: Boolean = false): SyncOutcome {
         if (!isLoggedIn() || studentId().isEmpty()) return SyncOutcome.NOTHING
-        // the saved progress first (an empty phone must not replace it); no internet: tried again next time
-        if (!restoreIfNeeded()) return SyncOutcome.FAILED
+        // the saved progress first (an empty phone must not replace it); no internet: tried again at the next send, 5 minutes
+        // on (counted as a send, so a phone offline does not ask every 10 s)
+        if (!restoreIfNeeded()) {
+            lastSentAt = System.currentTimeMillis()
+            return SyncOutcome.FAILED
+        }
         return mutex.withLock { sendWaiting(forceMinutes) }
     }
 
@@ -311,6 +315,10 @@ class ProgressSyncManager @Inject constructor(
         fun resetAfterLogout() {
             shared?.reset()
         }
+
+        /** Level 3 / Level 4 rounds of [student] still waiting on this phone (the Results screen sends them first). */
+        fun hasWaitingRounds(student: String): Boolean =
+            shared?.let { RoundQueue.batch(RoundQueue.load(it.prefs), student).isNotEmpty() } ?: false
 
         /** From a screen: asks for a (throttled) check. */
         fun ask() {

@@ -14,9 +14,14 @@ import com.jigar.me.utils.AppConstants
 import com.jigar.me.utils.DateTimeUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import com.google.gson.Gson
+import com.jigar.me.data.model.data.LoginData
+import com.jigar.me.utils.progress.ProgressSyncManager
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -98,7 +103,29 @@ class ReportHistoryViewModel @Inject constructor(
     }
 
 
+    // Level 3 / Level 4 rounds still on the phone go first (at most 4 s, like the parent report), so a round just finished is
+    // in the list; only when some are waiting, so opening Results adds no call otherwise, and once per visit (offline, a
+    // filter change does not wait again). The send marks the History copy stale when the server saved them. Same as the
+    // iPhone (2026-12-07).
+    private var waitingRoundsTried = false
+
+    private suspend fun sendWaitingRoundsFirst() {
+        if (waitingRoundsTried) return
+        val student = studentId().ifEmpty { return }
+        if (!withContext(Dispatchers.IO) { ProgressSyncManager.hasWaitingRounds(student) }) return
+        waitingRoundsTried = true
+        updateState_ { copy(isLoading = true) }
+        ProgressSyncManager.sendWaiting()
+    }
+
+    private fun studentId(): String = try {
+        Gson().fromJson(prefs.getLoginData(), LoginData::class.java)?.id.orEmpty()
+    } catch (e: Exception) {
+        ""
+    }
+
     private fun callApi() = viewModelScope.launch {
+        if (state().from == 0) sendWaitingRoundsFirst()
         val from = state().from
         val type = state().selectedFilter?.apiValue
         val fromDate = state().from_date

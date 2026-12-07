@@ -12,8 +12,8 @@ import org.json.JSONObject
  *   (best quiz stars 0..3, 0 = not finished; Level 2 chapter 5 has no quiz), plus `parts` (LessonParts) once a lesson's
  *   Learn or Practice part was finished or chapter 5 was read. Level 3 / Level 4 rounds go as rounds (LevelRound).
  * - streak: `{ current, longest, last_day, active_days, shields, today_problems }`
- * - games: `{ "<game>": { best: {tier: n}, best_time: {tier: s}, stars: {tier: n}, levels_done: {tier: n}, solved: {tier: n},
- *   opened, last_opened } }`, only the numbers a game has (tiers: easy, medium, hard, veryHard; 4x4/6x6/9x9; grid3..grid5).
+ * - games: `{ "<game>": { best: {tier: n}, best_time: {tier: s}, stars: {tier: n}, levels_done: {tier: n},
+ *   levels: {tier: {level: stars}} (the 50-level maps), solved: {tier: n}, opened, last_opened } }`, only the numbers a game has (tiers: easy, medium, hard, veryHard; 4x4/6x6/9x9; grid3..grid5).
  */
 object ProgressSummary {
     private val LEVEL1_LESSONS = 1..5
@@ -42,7 +42,7 @@ object ProgressSummary {
         "number_snake" to "numberSnakeBestTime",
     )
     // 50-level roadmaps: a CSV of stars (0..3) per difficulty
-    private val STARS = mapOf(
+    internal val STARS = mapOf(
         "cross_math" to "crossMathStars",
         "number_path" to "numberPathStars",
         "kakuro" to "kakuroStars",
@@ -94,6 +94,9 @@ object ProgressSummary {
             }
             tiers(levels.mapValues { (_, stars) -> stars.sum() }).takeIf { it.isNotEmpty() }?.let { game(id)["stars"] = it }
             tiers(levels.mapValues { (_, stars) -> stars.count { it > 0 } }).takeIf { it.isNotEmpty() }?.let { game(id)["levels_done"] = it }
+            // each level's stars, so a new login brings the map back (StarMap)
+            val maps = DIFFICULTIES.associateWith { tier -> StarMap.levels(prefs.getCustomParam("${prefix}_$tier", "")) }.filterValues { it.isNotEmpty() }
+            if (maps.isNotEmpty()) game(id)["levels"] = maps
         }
         SOLVED.forEach { (id, keyAndTiers) ->
             val (prefix, tierKeys) = keyAndTiers

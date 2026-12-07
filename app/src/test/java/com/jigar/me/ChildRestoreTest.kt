@@ -10,6 +10,8 @@ import com.jigar.me.utils.progress.ChildStore
 import com.jigar.me.utils.progress.LogoutSend
 import com.jigar.me.utils.progress.RestoreMark
 import com.jigar.me.utils.progress.SavedProgress
+import com.jigar.me.utils.progress.StarMap
+import com.jigar.me.utils.progress.StreakMerge
 import com.jigar.me.utils.progress.SyncOutcome
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -89,6 +91,60 @@ class ChildRestoreTest {
         val store = MapStore(mutableMapOf("streak_claimed_rewards" to "14"))
         restore(store, """{"streak":{"current":0,"longest":3,"last_day":"2026-11-01","active_days":3,"shields":0}}""")
         assertEquals("3,14", store.string("streak_claimed_rewards"))
+    }
+
+    // --- the streak is combined the way the server combines it (backend mergeStreak, 2026-12-07)
+
+    private fun sv(current: Int, last: String, shields: Int = 0) = StreakMerge.Value(current, last, shields)
+
+    @Test fun `streak a guest day right after the saved streak carries it on`() =
+        assertEquals(sv(13, "2026-12-05", 1), StreakMerge.merge(saved = sv(12, "2026-12-04", 1), mine = sv(1, "2026-12-05")))
+    @Test fun `streak two guest days add up`() =
+        assertEquals(sv(14, "2026-12-05"), StreakMerge.merge(saved = sv(12, "2026-12-03"), mine = sv(2, "2026-12-05")))
+    @Test fun `streak a broken saved streak is not carried on`() =
+        assertEquals(sv(1, "2026-12-05"), StreakMerge.merge(saved = sv(12, "2026-12-01"), mine = sv(1, "2026-12-05")))
+    @Test fun `streak the phone already carries it on`() =
+        assertEquals(sv(13, "2026-12-05"), StreakMerge.merge(saved = sv(12, "2026-12-04"), mine = sv(13, "2026-12-05")))
+    @Test fun `streak an older phone takes the saved one`() =
+        assertEquals(sv(13, "2026-12-05", 2), StreakMerge.merge(saved = sv(13, "2026-12-05", 2), mine = sv(2, "2026-12-01")))
+    @Test fun `streak a cleared phone takes the saved one`() =
+        assertEquals(sv(13, "2026-12-05"), StreakMerge.merge(saved = sv(13, "2026-12-05"), mine = sv(0, "")))
+    @Test fun `streak the same day the higher`() =
+        assertEquals(sv(13, "2026-12-05", 1), StreakMerge.merge(saved = sv(13, "2026-12-05", 1), mine = sv(1, "2026-12-05")))
+    @Test fun `streak across a month end carries on`() =
+        assertEquals(sv(4, "2026-12-01"), StreakMerge.merge(saved = sv(3, "2026-11-30"), mine = sv(1, "2026-12-01")))
+
+    @Test fun `login after a guest day the saved 12 carries on to 13`() {
+        val store = MapStore(mutableMapOf("streak_current" to 1, "streak_last_date" to "2026-12-05", "streak_longest" to 1))
+        restore(store, """{"streak":{"current":12,"longest":12,"last_day":"2026-12-04","active_days":30,"shields":1}}""")
+        assertEquals(13, store.int("streak_current"))
+        assertEquals("2026-12-05", store.string("streak_last_date"))
+        assertEquals(13, store.int("streak_longest"))
+        assertEquals(1, store.int("streak_shields"))
+    }
+
+    // --- the 50-level maps (Cross Math, Number Path, Kakuro) go level by level and come back (owner 2026-12-07)
+
+    @Test fun `map only levels with stars are sent`() {
+        assertEquals(mapOf("1" to 3, "3" to 2), StarMap.levels("3,0,2"))
+        assertEquals(emptyMap<String, Int>(), StarMap.levels(""))
+        assertEquals(emptyMap<String, Int>(), StarMap.levels("0,0"))
+        assertEquals(mapOf("2" to 3), StarMap.levels("x,7"))
+    }
+
+    @Test fun `map each level keeps its higher stars`() =
+        assertEquals("3,3,0,1", StarMap.merged("1,3,0", mapOf("1" to 3, "2" to 2, "4" to 1)))
+
+    @Test fun `map stars capped at 3 bad levels skipped`() =
+        assertEquals("0,3", StarMap.merged("", mapOf("2" to 5, "x" to 1, "0" to 3)))
+
+    @Test fun `login a level map comes back and the phone's stars are kept where higher`() {
+        val store = MapStore(mutableMapOf("crossMathStars_easy" to "1,3,0"))
+        restore(store, """{"games":{"cross_math":{"levels":{"easy":{"1":3,"2":2,"4":1}}},
+            "kakuro":{"levels":{"hard":{"1":2}},"stars":{"hard":2}}}}""")
+        assertEquals("3,3,0,1", store.string("crossMathStars_easy"))
+        assertEquals("2", store.string("kakuroStars_hard"))
+        assertNull(store.values["numberPathStars_easy"])
     }
 
     // --- Game Zone and worksheets

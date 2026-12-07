@@ -5,6 +5,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.jigar.me.data.pref.AppPreferencesHelper
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
@@ -20,6 +21,8 @@ import java.util.UUID
  * - WorksheetCounts: worksheets printed or shared, per card (written by the worksheet maker)
  * - MinuteLog: seconds per day -> minutes per day (Free Mode), the same rules as the time in the app
  * - MinuteRule: when the minutes per day go again (every 3 hours, a new day, a new student, or now for the parent report)
+ * - StreakMerge: the phone's streak and the saved one at login, combined the way the server does it
+ * - StarMap: the 50-level maps (Cross Math, Number Path, Kakuro) level by level, sent and brought back at login
  * JSON is read and written by hand (Gson trees, no reflection), so a release build's shrinking cannot rename anything.
  */
 
@@ -314,3 +317,60 @@ object MinuteLog {
 private fun JsonObject.str(name: String): String? = get(name)?.takeIf { it.isJsonPrimitive }?.asString
 private fun JsonObject.int(name: String): Int = get(name)?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isNumber }?.asInt ?: 0
 private fun JsonObject.bool(name: String): Boolean = get(name)?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean ?: false
+
+/**
+ * The streak at login: the phone's (a guest's play before the login, or nothing after a logout) and the saved one, combined
+ * the way the server does it (backend progress-rules.js mergeStreak, 2026-12-07): the newer last day wins; a phone streak
+ * that starts the day after the saved one's last day carries it on (they add up); the same day: the higher. Same as the
+ * iPhone's StreakMerge.
+ */
+object StreakMerge {
+    /** last: "yyyy-MM-dd", "" = no day finished yet */
+    data class Value(val current: Int, val last: String, val shields: Int)
+
+    fun merge(saved: Value, mine: Value): Value {
+        if (mine.last > saved.last) {
+            val carriesOn = saved.last.isNotEmpty() && saved.current > 0 && mine.current > 0 &&
+                day(mine.last, -(mine.current - 1)).let { it != null && it == day(saved.last, 1) }
+            return if (carriesOn) Value(saved.current + mine.current, mine.last, maxOf(saved.shields, mine.shields)) else mine
+        }
+        if (mine.last == saved.last) return if (mine.current >= saved.current) mine else saved
+        return saved
+    }
+
+    private fun day(text: String, adding: Int): String? {
+        val format = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC"); isLenient = false }
+        val date = try { format.parse(text) } catch (e: Exception) { null } ?: return null
+        val c = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { time = date; add(Calendar.DAY_OF_MONTH, adding) }
+        return format.format(c.time)
+    }
+}
+
+/**
+ * A 50-level map as the games keep it ("3,2,0,...": stars 0..3 per level, level 1 first) and as the progress call sends it:
+ * { "<level>": stars } for the levels with stars (owner 2026-12-07: the maps come back after a new login). Same as the
+ * iPhone's StarMap.
+ */
+object StarMap {
+    fun levels(csv: String): Map<String, Int> {
+        if (csv.isEmpty()) return emptyMap()
+        val out = linkedMapOf<String, Int>()
+        csv.split(",").forEachIndexed { i, text ->
+            val n = text.trim().toIntOrNull() ?: return@forEachIndexed
+            if (n > 0) out["${i + 1}"] = minOf(n, 3)
+        }
+        return out
+    }
+
+    /** The phone's map with the saved levels put back: each level keeps its higher stars (never lowered). */
+    fun merged(csv: String, saved: Map<String, Int>): String {
+        val stars = if (csv.isEmpty()) mutableListOf() else csv.split(",").map { (it.trim().toIntOrNull() ?: 0).coerceIn(0, 3) }.toMutableList()
+        saved.forEach { (text, value) ->
+            val level = text.toIntOrNull()?.takeIf { it in 1..500 } ?: return@forEach
+            if (value <= 0) return@forEach
+            while (stars.size < level) stars.add(0)
+            stars[level - 1] = maxOf(stars[level - 1], minOf(value, 3))
+        }
+        return stars.joinToString(",")
+    }
+}

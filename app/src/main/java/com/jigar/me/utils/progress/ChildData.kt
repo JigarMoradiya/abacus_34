@@ -14,7 +14,8 @@ import com.jigar.me.utils.Resource
  * ChildRestore and ProgressSync.sendAllBeforeLogout, checked by ChildRestoreTest:
  * - LogoutSend: the Log out button sends everything still waiting first (until nothing waits, at most 8 sends).
  * - The child's data is then cleared with the rest of the preferences (AppPreferencesHelper.clearPref keeps only the
- *   phone's own settings and timers; the streak is cleared too).
+ *   phone's own settings and timers, and the Level 3 / Level 4 rounds still waiting, which only their own student sends;
+ *   the streak is cleared too).
  * - ChildRestore: at login the child's progress saved on the server comes back to this phone, never lowering what it has.
  * - SavedProgress: the server's answer to GET student/progress.
  */
@@ -47,8 +48,8 @@ class PrefsChildStore(private val prefs: AppPreferencesHelper) : ChildStore {
  * lowering what the phone has: lesson stars and parts, the streak (the server's when its last day is newer; longest and
  * active days the higher; badges up to the longest streak marked as earned so their popups do not open again), Game Zone
  * best scores / best times / solved / opened counts, worksheet counts, and the level-complete card marks for levels already
- * done. Not brought back: minutes (only the report uses them; the server keeps them) and the 50-level star maps (the server
- * keeps only their totals).
+ * done, and the 50-level star maps (Cross Math, Number Path, Kakuro) level by level. The streak is combined the way the
+ * server combines it (StreakMerge). Not brought back: minutes (only the report uses them; the server keeps them).
  */
 object ChildRestore {
     private const val LEVEL1_DONE = "l1_complete_card_shown"
@@ -77,13 +78,20 @@ object ChildRestore {
         // streak
         progress.child("streak")?.let { streak ->
             val serverLast = streak.text("last_day") ?: ""
-            if (serverLast > store.string(AppConstants.Streak.lastActivityDate)) {
-                store.setInt(AppConstants.Streak.currentStreak, number(streak.get("current")) ?: 0)
-                store.setString(AppConstants.Streak.lastActivityDate, serverLast)
-                store.setInt(AppConstants.Streak.streakShields, number(streak.get("shields")) ?: 0)
+            // combined the way the server combines it: a guest's days before the login carry the saved streak on, an older
+            // phone never lowers it (StreakMerge)
+            val mine = StreakMerge.Value(store.int(AppConstants.Streak.currentStreak), store.string(AppConstants.Streak.lastActivityDate),
+                store.int(AppConstants.Streak.streakShields))
+            val merged = StreakMerge.merge(
+                StreakMerge.Value(number(streak.get("current")) ?: 0, serverLast, number(streak.get("shields")) ?: 0), mine)
+            if (merged != mine) {
+                store.setInt(AppConstants.Streak.currentStreak, merged.current)
+                store.setString(AppConstants.Streak.lastActivityDate, merged.last)
+                store.setInt(AppConstants.Streak.streakShields, merged.shields)
             }
             raise(AppConstants.Streak.longestStreak, streak.get("longest"))
             raise(AppConstants.Streak.longestStreak, streak.get("current"))
+            if (merged.current > store.int(AppConstants.Streak.longestStreak)) store.setInt(AppConstants.Streak.longestStreak, merged.current)
             raise(AppConstants.Streak.totalActiveDays, streak.get("active_days"))
             val problems = number(streak.get("today_problems"))
             if (serverLast == today && problems != null) {
@@ -112,6 +120,16 @@ object ChildRestore {
         ProgressSummary.SOLVED.forEach { (id, keyAndTiers) ->
             val (prefix, tierKeys) = keyAndTiers
             tiers(id, "solved").forEach { (tier, n) -> tierKeys[tier]?.let { own -> raise("${prefix}_$own", n) } }
+        }
+        ProgressSummary.STARS.forEach { (id, prefix) ->
+            tiers(id, "levels").forEach { (tier, value) ->
+                val saved = value.asChild()?.entrySet()?.mapNotNull { (level, n) -> number(n)?.let { level to it } }?.toMap()
+                if (saved.isNullOrEmpty()) return@forEach
+                val key = "${prefix}_$tier"
+                val phone = store.string(key)
+                val merged = StarMap.merged(phone, saved)
+                if (merged != phone) store.setString(key, merged)
+            }
         }
         val opened = JsonObject()
         games?.entrySet()?.forEach { (id, value) ->

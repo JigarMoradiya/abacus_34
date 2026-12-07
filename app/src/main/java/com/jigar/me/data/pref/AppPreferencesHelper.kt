@@ -6,6 +6,7 @@ import androidx.core.content.edit
 import com.jigar.me.utils.AppConstants
 import com.jigar.me.utils.Constants
 import javax.inject.Inject
+import com.jigar.me.utils.progress.RoundQueue
 
 
 class AppPreferencesHelper @Inject constructor(
@@ -119,7 +120,12 @@ override fun getAccessToken(): String? = mPrefs.getString(PREF_KEY_ACCESS_TOKEN,
         val billingDay   = getCustomParam(AppConstants.Freemium.billingIssueDay, "")
         val lifetimeMin  = getCustomParamInt(AppConstants.RemoteConfig.lifetimeMinPaywalls, 0)
         val onboardingSeen = getCustomParamBoolean("ab_onboarding_seen", false)   // the first-launch tutorial is shown once per device
+        // Level 3 / Level 4 rounds still waiting: each carries its student and only that student's are ever sent, so they
+        // wait for that child's next login instead of being lost (an expired login, or "Log out anyway" offline; owner
+        // 2026-12-07). Same as the iPhone.
+        val waitingRounds = getCustomParam(RoundQueue.KEY, "")
         mPrefs.edit { clear() }
+        if (waitingRounds.isNotEmpty()) setCustomParam(RoundQueue.KEY, waitingRounds)
         setCustomParam(Constants.last_sync_time, lastSyncTime)
         setCustomParamInt(AppConstants.Settings.Setting_bg_music_volume, bgMusicVolume)
         setCustomParamBoolean(AppConstants.Notifications.permissionAsked, notifPermAsked)
