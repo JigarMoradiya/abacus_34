@@ -377,11 +377,21 @@ fun ReportPracticeCard(levels: List<ReportPracticeLevel>, modifier: Modifier = M
     ReportCardShell(stringResource(R.string.menu_practice_title), ReportActivity.PRACTICE.icon, tone, modifier, soFar = true) {
         // every bar ends at the same place: the count keeps the room of the widest one ("20/20")
         val widest = levels.maxOfOrNull { maxOf(it.sets, 1) } ?: 1
+        // two columns, filled row by row (owner 2026-12-07): Level 1 | Level 2, Level 3 | Level 4 ... A last level alone
+        // keeps half the width, so its bar is as long as the others.
         Column(verticalArrangement = Arrangement.spacedBy(8.dp * s)) {
-            levels.forEach { level ->
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp * s)) {
-                    Text(ReportNames.practiceLevel(level.name), style = AbTypography.fixed(14f * s, FontWeight.ExtraBold), color = colors.textPrimary)
-                    ReportSetsBar(level.done, level.sets, tone, widest)
+            levels.chunked(2).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp * s)) {
+                    row.forEach { level ->
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp * s)) {
+                            AbShrinkText(
+                                ReportNames.practiceLevel(level.name), style = AbTypography.fixed(14f * s, FontWeight.ExtraBold),
+                                color = colors.textPrimary, minScale = 0.8f,
+                            )
+                            ReportSetsBar(level.done, level.sets, tone, widest)
+                        }
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
