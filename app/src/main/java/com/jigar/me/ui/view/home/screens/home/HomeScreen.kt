@@ -983,10 +983,11 @@ private fun LevelsPager(
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens4), verticalAlignment = Alignment.CenterVertically) {
             repeat(levelInfoList.size) { i ->
                 val selected = pagerState.currentPage == i
+                // short lines, not dots (owner 2026-12-07: they take less height, so the menu row is bigger); same as iOS
                 Box(
                     modifier = Modifier
-                        .size(if (selected) Dimens8 else Dimens6)
-                        .background(dotInk.copy(alpha = if (selected) 0.8f else 0.25f), CircleShape)
+                        .size(width = if (selected) 16.dp else 8.dp, height = 3.dp)
+                        .background(dotInk.copy(alpha = if (selected) 0.8f else 0.25f), RoundedCornerShape(percent = 50))
                 )
             }
         }
