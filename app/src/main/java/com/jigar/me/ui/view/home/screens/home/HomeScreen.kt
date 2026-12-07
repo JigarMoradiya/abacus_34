@@ -982,7 +982,11 @@ private fun LevelsPager(
             LevelMiniCard(info = levelInfoList[page], onClick = actions[page])
         }
         val dotInk = LocalAbColors.current.textPrimary
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens4), verticalAlignment = Alignment.CenterVertically) {
+        // 3 dp nearer the card, 3 dp further from the row below (owner 2026-12-07); nothing else moves. Same as iOS
+        Row(
+            modifier = Modifier.offset(y = (-3).dp),
+            horizontalArrangement = Arrangement.spacedBy(Dimens4), verticalAlignment = Alignment.CenterVertically,
+        ) {
             repeat(levelInfoList.size) { i ->
                 val selected = pagerState.currentPage == i
                 // short lines, not dots (owner 2026-12-07: they take less height, so the menu row is bigger); same as iOS
