@@ -1,7 +1,6 @@
 package com.jigar.me.ui.view.home.screens.activities.ccm.play.viewmodels
 
 import android.content.Context
-import android.os.SystemClock
 import androidx.lifecycle.viewModelScope
 import com.jigar.me.R
 import com.jigar.me.data.local.data.DataProvider
@@ -14,7 +13,6 @@ import com.jigar.me.ui.jetpack.utils.TextToSpeechManager
 import com.jigar.me.utils.*
 import com.jigar.me.utils.extensions.convertNumberToWords
 import com.jigar.me.utils.inAppLanguage
-import com.jigar.me.utils.progress.ChallengeTime
 import com.jigar.me.utils.extensions.isNetworkAvailable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -35,9 +33,6 @@ class CCMPlayViewModel @Inject constructor(
     private var questionJob: Job? = null
     // true once this challenge's answer is sent: a second tap on Submit must not send it again (results were saved 2-4 times)
     private var answerSent = false
-    // the challenge's time (sent with the result): starts with the first number, stops at the first Submit tap
-    private var startedAtMs = 0L
-    private var secondsTaken: Int? = null
 
     override fun getInitialState() = CCMPlayUiState(
         isAbacusOnLeftHand = isAbacusOnLeftHand,
@@ -63,8 +58,6 @@ class CCMPlayViewModel @Inject constructor(
         // abacus beads (same logic the "Reset" button uses) -- otherwise a new
         // challenge starts with the last challenge's answer still showing.
         answerSent = false
-        startedAtMs = SystemClock.elapsedRealtime()
-        secondsTaken = null
         clearKeyboard()
         setChallengeNumber()
     }
@@ -203,8 +196,6 @@ class CCMPlayViewModel @Inject constructor(
 
     fun submitAnswer(isFirstAttempt : Boolean = true) {
         if (answerSent) return
-        // a "try again" after no internet keeps the first tap's time
-        if (secondsTaken == null) secondsTaken = ChallengeTime.seconds(startedAtMs, SystemClock.elapsedRealtime())
         if (context.isNetworkAvailable){
             generateRequest()
         }else{
@@ -233,7 +224,6 @@ class CCMPlayViewModel @Inject constructor(
             is_question_show_in_number = isQuestionShowNumber
             is_question_show_in_word = isQuestionShowWord
             no_of_right_answers = if (isAnswerTrue){1}else{0}
-            total_time_taken = secondsTaken
 
             val questionsList : ArrayList<QuestionDataRequest> = arrayListOf()
             questionsList.add(QuestionDataRequest(customChallengeData?.fullQuestion,userAnswer,isAnswerTrue))

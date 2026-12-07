@@ -263,7 +263,7 @@ fun ReportActivitiesCard(rows: List<ActivityRow>, modifier: Modifier = Modifier)
                         }
                         ReportMeter(percent ?: 0, row.activity.tone)
                         ReportDetails(
-                            // no time recorded (Custom Challenge before its timer, Level 4 Drill / Flashcards): no "0 min"
+                            // no time recorded (Custom Challenge is not timed: its pace is set by its settings and the voice; Level 4 Drill / Flashcards): no "0 min"
                             listOfNotNull(
                                 pluralStringResource(R.plurals.report_rounds, row.sessions, row.sessions),
                                 pluralStringResource(R.plurals.report_questions_count, row.questions, row.questions),

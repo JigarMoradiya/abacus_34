@@ -48,16 +48,20 @@ class ReportHistoryStore @Inject constructor(
     private val file get() = File(context.filesDir, FILE_NAME)
     private var saved: Saved? = null
     @Volatile private var dirty = false
+    // the same "fetch again" kept in a file, so a result sent just before the app was closed still shows on the next visit
+    private val staleMark get() = StaleMark(File(context.filesDir, STALE_FILE_NAME))
 
-    /** This phone sent a new result: the next visit fetches the new ones. */
+    /** This phone sent a new result: the next visit fetches the new ones (even after the app was closed). */
     fun markDirty() {
         dirty = true
+        staleMark.set()
     }
 
     /** Logout: forget this student's copy. */
     suspend fun clear() = mutex.withLock {
         saved = Saved()
         dirty = false
+        withContext(Dispatchers.IO) { staleMark.clear() }
         withContext(Dispatchers.IO) { runCatching { file.delete() } }
     }
 
@@ -71,12 +75,14 @@ class ReportHistoryStore @Inject constructor(
             // a copy from before Level 3 / Level 4 rounds starts over, but stays the offline fallback until the new one is fetched
             val before = loaded?.takeIf { !it.levels }?.items.orEmpty()
             var copy = loaded?.takeIf { it.levels } ?: Saved(student = student, levels = true)
-            val due = dirty || copy.since.isEmpty() || System.currentTimeMillis() - copy.syncedAt >= REFRESH_AFTER_MS
+            val mark = withContext(Dispatchers.IO) { staleMark.read() }
+            val due = dirty || mark != null || copy.since.isEmpty() || System.currentTimeMillis() - copy.syncedAt >= REFRESH_AFTER_MS
             if (due) {
                 try {
                     copy = syncNew(copy, fetch)
                     dirty = false
                     save(copy)
+                    withContext(Dispatchers.IO) { staleMark.settle(mark) }
                 } catch (e: Exception) {
                     Log.e(TAG, "history sync failed", e)
                     if (copy.items.isEmpty() && before.isNotEmpty()) return@withLock before
@@ -124,6 +130,7 @@ class ReportHistoryStore @Inject constructor(
     private companion object {
         const val TAG = "ReportHistoryStore"
         const val FILE_NAME = "report_history.json"
+        const val STALE_FILE_NAME = "report_history.stale"
         const val REFRESH_AFTER_MS = 30 * 60 * 1000L
         const val FIRST_SYNC_DAYS = 365
         const val MAX_PAGES_PER_SYNC = 10

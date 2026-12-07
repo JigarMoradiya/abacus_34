@@ -1,7 +1,6 @@
 package com.jigar.me
 
 import com.google.gson.JsonParser
-import com.jigar.me.utils.progress.ChallengeTime
 import com.jigar.me.utils.progress.LessonParts
 import com.jigar.me.utils.progress.LevelRound
 import com.jigar.me.utils.progress.MinuteLog
@@ -176,9 +175,4 @@ class ProgressRulesTest {
     @Test fun `minutes - a new day`() = assertTrue(MinuteRule.due(mStamp, "s1", t0 + 3_600_000, "2026-12-06", false))
     @Test fun `minutes - 3 h after a send`() = assertTrue(MinuteRule.due(mStamp, "s1", t0 + 3 * 3_600_000, "2026-12-05", false))
     @Test fun `minutes - never sent`() = assertTrue(MinuteRule.due(null, "s1", t0, "2026-12-05", false))
-
-    // --- Custom Challenge time: first number shown -> first Submit tap, whole seconds, at most an hour (a phone left open)
-    @Test fun `challenge time - rounded seconds`() = assertEquals(43, ChallengeTime.seconds(t0, t0 + 42_600))
-    @Test fun `challenge time - never below zero`() = assertEquals(0, ChallengeTime.seconds(t0, t0 - 5_000))
-    @Test fun `challenge time - at most an hour`() = assertEquals(3_600, ChallengeTime.seconds(t0, t0 + 5 * 3_600_000L))
 }
