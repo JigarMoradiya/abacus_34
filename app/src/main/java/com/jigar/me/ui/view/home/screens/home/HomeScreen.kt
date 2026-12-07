@@ -379,7 +379,7 @@ fun HomeScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = Dimens16)
-                            .padding(bottom = Dimens8),
+                            .padding(bottom = AppDimens.Dimens2),   // was 8 dp (owner 2026-12-07: bigger menu row)
                         horizontalArrangement = Arrangement.spacedBy(Dimens12, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -680,8 +680,9 @@ private fun HomeTopBar(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = Dimens16)
-            // no gap under it (owner 2026-12-07: less space above the streak card and pager, so the menu row is bigger)
-            .padding(top = DeviceInfo.screenTopPadding()),
+            // no gap under it and a smaller one above it on a phone (8 -> 2 dp; owner 2026-12-07: less space above the
+            // streak card and pager, so the menu row is bigger)
+            .padding(top = if (DeviceInfo.isTablet) DeviceInfo.screenTopPadding() else AppDimens.Dimens2),
         contentAlignment = Alignment.Center
     ) {
         // Centre: app title with its tagline and the abacus emoji
