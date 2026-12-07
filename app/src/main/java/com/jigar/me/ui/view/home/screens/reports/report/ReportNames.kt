@@ -45,7 +45,8 @@ val ReportActivity.titleRes: Int
 /** The History card tone of this kind of result (the same colour everywhere in the report). */
 val ReportActivity.tone: Color
     get() = when (this) {
-        ReportActivity.EXAM -> AbColors.Light.danger
+        // dark teal (one of the Free Mode rod colours), not red: red means "wrong" in the charts
+        ReportActivity.EXAM -> Color(0xFF00796B)
         ReportActivity.EXERCISE -> AbColors.Light.accentGreen
         ReportActivity.CCM -> AbColors.Light.brandSecondary
         ReportActivity.PRACTICE -> AbColors.Light.accentPurple

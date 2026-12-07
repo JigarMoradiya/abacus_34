@@ -106,7 +106,8 @@ private const val TYPE_LEVEL4 = "level4"
 private fun isLevelRound(type: String?) = type == TYPE_LEVEL3 || type == TYPE_LEVEL4
 
 private fun reportTone(type: String?): Color = when (type) {
-    AppConstants.EXAM.type_Exam -> AbColors.Light.danger
+    // dark teal, the same as the report (red means "wrong")
+    AppConstants.EXAM.type_Exam -> Color(0xFF00796B)
     AppConstants.EXAM.type_Exercise -> AbColors.Light.accentGreen
     AppConstants.EXAM.type_CCM -> AbColors.Light.brandSecondary
     TYPE_LEVEL3 -> AbColors.Light.accentPink
