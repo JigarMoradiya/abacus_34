@@ -241,6 +241,13 @@ class ProgressSyncManager @Inject constructor(
                         ProgressSummary.playedNames(), ZoneBuddy.all.map { buddy -> buddy.emoji })
                 }
             }
+            // what this child had not sent when their login expired comes back too (kept for another child: deleted)
+            val store = PrefsChildStore(prefs)
+            WaitingProgress.take(store, student)?.let { kept ->
+                ChildRestore.apply(kept.progress, store, StreakManager.today(), AppConstants.Streak.milestones,
+                    ProgressSummary.playedNames(), ZoneBuddy.all.map { buddy -> buddy.emoji })
+                WaitingProgress.putBack(store, kept.minutes)
+            }
             restoreMark.settle(student, saved)
             restoredFlow.value = restoredFlow.value + 1
             true
@@ -250,6 +257,22 @@ class ProgressSyncManager @Inject constructor(
     /** Login: the saved progress comes back now, while Home opens (it shows it when it is back, see [restored]). */
     fun restoreNow() {
         scope.launch { restoreIfNeeded() }
+    }
+
+    /**
+     * The server stopped taking the login (401): what this child has not sent yet is kept aside for their next login
+     * ([WaitingProgress]), before the preferences are cleared. Same as the iPhone.
+     */
+    fun keepForNextLogin() {
+        val student = studentId().ifEmpty { return }
+        AppUsageTracker.saveStretch(prefs)   // the time so far is in the minutes kept
+        val progress = Gson().toJsonTree(mapOf(
+            "learning_path" to ProgressSummary.learningPath(prefs),
+            "streak" to ProgressSummary.streak(prefs),
+            "games" to ProgressSummary.games(prefs),
+            "worksheets" to WorksheetCounts.read(prefs.getCustomParam(WorksheetCounts.KEY, "")),
+        )).asJsonObject
+        WaitingProgress.save(PrefsChildStore(prefs), student, progress)
     }
 
     /** Log out (the button or an expired login): the waits and times kept in memory go; the preferences are cleared apart. */
@@ -321,6 +344,11 @@ class ProgressSyncManager @Inject constructor(
         /** Log out: see [reset]. */
         fun resetAfterLogout() {
             shared?.reset()
+        }
+
+        /** An expired login (401, RemoteDataSource): keeps what this child has not sent yet for their next login. Never throws. */
+        fun keepForNextLogin() {
+            try { shared?.keepForNextLogin() } catch (e: Exception) { Log.e(TAG, "keep for next login failed", e) }
         }
 
         /** Level 3 / Level 4 rounds of [student] still waiting on this phone (the Results screen sends them first). */

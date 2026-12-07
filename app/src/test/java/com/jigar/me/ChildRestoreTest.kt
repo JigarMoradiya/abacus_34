@@ -14,6 +14,7 @@ import com.jigar.me.utils.progress.SavedProgress
 import com.jigar.me.utils.progress.StarMap
 import com.jigar.me.utils.progress.StreakMerge
 import com.jigar.me.utils.progress.SyncOutcome
+import com.jigar.me.utils.progress.WaitingProgress
 import com.jigar.me.utils.progress.ZoneDay
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -441,5 +442,52 @@ class ChildRestoreTest {
         assertTrue(System.currentTimeMillis() - started < 2_000)
         assertTrue(LogoutSend.within(1_000) { true })
         assertFalse(LogoutSend.within(1_000) { false })
+    }
+
+    // --- an expired login (401): what the child had not sent waits for THEIR next login; another child's login deletes it
+
+    private fun secondsLog(store: MapStore, key: String): Map<String, Long> =
+        json(store.string(key).ifEmpty { "{}" }).entrySet().associate { it.key to it.value.asLong }
+
+    @Test fun `expired login keeps the child's progress for their own next login`() {
+        val store = MapStore(mutableMapOf(
+            "app_usage_seconds" to """{"2026-12-06":600,"2026-12-07":300}""",
+            "free_mode_seconds" to """{"2026-12-07":120}""",
+        ))
+        WaitingProgress.save(store, "s1", json("""{"learning_path":{"level1":{"1":3,"2":2}},
+            "streak":{"current":6,"longest":9,"last_day":"2026-12-07","active_days":20,"shields":1}}"""))
+        // the log out clears the phone as before (clearPref keeps this one key); a guest's time after it
+        val kept = store.string(WaitingProgress.KEY)
+        store.values.clear()
+        store.setString(WaitingProgress.KEY, kept)
+        store.setString("app_usage_seconds", """{"2026-12-07":60,"2026-12-08":30}""")
+
+        val back = WaitingProgress.take(store, "s1")
+        assertTrue(back != null)
+        ChildRestore.apply(back!!.progress, store, "2026-12-08", milestones)
+        WaitingProgress.putBack(store, back.minutes)
+        assertEquals(3, store.int("l1_quiz_stars_1"))
+        assertEquals(2, store.int("l1_quiz_stars_2"))
+        assertEquals(6, store.int("streak_current"))
+        assertEquals(1, store.int("streak_shields"))
+        assertEquals(mapOf("2026-12-06" to 600L, "2026-12-07" to 300L, "2026-12-08" to 30L), secondsLog(store, "app_usage_seconds"))
+        assertEquals(mapOf("2026-12-07" to 120L), secondsLog(store, "free_mode_seconds"))
+        // only once
+        assertEquals(null, WaitingProgress.take(store, "s1"))
+    }
+
+    @Test fun `expired login keeps nothing for a different child`() {
+        val store = MapStore()
+        WaitingProgress.save(store, "s1", json("""{"learning_path":{"level1":{"1":3}}}"""))
+        assertEquals(null, WaitingProgress.take(store, "s2"))
+        assertEquals("", store.string(WaitingProgress.KEY))
+        assertEquals(null, WaitingProgress.take(store, "s1"))
+    }
+
+    @Test fun `odd minute logs count as none`() {
+        assertTrue(WaitingProgress.days("not json").isEmpty())
+        assertTrue(WaitingProgress.days("""{"2026-12-07":"x","2026-12-08":-5}""").isEmpty())
+        val store = MapStore(mutableMapOf(WaitingProgress.KEY to "not json"))
+        assertEquals(null, WaitingProgress.take(store, "s1"))
     }
 }

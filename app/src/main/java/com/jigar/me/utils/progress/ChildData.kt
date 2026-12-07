@@ -306,6 +306,65 @@ class RestoreMark(private val store: ChildStore) {
     }
 }
 
+/**
+ * What a child had not sent yet when the server stopped taking their login (401: e.g. the same account logged in on another
+ * phone), kept aside for that child's next login (owner 2026-12-07: keep it; a DIFFERENT child's login deletes it). The
+ * phone is cleared as before (clearPref keeps only this key). When the same child logs in again it is combined right after
+ * their saved copy comes back (ChildRestore, like a second saved copy: nothing goes down), the minute logs keep the larger
+ * value per day, and the usual send then takes it all to the server. Level 3 / 4 rounds wait in RoundQueue. Same as the
+ * iPhone's WaitingProgress.
+ */
+object WaitingProgress {
+    const val KEY = "progress_waiting"
+    /** the minute logs, { "yyyy-MM-dd": seconds } as JSON text (AppUsageTracker, FreeModeTimer) */
+    val MINUTE_KEYS = listOf("app_usage_seconds", "free_mode_seconds")
+
+    class Kept(val progress: JsonObject, val minutes: Map<String, Map<String, Long>>)
+
+    /** Keeps [progress] (learning_path, streak, games, worksheets, as sent) and the phone's minute logs for [student]. */
+    fun save(store: ChildStore, student: String, progress: JsonObject) {
+        val minutes = JsonObject()
+        MINUTE_KEYS.forEach { key ->
+            minutes.add(key, JsonObject().apply { days(store.string(key)).forEach { (day, seconds) -> addProperty(day, seconds) } })
+        }
+        val parcel = JsonObject()
+        parcel.addProperty("student", student)
+        parcel.add("progress", progress)
+        parcel.add("minutes", minutes)
+        store.setString(KEY, parcel.toString())
+    }
+
+    /** A login of [student]: what was kept for them (taken off the phone), else null. Kept for another child: deleted. */
+    fun take(store: ChildStore, student: String): Kept? {
+        val text = store.string(KEY).ifEmpty { return null }
+        store.setString(KEY, "")
+        val json = try { JsonParser.parseString(text).asChild() } catch (e: Exception) { null } ?: return null
+        if (json.text("student") != student) return null
+        val minutes = json.child("minutes")
+        return Kept(json.child("progress") ?: JsonObject(), MINUTE_KEYS.associateWith { key -> days(minutes?.get(key)?.toString() ?: "") })
+    }
+
+    /** The kept minutes back into the phone's logs: the larger value per day. */
+    fun putBack(store: ChildStore, minutes: Map<String, Map<String, Long>>) {
+        MINUTE_KEYS.forEach { key ->
+            val kept = minutes[key].orEmpty().ifEmpty { return@forEach }
+            val merged = days(store.string(key)).toMutableMap()
+            kept.forEach { (day, seconds) -> merged[day] = maxOf(merged[day] ?: 0L, seconds) }
+            store.setString(key, JsonObject().apply { merged.forEach { (day, seconds) -> addProperty(day, seconds) } }.toString())
+        }
+    }
+
+    /** { "yyyy-MM-dd": seconds } from JSON text; anything else counts as none. */
+    fun days(text: String): Map<String, Long> = try {
+        JsonParser.parseString(text.ifBlank { "{}" }).asChild()?.entrySet().orEmpty().mapNotNull { (day, value) ->
+            val seconds = value.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isNumber }?.asLong ?: 0L
+            if (seconds > 0L) day to seconds else null
+        }.toMap()
+    } catch (e: Exception) {
+        emptyMap()
+    }
+}
+
 /** What one progress check did. */
 enum class SyncOutcome { NOTHING, SENT, FAILED }
 

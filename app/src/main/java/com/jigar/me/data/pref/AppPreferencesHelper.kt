@@ -7,6 +7,7 @@ import com.jigar.me.utils.AppConstants
 import com.jigar.me.utils.Constants
 import javax.inject.Inject
 import com.jigar.me.utils.progress.RoundQueue
+import com.jigar.me.utils.progress.WaitingProgress
 
 
 class AppPreferencesHelper @Inject constructor(
@@ -124,12 +125,15 @@ override fun getAccessToken(): String? = mPrefs.getString(PREF_KEY_ACCESS_TOKEN,
         // wait for that child's next login instead of being lost (an expired login, or "Log out anyway" offline; owner
         // 2026-12-07). Same as the iPhone.
         val waitingRounds = getCustomParam(RoundQueue.KEY, "")
+        // and the rest of what a child had not sent when their login expired (401): only that child's next login takes it
+        val waitingProgress = getCustomParam(WaitingProgress.KEY, "")
         // the app version this phone last ran: device-level. Without it the next app start takes the phone for a very old
         // install and runs the 136 -> 137 update step, which clears everything again (the child logged in after a log out
         // was logged out at the next start; found 2026-12-07)
         val appVersionCode = getCustomParamInt(AppConstants.PREF_KEY_APP_VERSION_CODE, 0)
         mPrefs.edit { clear() }
         if (waitingRounds.isNotEmpty()) setCustomParam(RoundQueue.KEY, waitingRounds)
+        if (waitingProgress.isNotEmpty()) setCustomParam(WaitingProgress.KEY, waitingProgress)
         if (appVersionCode > 0) setCustomParamInt(AppConstants.PREF_KEY_APP_VERSION_CODE, appVersionCode)
         setCustomParam(Constants.last_sync_time, lastSyncTime)
         setCustomParamInt(AppConstants.Settings.Setting_bg_music_volume, bgMusicVolume)

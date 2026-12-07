@@ -150,6 +150,8 @@ class RemoteDataSource @Inject constructor() {
             lastForbiddenAt = now
         }
         if (!prefManager.isUserLoggedIn()) return   // already a guest: nothing to log out
+        // what this child has not sent yet waits for their own next login (owner 2026-12-07), before the phone is cleared
+        com.jigar.me.utils.progress.ProgressSyncManager.keepForNextLogin()
         prefManager.clearPref()
         prefManager.setCustomParam(com.jigar.me.utils.LocalLogout.KEY_SESSION_EXPIRED, "1")
         HomeActivity.getInstance(context)
