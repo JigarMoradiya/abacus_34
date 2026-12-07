@@ -15,9 +15,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -72,6 +74,8 @@ fun AbHeroTitle(
             text = title,
             style = titleStyle,
             color = colors.textPrimary,
+            // phone: the empty top of the tall font line is cut by 6 dp (owner 2026-12-07: less space above the title)
+            modifier = if (scale.isTablet) Modifier else Modifier.lift(draw = 6.dp, giveBack = 6.dp),
             minScale = 0.6f,
             maxLines = 1,
             textAlign = TextAlign.Center,
@@ -79,7 +83,9 @@ fun AbHeroTitle(
         if (tagline != null) {
             Row(
                 // the tagline is pulled up under the title so the gap equals iOS (measured: 11 pt from baseline to the tagline's cap top)
-                Modifier.offset(y = (-titleSize * 0.3f).dp).height((tagSize * 1.25f).dp),
+                // phone: the room it leaves below is given back too, 8 dp of it (owner 2026-12-07: less space under the tagline)
+                (if (scale.isTablet) Modifier.offset(y = (-titleSize * 0.3f).dp)
+                else Modifier.lift(draw = (titleSize * 0.3f).dp, giveBack = 8.dp)).height((tagSize * 1.25f).dp),
                 horizontalArrangement = Arrangement.spacedBy(gap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -95,4 +101,11 @@ fun AbHeroTitle(
             }
         }
     }
+}
+
+/** Draws the content [draw] higher and takes [giveBack] off its height (an offset alone leaves that room empty below it). */
+private fun Modifier.lift(draw: Dp, giveBack: Dp): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val back = giveBack.roundToPx().coerceIn(0, placeable.height)
+    layout(placeable.width, placeable.height - back) { placeable.place(0, -draw.roundToPx()) }
 }
