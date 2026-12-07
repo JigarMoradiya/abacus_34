@@ -365,6 +365,10 @@ private fun ReportCCMSection(item: AllExamData) {
             Icons.Rounded.FormatSize, (item.question_min_length ?: 0).toString() + "-" + (item.question_max_length ?: 0),
             stringResource(R.string.question_min_max_length), AbColors.Light.accentPink
         )
+        // the challenge's time: only results saved by app versions that time it (2026-12) have one
+        if ((item.total_time_taken ?: 0) > 0) {
+            ReportStat(Icons.Rounded.Alarm, item.totalTimeFormat(), stringResource(R.string.TotalTakeTime), AbColors.Light.brandPrimary)
+        }
     }
 }
 
