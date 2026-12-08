@@ -2258,4 +2258,6 @@
     <string name="speed_compare_game">Hızlı Karşılaştırma</string>
     <string name="true_false_game">Doğru mu Yanlış mı?</string>
     <string name="home_tag_new">Yeni</string>
+    <string name="home_tag_fun">Eğlenceli</string>
+    <string name="home_tag_premium">Premium</string>
 </resources>

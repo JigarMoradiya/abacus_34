@@ -2310,4 +2310,6 @@
     <string name="speed_compare_game">Comparaison express</string>
     <string name="true_false_game">Vrai ou faux ?</string>
     <string name="home_tag_new">Nouveau</string>
+    <string name="home_tag_fun">Amusant</string>
+    <string name="home_tag_premium">Premium</string>
 </resources>

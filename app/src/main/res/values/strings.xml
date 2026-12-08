@@ -2462,4 +2462,6 @@
     <string name="logout_not_saved_message">Your child\'s latest progress could not be sent. Check the internet and try again. If you log out now, it will be lost.</string>
     <string name="logout_anyway">Log out anyway</string>
     <string name="home_tag_new">New</string>
+    <string name="home_tag_fun">Fun</string>
+    <string name="home_tag_premium">Premium</string>
 </resources>
