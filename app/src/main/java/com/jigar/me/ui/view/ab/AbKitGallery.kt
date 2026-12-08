@@ -86,7 +86,12 @@ object AbDebugScreens {
                 "comingsoon" -> Box(Modifier.fillMaxSize()) { AbBackground(AbWorld.Meadow); com.jigar.me.ui.view.home.screens.abacus_practice.set_list.ComingSoonSign(Modifier.fillMaxSize()) }
                 "badges" -> Box(Modifier.fillMaxSize()) { AbBackground(AbWorld.Meadow); Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { com.jigar.me.ui.view.home.common_ui.MadeInIndiaBadge(); com.jigar.me.ui.view.home.common_ui.SafeAdFreeBadge() } }
                 // the first-launch tutorial, page N of 6 (6 = the plans page): `--es ab_screen onboarding6`
-                else -> if (name.startsWith("onboarding")) AbOnboardingPreview(name.removePrefix("onboarding").toIntOrNull() ?: 1) else AbKitGallery()
+                // worksheets: `worksheets`, `worksheetmaker:N`, `worksheetfilters:N`, `worksheetpreset:N`, `worksheetpresetfilters:N` (see WorksheetPreviews)
+                else -> when {
+                    name.startsWith("onboarding") -> AbOnboardingPreview(name.removePrefix("onboarding").toIntOrNull() ?: 1)
+                    com.jigar.me.ui.view.home.screens.worksheets.WorksheetPreviews.handles(name) -> com.jigar.me.ui.view.home.screens.worksheets.WorksheetPreviews.Render(name)
+                    else -> AbKitGallery()
+                }
             }
         }
     }

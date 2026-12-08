@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Worksheets: the PDF to share (cacheDir/Worksheets, only the newest sheet is kept). Used by WorksheetFileProvider. -->
+<paths>
+    <cache-path name="worksheets" path="Worksheets/" />
+</paths>

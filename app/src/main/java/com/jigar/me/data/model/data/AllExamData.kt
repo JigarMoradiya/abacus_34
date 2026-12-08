@@ -78,6 +78,8 @@ data class AllExamData(
 
     var created_at: String? = null,
     var set_id: String? = null, // formal exam set id
+    // Level 3 / Level 4 rounds: when it was played (created_at is when the server got it); the History list shows this one
+    var played_at: String? = null,
 ) {
     fun dateTimeFormat() = DateTimeUtils.convertDateFormatFromUTC(created_at,DateTimeUtils.yyyy_MM_dd_T_HH_mm_ss_sssz,DateTimeUtils.at_dd_mmm_yy_hh_mm_a)
     fun totalTimeFormat() = (total_time_taken ?: 0).secToTimeFormat()

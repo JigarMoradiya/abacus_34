@@ -158,6 +158,8 @@ object AppConstants {
             const val Menu_Abacus_Exercise = "abacus_exercise"
             const val Menu_Exam = "exam"
             const val Menu_CCM = "ccm"
+            /** The app's own Home tile (no server row), right after Custom Challenge. */
+            const val Menu_Worksheets = "worksheets"
             const val Menu_Video_Tutorial = "video_tutorial"
             const val Menu_Purchase_Store = "purchase_store"
             const val Menu_Settings = "setting"

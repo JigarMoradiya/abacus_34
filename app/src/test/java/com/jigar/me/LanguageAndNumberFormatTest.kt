@@ -109,4 +109,23 @@ class LanguageAndNumberFormatTest {
         assertEquals("de", LanguageManager.tagForVoice(Locale.forLanguageTag("de-AT")))
         assertEquals("vi", LanguageManager.tagForVoice(Locale.forLanguageTag("vi-VN")))
     }
+
+    // Owner rule: digits are always 0-9, also in Arabic. Android fills "%d" in a text with the app locale's digits, and plain
+    // Arabic has its own (٥), so the app asks for Arabic with 0-9 digits, as the iPhone app does ("ar-u-nu-latn").
+    @Test fun arabicTextsKeepDigitsZeroToNine() {
+        assertEquals("٥", String.format(Locale.forLanguageTag("ar"), "%d", 5))   // what plain Arabic would show
+        val arabic = Locale.forLanguageTag(LanguageManager.localeTag("ar"))
+        assertEquals("ar", arabic.language)   // still Arabic: values-ar texts, right to left
+        assertEquals("5 / 12", String.format(arabic, "%d / %d", 5, 12))
+        assertEquals("fr", LanguageManager.localeTag("fr"))
+        assertEquals("en", LanguageManager.localeTag("en"))
+        assertEquals("hi", LanguageManager.localeTag("hi"))
+    }
+
+    @Test fun anArabicPickFromBeforeIsMovedToZeroToNineDigits() {
+        assertTrue(LanguageManager.needsLatinDigits(Locale.forLanguageTag("ar")))
+        assertFalse(LanguageManager.needsLatinDigits(Locale.forLanguageTag("ar-u-nu-latn")))
+        assertFalse(LanguageManager.needsLatinDigits(Locale.forLanguageTag("fr")))
+        assertFalse(LanguageManager.needsLatinDigits(null))
+    }
 }

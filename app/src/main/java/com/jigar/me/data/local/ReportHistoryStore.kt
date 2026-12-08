@@ -23,7 +23,8 @@ import javax.inject.Singleton
  * History screen does not download it again on every visit. The server is asked only for results newer than the last sync
  * (its `next_since` cursor), and only when the copy is older than [REFRESH_AFTER_MS] or this phone just submitted a result
  * ([markDirty]). Filters and pages are then read from the copy. One file per phone, for one student: another login starts
- * over, logout clears it. Results never change on the server, so new ones are all there is to fetch.
+ * over, logout clears it. Results never change on the server, so new ones are all there is to fetch. Level 3 / Level 4
+ * rounds come too (with_levels); a copy saved before them starts over once.
  */
 @Singleton
 class ReportHistoryStore @Inject constructor(
@@ -38,6 +39,8 @@ class ReportHistoryStore @Inject constructor(
         val since: String = "",
         val syncedAt: Long = 0L,
         val items: List<AllExamData> = emptyList(),
+        // fetched with Level 3 / Level 4 rounds (with_levels): a copy from before has none, so it starts over once
+        val levels: Boolean = false,
     )
 
     private val mutex = Mutex()
@@ -45,16 +48,20 @@ class ReportHistoryStore @Inject constructor(
     private val file get() = File(context.filesDir, FILE_NAME)
     private var saved: Saved? = null
     @Volatile private var dirty = false
+    // the same "fetch again" kept in a file, so a result sent just before the app was closed still shows on the next visit
+    private val staleMark get() = StaleMark(File(context.filesDir, STALE_FILE_NAME))
 
-    /** This phone sent a new result: the next visit fetches the new ones. */
+    /** This phone sent a new result: the next visit fetches the new ones (even after the app was closed). */
     fun markDirty() {
         dirty = true
+        staleMark.set()
     }
 
     /** Logout: forget this student's copy. */
     suspend fun clear() = mutex.withLock {
         saved = Saved()
         dirty = false
+        withContext(Dispatchers.IO) { staleMark.clear() }
         withContext(Dispatchers.IO) { runCatching { file.delete() } }
     }
 
@@ -64,15 +71,21 @@ class ReportHistoryStore @Inject constructor(
      */
     suspend fun results(student: String, fetch: suspend (since: String?, sinceDate: String?) -> Page): List<AllExamData> =
         mutex.withLock {
-            var copy = load().takeIf { it.student == student } ?: Saved(student = student)
-            val due = dirty || copy.since.isEmpty() || System.currentTimeMillis() - copy.syncedAt >= REFRESH_AFTER_MS
+            val loaded = load().takeIf { it.student == student }
+            // a copy from before Level 3 / Level 4 rounds starts over, but stays the offline fallback until the new one is fetched
+            val before = loaded?.takeIf { !it.levels }?.items.orEmpty()
+            var copy = loaded?.takeIf { it.levels } ?: Saved(student = student, levels = true)
+            val mark = withContext(Dispatchers.IO) { staleMark.read() }
+            val due = dirty || mark != null || copy.since.isEmpty() || System.currentTimeMillis() - copy.syncedAt >= REFRESH_AFTER_MS
             if (due) {
                 try {
                     copy = syncNew(copy, fetch)
                     dirty = false
                     save(copy)
+                    withContext(Dispatchers.IO) { staleMark.settle(mark) }
                 } catch (e: Exception) {
                     Log.e(TAG, "history sync failed", e)
+                    if (copy.items.isEmpty() && before.isNotEmpty()) return@withLock before
                     if (copy.items.isEmpty()) throw e
                 }
             }
@@ -117,6 +130,7 @@ class ReportHistoryStore @Inject constructor(
     private companion object {
         const val TAG = "ReportHistoryStore"
         const val FILE_NAME = "report_history.json"
+        const val STALE_FILE_NAME = "report_history.stale"
         const val REFRESH_AFTER_MS = 30 * 60 * 1000L
         const val FIRST_SYNC_DAYS = 365
         const val MAX_PAGES_PER_SYNC = 10

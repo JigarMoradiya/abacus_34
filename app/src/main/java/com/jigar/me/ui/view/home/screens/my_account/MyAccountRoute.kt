@@ -15,12 +15,16 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +45,8 @@ import com.jigar.me.data.local.data.DeviceInfo
 import com.jigar.me.data.pref.AppPreferencesHelper
 import com.jigar.me.ui.view.ab.AbBackground
 import com.jigar.me.ui.view.ab.AbConfirmDialog
+import com.jigar.me.ui.view.ab.LocalAbColors
+import com.jigar.me.ui.view.home.common_ui.Loader
 import com.jigar.me.ui.view.ab.AbParentalGate
 import com.jigar.me.ui.view.ab.AbTheme
 import com.jigar.me.ui.view.ab.AbTopBar
@@ -73,6 +79,10 @@ fun MyAccountRoute(
     val viewModel: MyAccountViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    // logged out (the button, "Log out anyway" or a delete request): Home starts again as a guest
+    LaunchedEffect(uiState.isLoggedOut) {
+        if (uiState.isLoggedOut) HomeActivity.getInstance(context)
+    }
     val prefs = LocalPreferencesHelper.current
     var showLoginSheet by remember { mutableStateOf(false) }
     var showLoginSheetForHistory by remember { mutableStateOf(false) }
@@ -100,8 +110,7 @@ fun MyAccountRoute(
     // the delete request form (Contact Us, "Delete Account"); once the request is sent the phone logs out, as the Log out button
     val deleteRequest = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            viewModel.makeLogout()
-            HomeActivity.getInstance(context)
+            viewModel.logOutNow()
         }
     }
 //    var showDebugPreview by remember { mutableStateOf(false) }
@@ -217,11 +226,32 @@ fun MyAccountRoute(
                 negativeText = stringResource(R.string.no),
                 icon = Icons.AutoMirrored.Rounded.Logout,
                 onNegative = { viewModel.logoutOpenClose(false) },
-                onPositive = {
-                    viewModel.makeLogout()
-                    HomeActivity.getInstance(context)
-                }
+                // the child's progress still waiting is sent first, then the log out
+                onPositive = { viewModel.logOutAfterSaving() }
             )
+        }
+
+        // the progress could not be sent: Try again (main) or Log out anyway; tapping outside keeps the parent logged in
+        if (uiState.isShowNotSavedPopup) {
+            AbConfirmDialog(
+                title = stringResource(R.string.logout_not_saved_title),
+                message = stringResource(R.string.logout_not_saved_message),
+                positiveText = stringResource(R.string.try_again),
+                negativeText = stringResource(R.string.logout_anyway),
+                icon = Icons.Rounded.CloudOff,
+                destructive = false,
+                accent = LocalAbColors.current.danger,
+                positiveIcon = Icons.Rounded.Refresh,
+                onNegative = { viewModel.logOutNow() },
+                onDismiss = { viewModel.stayLoggedIn() },
+                onPositive = { viewModel.logOutAfterSaving() }
+            )
+        }
+
+        // sending before the log out: the veil takes every tap and Back waits
+        if (uiState.isSavingBeforeLogout) {
+            BackHandler {}
+            Loader()
         }
 
         if (showURLGate) {

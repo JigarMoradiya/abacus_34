@@ -30,6 +30,12 @@ class StudentApiRepository @Inject constructor(
     suspend fun saveProgress(request : ProgressRequest) = safeApiCall {
         api.saveProgress(request)
     }
+    suspend fun getProgress() = safeApiCall {
+        api.getProgress()
+    }
+    suspend fun getReport(startAt: String, endAt: String, tz: String) = safeApiCall {
+        api.getReport(startAt, endAt, tz)
+    }
     suspend fun getAbacusData(request : FetchAbacusDataRequest) = safeApiCall {
         api.getAbacusData(request)
     }

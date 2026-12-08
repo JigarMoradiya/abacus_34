@@ -141,6 +141,8 @@ class PostLoginHandler @Inject constructor(
                 if (abacusResponse.value.status == AppConstants.APIStatus.SUCCESS) {
                     insertProgressData(abacusResponse.value.data)
                     prefs.setUserLoggedIn(true)
+                    // the child's progress saved on the server comes back to the phone now (Home shows it when it is back)
+                    progressSyncManager.restoreNow()
                     // Identify user in RC, then sync + restore so old purchases (e.g. com.abacus.all)
                     // are recognized before onLoginSuccess callbacks read subscription state
                     val loginData = Gson().fromJson(prefs.getLoginData(), LoginData::class.java)

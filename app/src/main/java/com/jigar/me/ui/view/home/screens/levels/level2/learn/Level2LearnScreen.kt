@@ -305,7 +305,12 @@ fun Level2LearnScreen(
                                     if (idx < steps.size - 1) {
                                         AbPanelButton(label = stringResource(R.string.tour_next), accent = lesson.endColor) { stepIndex = (stepIndex + 1).coerceAtMost(steps.lastIndex) }
                                     } else {
-                                        AbPanelButton(label = stringResource(R.string.l1_done), accent = lesson.endColor, onClick = onFinished)
+                                        AbPanelButton(label = stringResource(R.string.l1_done), accent = lesson.endColor) {
+                                            // the Learn part is done: shown on the admin's student report
+                                            com.jigar.me.utils.progress.LessonParts.markLearn(prefs, 2, lessonId)
+                                            com.jigar.me.utils.progress.ProgressSyncManager.ask()
+                                            onFinished()
+                                        }
                                     }
                                 }
                             }

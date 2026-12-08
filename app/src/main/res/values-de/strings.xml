@@ -1397,6 +1397,8 @@
     <string name="err_plan_problem">Wir konnten diese Tarifanfrage nicht abschließen. Bitte wenden Sie sich an den Kundenservice.</string>
     <string name="err_image_type">Bitte wählen Sie ein PNG- oder JPG-Bild.</string>
     <string name="err_sign_in_failed">Die Anmeldung hat nicht geklappt. Bitte versuchen Sie es erneut.</string>
+    <string name="session_expired">Sie wurden abgemeldet. Melden Sie sich erneut an, damit der Fortschritt weiter gespeichert wird.</string>
+    <string name="result_not_saved">Ihr Ergebnis wurde nicht gespeichert. Bitte prüfen Sie die Internetverbindung und versuchen Sie es erneut.</string>
     <!-- m24_monetization -->
     <string name="home_offer_store_title">Lebenslang zum Sonderpreis</string>
     <string name="store_offer_caption">Befristetes Angebot</string>
@@ -1457,6 +1459,107 @@
     <string name="speak_multiply_by">%1$s mal %2$s</string>
     <string name="speak_divide_by">%1$s geteilt durch %2$s</string>
     <string name="speak_times_equals">%1$s mal %2$s ist %3$s</string>
+    <!-- m30_worksheets -->
+    <plurals name="ws_n_digit">
+        <item quantity="one">%1$d-stellig</item>
+        <item quantity="other">%1$d-stellig</item>
+    </plurals>
+    <plurals name="ws_n_digit_short">
+        <item quantity="one">%1$d-st.</item>
+        <item quantity="other">%1$d-st.</item>
+    </plurals>
+    <string name="ws_answer_key">Lösungen</string>
+    <string name="ws_name">Name</string>
+    <string name="ws_date">Datum</string>
+    <string name="ws_score">Punkte</string>
+    <string name="ws_footer_app">App Abacus Kids: gratis bei Google Play und im App Store. Zum Herunterladen scannen.</string>
+    <string name="ws_rights">Alle Rechte vorbehalten.</string>
+    <string name="ws_colour_beads_bar">Male die Perlen aus, die den Mittelsteg berühren</string>
+    <string name="ws_write_number_shown">Schreib die angezeigte Zahl auf</string>
+    <string name="ws_pick_formula">Wählen Sie mindestens eine Formel, um das Blatt zu erstellen.</string>
+    <string name="ws_read_write">Zahl aufschreiben</string>
+    <string name="ws_read_colour">Perlen ausmalen</string>
+    <string name="ws_read_both">Beides</string>
+    <string name="ws_n_pictures">%1$d Bilder</string>
+    <string name="ws_n_rod">%1$d Stab</string>
+    <string name="ws_n_rods">%1$d Stäbe</string>
+    <string name="ws_n_questions">%1$d Fragen</string>
+    <string name="ws_no_remainders">ohne Rest</string>
+    <string name="ws_final_only_note">nur Endergebnis</string>
+    <string name="ws_up_to_n">bis ×%1$d</string>
+    <string name="ws_n_facts">%1$d Aufgaben</string>
+    <string name="ws_n_sums">%1$d Aufgaben</string>
+    <string name="ws_numbers_range">3 bis %1$d Zahlen</string>
+    <string name="ws_numbers_each">je %1$d Zahlen</string>
+    <string name="ws_formulas_list">Formeln %1$s</string>
+    <string name="ws_n_formulas">%1$d Formeln</string>
+    <string name="ws_all_formulas">Alle Formeln</string>
+    <string name="ws_small_friend">Kleiner Freund</string>
+    <string name="ws_big_friend">Großer Freund</string>
+    <string name="ws_mix_range">Mischung %1$s</string>
+    <string name="ws_rods">Stäbe</string>
+    <string name="ws_page">Seite</string>
+    <string name="ws_digits">Stellen</string>
+    <string name="ws_numbers_in_sum">Zahlen pro Aufgabe</string>
+    <string name="ws_mixed">Gemischt</string>
+    <string name="ws_minus_numbers">Minuszahlen</string>
+    <string name="ws_type">Art</string>
+    <string name="ws_tables">Reihen</string>
+    <string name="ws_up_to">Bis</string>
+    <string name="ws_answer_space">Platz für die Antwort</string>
+    <string name="ws_final_only">Nur Endergebnis</string>
+    <string name="ws_step_by_step">Schritt für Schritt</string>
+    <string name="ws_name_line">Zeile für Name, Datum und Punkte</string>
+    <string name="ws_division_sign">Divisionszeichen</string>
+    <string name="ws_sign_obelus_where">Indien, USA, Großbritannien, China, Japan, Korea und die meisten englischsprachigen Länder</string>
+    <string name="ws_colon_where">Deutschland, Österreich, Schweiz, Polen, Tschechien, Ungarn, Dänemark, Norwegen</string>
+    <string name="ws_division_style">Schreibweise der Division</string>
+    <string name="ws_style_bracket">Klammer</string>
+    <string name="ws_style_corner">Winkel</string>
+    <string name="ws_style_colon">Doppelpunkt</string>
+    <string name="ws_style_tail">Schweif</string>
+    <string name="ws_style_bracket_where">Indien, USA, Großbritannien, China, Japan, Korea, Mexiko, Argentinien</string>
+    <string name="ws_style_corner_where">Spanien, Italien, Frankreich, Portugal, Russland, Türkei, Griechenland, Belgien, der Großteil Lateinamerikas</string>
+    <string name="ws_style_tail_where">Niederlande</string>
+    <string name="ws_all">Alle</string>
+    <string name="ws_note_chips">Jede Aufgabe nutzt mindestens eine der gewählten Formeln. Direktes Schieben der Perlen ist immer erlaubt.</string>
+    <string name="ws_new_sheet">Neues Arbeitsblatt</string>
+    <string name="ws_title_read">Den Abakus ablesen</string>
+    <string name="ws_sheet_read">Den Abakus ablesen</string>
+    <string name="ws_direct_only">Nur direkt</string>
+    <string name="ws_title">Arbeitsblätter</string>
+    <string name="ws_home_hint">Neues A4-Blatt mit Lösungen drucken oder teilen.</string>
+    <string name="ws_filters">Filter</string>
+    <string name="ws_reset">Zurücksetzen</string>
+    <string name="ws_sheet">Blatt</string>
+    <string name="ws_sheet_sums">Rechnungen</string>
+    <string name="ws_formulas">Formeln</string>
+    <string name="ws_formula_any">Beliebig</string>
+    <string name="ws_formula_choose">Formeln wählen</string>
+    <string name="ws_note_any">Zufällige Aufgaben: Jede Perlenbewegung kann vorkommen.</string>
+    <string name="ws_note_direct">Nur direktes Schieben der Perlen, keine Formeln.</string>
+    <string name="ws_division_facts">Einsdurcheins</string>
+    <string name="ws_times_tables">Einmaleins</string>
+    <string name="ws_answer_key_page">Lösungsblatt</string>
+    <string name="ws_paper">Papier</string>
+    <string name="ws_letter">US-Letter</string>
+    <string name="ws_show_answers">Lösungen zeigen</string>
+    <string name="ws_print">Drucken / Speichern</string>
+    <string name="ws_share_pdf">PDF teilen</string>
+    <string name="ws_free_used">Das Gratis-Blatt für heute ist verbraucht. Premium: unbegrenzt viele Blätter.</string>
+    <string name="ws_free_note">Gratis: 1 Blatt pro Tag. Premium: unbegrenzt viele Blätter.</string>
+    <string name="ws_premium_note">Drucken und Teilen mit Premium: unbegrenzt viele Blätter.</string>
+    <string name="ws_paywall_headline">Drucken Sie so viele Blätter, wie Sie möchten!</string>
+    <string name="ws_paywall_subtitle">Unbegrenzt Arbeitsblätter freischalten</string>
+    <string name="ws_error">Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.</string>
+    <string name="ws_pinch_to_zoom">Zum Zoomen zwei Finger spreizen</string>
+    <string name="ws_pages">Seiten</string>
+    <string name="ws_pages_premium_note">Premium: bis zu 10 Seiten in einem PDF.</string>
+    <string name="ws_menu_subtitle">Drucken und zu Hause üben</string>
+    <!-- m31_logout -->
+    <string name="logout_not_saved_title">Fortschritt noch nicht gespeichert</string>
+    <string name="logout_not_saved_message">Der neueste Fortschritt Ihres Kindes konnte nicht gesendet werden. Prüfen Sie die Internetverbindung und versuchen Sie es erneut. Wenn Sie sich jetzt abmelden, geht er verloren.</string>
+    <string name="logout_anyway">Trotzdem abmelden</string>
     <!-- m3_common_ui -->
     <string name="alert">Hinweis</string>
     <string name="app_update">Neue Version!</string>
@@ -1708,6 +1811,59 @@
     <string name="reports_upgrade_title">Zu Premium wechseln</string>
     <string name="reports_upgrade_subtitle">Alle bisherigen Berichte ansehen</string>
     <string name="view_plans">Tarife ansehen</string>
+    <string name="report_tab_report">Bericht</string>
+    <string name="report_days_practised">Übungstage</string>
+    <string name="report_questions">Aufgaben</string>
+    <string name="report_right_answers">Richtige Antworten</string>
+    <string name="report_x_of_y">%1$d von %2$d</string>
+    <string name="report_practice_time">Übungszeit</string>
+    <string name="report_last_activity">Zuletzt aktiv</string>
+    <string name="report_questions_answered">Gelöste Aufgaben</string>
+    <string name="report_right">Richtig</string>
+    <string name="report_wrong">Falsch</string>
+    <string name="report_time_in_app">Zeit in der App</string>
+    <string name="report_other">Andere</string>
+    <string name="report_by_activity">Nach Aktivität</string>
+    <string name="report_needs_practice">Mehr üben</string>
+    <string name="report_needs_practice_empty">Noch zu wenige Antworten, um Schwächen zu finden.</string>
+    <string name="report_needs_practice_hint">Themen mit unter 80 % richtigen Antworten in diesem Zeitraum</string>
+    <string name="report_needs_practice_great">Super, in diesem Zeitraum keine Schwächen.</string>
+    <string name="report_read">Gelesen</string>
+    <string name="report_current_streak">Aktuelle Serie</string>
+    <string name="report_best_streak">Beste Serie</string>
+    <string name="report_best">Bestwert: %1$s</string>
+    <string name="report_last_played">Zuletzt gespielt: %1$s</string>
+    <string name="report_hours_minutes">%1$d Std. %2$d Min.</string>
+    <string name="report_minutes">%1$d Min.</string>
+    <string name="report_so_far">Bisher</string>
+    <string name="report_no_practice">In diesem Zeitraum wurde noch nicht geübt. Los, eine Runde!</string>
+    <string name="report_lock_title">Der Bericht Ihres Kindes ist fertig</string>
+    <string name="report_lock_subtitle">Mit Premium sehen Sie den ganzen Bericht</string>
+    <string name="report_load_error">Der Bericht konnte nicht geladen werden. Prüfen Sie das Internet und versuchen Sie es erneut.</string>
+    <plurals name="report_rounds">
+        <item quantity="one">%1$d Runde</item>
+        <item quantity="other">%1$d Runden</item>
+    </plurals>
+    <plurals name="report_questions_count">
+        <item quantity="one">%1$d Aufgabe</item>
+        <item quantity="other">%1$d Aufgaben</item>
+    </plurals>
+    <plurals name="report_played_times">
+        <item quantity="one">%1$d-mal gespielt</item>
+        <item quantity="other">%1$d-mal gespielt</item>
+    </plurals>
+    <plurals name="report_sheets">
+        <item quantity="one">%1$d Blatt</item>
+        <item quantity="other">%1$d Blätter</item>
+    </plurals>
+    <string name="report_tab_results">Ergebnisse</string>
+    <string name="delete_account_link">Konto löschen?</string>
+    <string name="delete_account_alert_title">Achtung: Konto löschen!</string>
+    <string name="delete_account_alert_msg">Möchten Sie Ihr Konto wirklich löschen?</string>
+    <string name="delete_account_title">Konto löschen</string>
+    <string name="delete_account_request_title">Anfrage zur Kontolöschung!</string>
+    <string name="delete_account_request_msg">Vielen Dank! Ihre Anfrage ist eingegangen. Unser Team meldet sich bald bei Ihnen.</string>
+    <string name="delete_account_name_required">Name ist erforderlich.</string>
     <!-- m6_free_mode -->
     <string name="free_mode_set_label">Stell ein:</string>
     <string name="free_mode_range">%1$d bis %2$d</string>
@@ -2101,16 +2257,4 @@
     <string name="play_again">Noch mal spielen</string>
     <string name="speed_compare_game">Blitzvergleich</string>
     <string name="true_false_game">Richtig oder falsch?</string>
-    <!-- shown once after the server says the login is no longer valid (the app logged out on its own) -->
-    <string name="session_expired">Sie wurden abgemeldet. Melden Sie sich erneut an, damit der Fortschritt weiter gespeichert wird.</string>
-    <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
-    <string name="result_not_saved">Ihr Ergebnis wurde nicht gespeichert. Bitte prüfen Sie die Internetverbindung und versuchen Sie es erneut.</string>
-    <!-- Delete account request (same texts as iOS) -->
-    <string name="delete_account_link">Konto löschen?</string>
-    <string name="delete_account_alert_title">Achtung: Konto löschen!</string>
-    <string name="delete_account_alert_msg">Möchten Sie Ihr Konto wirklich löschen?</string>
-    <string name="delete_account_title">Konto löschen</string>
-    <string name="delete_account_request_title">Anfrage zur Kontolöschung!</string>
-    <string name="delete_account_request_msg">Vielen Dank! Ihre Anfrage ist eingegangen. Unser Team meldet sich bald bei Ihnen.</string>
-    <string name="delete_account_name_required">Name ist erforderlich.</string>
 </resources>

@@ -51,6 +51,8 @@ fun TableDrillScreen(
     var selectedAnswer by remember { mutableStateOf<Int?>(null) }
     var score by remember { mutableIntStateOf(0) }
     var showResult by remember { mutableStateOf(false) }
+    // each chosen answer, for the admin's student report (saved at the result screen)
+    val answers = remember { mutableStateListOf<com.jigar.me.utils.progress.RoundQuestion>() }
 
     val prefs = LocalPreferencesHelper.current
     val reviewGate = rememberReviewGateController()
@@ -80,6 +82,7 @@ fun TableDrillScreen(
                                         currentIndex++
                                         selectedAnswer = null
                                     } else {
+                                        Level4Round.save("drill", tables, answers.toList(), right = score, seconds = 0)
                                         showResult = true
                                     }
                                 },
@@ -96,6 +99,7 @@ fun TableDrillScreen(
                             total = questions.size,
                             onRetry = {
                                 score = 0; currentIndex = 0; selectedAnswer = null
+                                answers.clear()
                                 showResult = false
                             },
                             onBack = {
@@ -112,7 +116,11 @@ fun TableDrillScreen(
                             onAnswerSelected = { choice ->
                                 if (selectedAnswer == null) {
                                     selectedAnswer = choice
-                                    if (choice == questions[currentIndex].answer) { score++; com.jigar.me.utils.WeeklyActivity.record(weeklyPrefs) }
+                                    val q = questions[currentIndex]
+                                    if (choice == q.answer) { score++; com.jigar.me.utils.WeeklyActivity.record(weeklyPrefs) }
+                                    answers += com.jigar.me.utils.progress.RoundQuestion(
+                                        "${q.multiplier} × ${q.multiplicand}", "$choice", choice == q.answer, answers.size + 1,
+                                    )
                                 }
                             }
                         )

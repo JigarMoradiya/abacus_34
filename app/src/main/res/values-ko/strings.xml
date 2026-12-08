@@ -1363,6 +1363,8 @@
     <string name="err_plan_problem">이 요금제 요청을 완료할 수 없었어요. 고객 지원에 문의해 주세요.</string>
     <string name="err_image_type">PNG나 JPG 사진을 선택해 주세요.</string>
     <string name="err_sign_in_failed">로그인이 되지 않았어요. 다시 시도해 주세요.</string>
+    <string name="session_expired">로그아웃되었어요. 진도를 계속 저장하려면 다시 로그인해 주세요.</string>
+    <string name="result_not_saved">결과를 저장하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</string>
     <!-- m24_monetization -->
     <string name="home_offer_store_title">평생 이용권 특가</string>
     <string name="store_offer_caption">기간 한정 특가</string>
@@ -1423,6 +1425,105 @@
     <string name="speak_multiply_by">%1$s 곱하기 %2$s</string>
     <string name="speak_divide_by">%1$s 나누기 %2$s</string>
     <string name="speak_times_equals">%1$s 곱하기 %2$s 계산 결과 %3$s</string>
+    <!-- m30_worksheets -->
+    <plurals name="ws_n_digit">
+        <item quantity="other">%1$d자리</item>
+    </plurals>
+    <plurals name="ws_n_digit_short">
+        <item quantity="other">%1$d자리</item>
+    </plurals>
+    <string name="ws_answer_key">정답</string>
+    <string name="ws_name">이름</string>
+    <string name="ws_date">날짜</string>
+    <string name="ws_score">점수</string>
+    <string name="ws_footer_app">Abacus Kids 앱: Google Play와 App Store에서 무료. 스캔해서 내려받으세요.</string>
+    <string name="ws_rights">모든 권리 보유.</string>
+    <string name="ws_colour_beads_bar">가름대에 닿은 알을 색칠하세요</string>
+    <string name="ws_write_number_shown">나타낸 수를 쓰세요</string>
+    <string name="ws_pick_formula">학습지를 만들려면 공식을 하나 이상 골라 주세요.</string>
+    <string name="ws_read_write">수 쓰기</string>
+    <string name="ws_read_colour">알 색칠하기</string>
+    <string name="ws_read_both">둘 다</string>
+    <string name="ws_n_pictures">그림 %1$d개</string>
+    <string name="ws_n_rod">%1$d줄</string>
+    <string name="ws_n_rods">%1$d줄</string>
+    <string name="ws_n_questions">%1$d문제</string>
+    <string name="ws_no_remainders">나머지 없음</string>
+    <string name="ws_final_only_note">최종 답만</string>
+    <string name="ws_up_to_n">×%1$d까지</string>
+    <string name="ws_n_facts">%1$d문제</string>
+    <string name="ws_n_sums">%1$d문제</string>
+    <string name="ws_numbers_range">숫자 3~%1$d개</string>
+    <string name="ws_numbers_each">문제마다 숫자 %1$d개</string>
+    <string name="ws_formulas_list">공식 %1$s</string>
+    <string name="ws_n_formulas">공식 %1$d개</string>
+    <string name="ws_all_formulas">전체 공식</string>
+    <string name="ws_small_friend">작은 친구</string>
+    <string name="ws_big_friend">큰 친구</string>
+    <string name="ws_mix_range">믹스 %1$s</string>
+    <string name="ws_rods">줄 수</string>
+    <string name="ws_page">페이지</string>
+    <string name="ws_digits">자릿수</string>
+    <string name="ws_numbers_in_sum">문제마다 숫자 개수</string>
+    <string name="ws_mixed">섞기</string>
+    <string name="ws_minus_numbers">빼기 숫자</string>
+    <string name="ws_type">종류</string>
+    <string name="ws_tables">구구단</string>
+    <string name="ws_up_to">범위</string>
+    <string name="ws_answer_space">답 쓰는 공간</string>
+    <string name="ws_final_only">최종 답만</string>
+    <string name="ws_step_by_step">단계별 풀이</string>
+    <string name="ws_name_line">이름, 날짜, 점수 줄</string>
+    <string name="ws_division_sign">나눗셈 기호</string>
+    <string name="ws_sign_obelus_where">인도, 미국, 영국, 중국, 일본, 한국 및 대부분의 영어권 나라</string>
+    <string name="ws_colon_where">독일, 오스트리아, 스위스, 폴란드, 체코, 헝가리, 덴마크, 노르웨이</string>
+    <string name="ws_division_style">나눗셈 쓰는 방식</string>
+    <string name="ws_style_bracket">괄호식</string>
+    <string name="ws_style_corner">모서리식</string>
+    <string name="ws_style_colon">쌍점식</string>
+    <string name="ws_style_tail">꼬리식</string>
+    <string name="ws_style_bracket_where">인도, 미국, 영국, 중국, 일본, 한국, 멕시코, 아르헨티나</string>
+    <string name="ws_style_corner_where">스페인, 이탈리아, 프랑스, 포르투갈, 러시아, 튀르키예, 그리스, 벨기에, 라틴 아메리카 대부분</string>
+    <string name="ws_style_tail_where">네덜란드</string>
+    <string name="ws_all">전체</string>
+    <string name="ws_note_chips">모든 문제에 고른 공식이 하나 이상 들어가요. 직접 셈은 언제나 쓸 수 있어요.</string>
+    <string name="ws_new_sheet">새 학습지</string>
+    <string name="ws_title_read">주판 읽기</string>
+    <string name="ws_sheet_read">주판 읽기</string>
+    <string name="ws_direct_only">직접 셈만</string>
+    <string name="ws_title">학습지</string>
+    <string name="ws_home_hint">정답과 함께 새 A4 학습지를 인쇄하거나 공유하세요.</string>
+    <string name="ws_filters">필터</string>
+    <string name="ws_reset">초기화</string>
+    <string name="ws_sheet">학습지</string>
+    <string name="ws_sheet_sums">계산 문제</string>
+    <string name="ws_formulas">공식</string>
+    <string name="ws_formula_any">자유</string>
+    <string name="ws_formula_choose">공식 고르기</string>
+    <string name="ws_note_any">무작위 문제: 어떤 알 움직임도 나올 수 있어요.</string>
+    <string name="ws_note_direct">직접 셈만, 공식 없이.</string>
+    <string name="ws_division_facts">나눗셈 구구</string>
+    <string name="ws_times_tables">구구단</string>
+    <string name="ws_answer_key_page">정답 페이지</string>
+    <string name="ws_paper">용지</string>
+    <string name="ws_letter">레터</string>
+    <string name="ws_show_answers">정답 보기</string>
+    <string name="ws_print">인쇄 / 저장</string>
+    <string name="ws_share_pdf">PDF 공유</string>
+    <string name="ws_free_used">오늘의 무료 학습지를 사용했어요. 프리미엄: 무제한.</string>
+    <string name="ws_free_note">무료: 하루 1장. 프리미엄: 무제한.</string>
+    <string name="ws_premium_note">프리미엄으로 인쇄하고 공유하세요: 무제한.</string>
+    <string name="ws_paywall_headline">학습지를 원하는 만큼 인쇄해요!</string>
+    <string name="ws_paywall_subtitle">무제한 학습지 잠금 해제</string>
+    <string name="ws_error">문제가 생겼어요. 다시 시도해 주세요.</string>
+    <string name="ws_pinch_to_zoom">두 손가락으로 확대</string>
+    <string name="ws_pages">페이지 수</string>
+    <string name="ws_pages_premium_note">프리미엄: PDF 하나에 최대 10페이지.</string>
+    <string name="ws_menu_subtitle">인쇄해서 집에서 연습해요</string>
+    <!-- m31_logout -->
+    <string name="logout_not_saved_title">진행 상황이 아직 저장되지 않았어요</string>
+    <string name="logout_not_saved_message">아이의 최신 진행 상황을 보내지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요. 지금 로그아웃하면 이 진행 상황은 사라져요.</string>
+    <string name="logout_anyway">그래도 로그아웃</string>
     <!-- m3_common_ui -->
     <string name="alert">알림</string>
     <string name="app_update">새 업데이트!</string>
@@ -1672,6 +1773,55 @@
     <string name="reports_upgrade_title">프리미엄으로 업그레이드</string>
     <string name="reports_upgrade_subtitle">전체 리포트 기록을 확인해 보세요</string>
     <string name="view_plans">플랜 보기</string>
+    <string name="report_tab_report">리포트</string>
+    <string name="report_days_practised">연습한 날</string>
+    <string name="report_questions">문제</string>
+    <string name="report_right_answers">정답</string>
+    <string name="report_x_of_y">%2$d개 중 %1$d개</string>
+    <string name="report_practice_time">연습 시간</string>
+    <string name="report_last_activity">마지막 활동</string>
+    <string name="report_questions_answered">푼 문제</string>
+    <string name="report_right">정답</string>
+    <string name="report_wrong">오답</string>
+    <string name="report_time_in_app">앱 사용 시간</string>
+    <string name="report_other">기타</string>
+    <string name="report_by_activity">활동별</string>
+    <string name="report_needs_practice">더 연습해요</string>
+    <string name="report_needs_practice_empty">약한 부분을 찾기엔 아직 답이 부족해요.</string>
+    <string name="report_needs_practice_hint">이 기간에 정답률이 80% 미만인 주제</string>
+    <string name="report_needs_practice_great">잘했어요! 이 기간에는 약한 부분이 없어요.</string>
+    <string name="report_read">읽음</string>
+    <string name="report_current_streak">현재 연속</string>
+    <string name="report_best_streak">최고 연속</string>
+    <string name="report_best">최고: %1$s</string>
+    <string name="report_last_played">마지막 플레이: %1$s</string>
+    <string name="report_hours_minutes">%1$d시간 %2$d분</string>
+    <string name="report_minutes">%1$d분</string>
+    <string name="report_so_far">지금까지</string>
+    <string name="report_no_practice">이 기간에는 아직 연습이 없어요. 한 판 해 볼까요?</string>
+    <string name="report_lock_title">아이의 리포트가 준비됐어요</string>
+    <string name="report_lock_subtitle">프리미엄으로 업그레이드하면 전체 리포트를 볼 수 있어요</string>
+    <string name="report_load_error">리포트를 불러오지 못했어요. 인터넷을 확인하고 다시 시도해 주세요.</string>
+    <plurals name="report_rounds">
+        <item quantity="other">%1$d회</item>
+    </plurals>
+    <plurals name="report_questions_count">
+        <item quantity="other">%1$d문제</item>
+    </plurals>
+    <plurals name="report_played_times">
+        <item quantity="other">%1$d번 플레이</item>
+    </plurals>
+    <plurals name="report_sheets">
+        <item quantity="other">%1$d장</item>
+    </plurals>
+    <string name="report_tab_results">결과</string>
+    <string name="delete_account_link">계정을 삭제할까요?</string>
+    <string name="delete_account_alert_title">계정 삭제 확인</string>
+    <string name="delete_account_alert_msg">정말 계정을 삭제하시겠어요?</string>
+    <string name="delete_account_title">계정 삭제</string>
+    <string name="delete_account_request_title">계정 삭제 요청</string>
+    <string name="delete_account_request_msg">요청이 접수되었습니다. 감사합니다! 곧 담당 팀에서 연락드리겠습니다.</string>
+    <string name="delete_account_name_required">이름을 입력해 주세요.</string>
     <!-- m6_free_mode -->
     <string name="free_mode_set_label">세트 :</string>
     <string name="free_mode_range">%1$d부터 %2$d까지</string>
@@ -2055,16 +2205,4 @@
     <string name="play_again">다시 하기</string>
     <string name="speed_compare_game">스피드 비교</string>
     <string name="true_false_game">맞을까 틀릴까?</string>
-    <!-- shown once after the server says the login is no longer valid (the app logged out on its own) -->
-    <string name="session_expired">로그아웃되었어요. 진도를 계속 저장하려면 다시 로그인해 주세요.</string>
-    <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
-    <string name="result_not_saved">결과를 저장하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</string>
-    <!-- Delete account request (same texts as iOS) -->
-    <string name="delete_account_link">계정을 삭제할까요?</string>
-    <string name="delete_account_alert_title">계정 삭제 확인</string>
-    <string name="delete_account_alert_msg">정말 계정을 삭제하시겠어요?</string>
-    <string name="delete_account_title">계정 삭제</string>
-    <string name="delete_account_request_title">계정 삭제 요청</string>
-    <string name="delete_account_request_msg">요청이 접수되었습니다. 감사합니다! 곧 담당 팀에서 연락드리겠습니다.</string>
-    <string name="delete_account_name_required">이름을 입력해 주세요.</string>
 </resources>

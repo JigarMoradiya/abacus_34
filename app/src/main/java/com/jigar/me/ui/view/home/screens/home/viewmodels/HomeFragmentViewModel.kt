@@ -1,5 +1,7 @@
 package com.jigar.me.ui.view.home.screens.home.viewmodels
 
+import kotlinx.coroutines.flow.drop
+import com.jigar.me.utils.progress.ProgressSyncManager
 import kotlinx.coroutines.flow.first
 import com.jigar.me.utils.AppAnalytics
 import com.jigar.me.utils.FreemiumWindow
@@ -51,6 +53,8 @@ class HomeFragmentViewModel @Inject constructor(
     init {
         viewModelScope.launch { loadHomeMenu() }
         viewModelScope.launch { checkStreak() }
+        // after a login the child's saved streak comes back a moment later: show it then
+        viewModelScope.launch { ProgressSyncManager.restored.drop(1).collect { refreshStreak() } }
         handleNotificationPermission()
         initHomeOffer()
         initStoreOffer()
@@ -352,11 +356,24 @@ class HomeFragmentViewModel @Inject constructor(
             val displayMenuList = getDisplayMenuList()
             abacusDataRepository.getLevels(displayMenuList).collect {
                 updateState_ {
-                    copy(menuLevels = it)
+                    copy(menuLevels = withWorksheetsTile(it))
                 }
             }
         } catch (e: Exception) {
             onFailure(e)
+        }
+    }
+
+    /**
+     * Worksheets: the app's own tile, right after Custom Challenge (owner 2026-12-04); no server row needed, and it is
+     * skipped when the server already sends one. Not saved in the database: only drawn (icon and words: AbMenuKind.Worksheets).
+     */
+    private fun withWorksheetsTile(list: List<com.jigar.me.data.model.dbtable.abacus_all_data.Level>): List<com.jigar.me.data.model.dbtable.abacus_all_data.Level> {
+        if (list.any { it.name == AppConstants.HomeClicks.Menu_Worksheets }) return list
+        val ccm = list.indexOfFirst { it.name == AppConstants.HomeClicks.Menu_CCM }
+        val at = if (ccm >= 0) ccm + 1 else list.size
+        return list.toMutableList().apply {
+            add(at, com.jigar.me.data.model.dbtable.abacus_all_data.Level(id = "app_worksheets", name = AppConstants.HomeClicks.Menu_Worksheets, icon = "", tag = ""))
         }
     }
 

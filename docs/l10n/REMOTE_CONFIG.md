@@ -37,7 +37,13 @@ as the text of the old `paywall_social_proof` (that old one keeps serving the ap
   "ru": "Присоединяйтесь к тысячам учеников, которые учатся с Vedaavi Abacus",
   "ja": "Vedaavi Abacusで学ぶ何千人もの生徒の仲間になりましょう",
   "th": "ร่วมเรียนกับนักเรียนนับพันคนที่ใช้ Vedaavi Abacus",
-  "ar": "انضموا إلى آلاف الطلاب الذين يتعلمون مع Vedaavi Abacus"
+  "ar": "انضموا إلى آلاف الطلاب الذين يتعلمون مع Vedaavi Abacus",
+  "de": "Schließen Sie sich Tausenden von Schülern an, die mit Vedaavi Abacus lernen",
+  "id": "Bergabunglah dengan ribuan siswa yang belajar bersama Vedaavi Abacus",
+  "vi": "Tham gia cùng hàng nghìn học sinh đang học với Vedaavi Abacus",
+  "hi": "Vedaavi Abacus के साथ सीख रहे हज़ारों छात्रों से जुड़ें",
+  "zh": "加入成千上万使用 Vedaavi Abacus 学习的学生",
+  "ko": "Vedaavi Abacus로 배우는 수천 명의 학생들과 함께하세요"
 }
 ```
 

@@ -220,7 +220,11 @@ fun Level1PracticeScreen(
                                         onClick = {
                                             com.jigar.me.utils.WeeklyActivity.record(weeklyPrefs)
                                             if (problemIndex < problems.size - 1) problemIndex++
-                                            else showDone = true
+                                            else {
+                                                // the Practice part is done: shown on the admin's student report
+                                                com.jigar.me.utils.progress.LessonParts.markPractice(weeklyPrefs, 1, lessonId)
+                                                showDone = true
+                                            }
                                         }
                                     )
                                 }

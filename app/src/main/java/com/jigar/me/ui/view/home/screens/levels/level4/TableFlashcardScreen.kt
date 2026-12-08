@@ -102,6 +102,8 @@ fun TableFlashcardScreen(
                 advancing = false
             }
         } else {
+            // the finished round for the admin's student report: "Got it" count out of the cards shown (no question list)
+            Level4Round.save("flashcard", tables, null, total = cards.size, right = score, seconds = 0)
             showResult = true
         }
     }

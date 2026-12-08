@@ -1363,6 +1363,8 @@
     <string name="err_plan_problem">プランのお手続きを完了できませんでした。サポートまでご連絡ください。</string>
     <string name="err_image_type">PNGまたはJPGの画像を選んでください。</string>
     <string name="err_sign_in_failed">ログインできませんでした。もう一度お試しください。</string>
+    <string name="session_expired">ログアウトされました。進み具合を保存するには、もう一度ログインしてください。</string>
+    <string name="result_not_saved">結果を保存できませんでした。インターネット接続を確認して、もう一度お試しください。</string>
     <!-- m24_monetization -->
     <string name="home_offer_store_title">永久プラン特価</string>
     <string name="store_offer_caption">期間限定の特別価格</string>
@@ -1423,6 +1425,105 @@
     <string name="speak_multiply_by">%1$s かける %2$s</string>
     <string name="speak_divide_by">%1$s わる %2$s</string>
     <string name="speak_times_equals">%1$s かける %2$s は %3$s</string>
+    <!-- m30_worksheets -->
+    <plurals name="ws_n_digit">
+        <item quantity="other">%1$d桁</item>
+    </plurals>
+    <plurals name="ws_n_digit_short">
+        <item quantity="other">%1$d桁</item>
+    </plurals>
+    <string name="ws_answer_key">解答</string>
+    <string name="ws_name">名前</string>
+    <string name="ws_date">日付</string>
+    <string name="ws_score">得点</string>
+    <string name="ws_footer_app">Abacus Kidsアプリ：Google PlayとApp Storeで無料。スキャンしてダウンロードできます。</string>
+    <string name="ws_rights">無断転載を禁じます。</string>
+    <string name="ws_colour_beads_bar">梁にふれている珠をぬりましょう</string>
+    <string name="ws_write_number_shown">表示された数を書きましょう</string>
+    <string name="ws_pick_formula">プリントを作るには、公式を1つ以上えらんでください。</string>
+    <string name="ws_read_write">数を書く</string>
+    <string name="ws_read_colour">珠をぬる</string>
+    <string name="ws_read_both">両方</string>
+    <string name="ws_n_pictures">%1$d個の絵</string>
+    <string name="ws_n_rod">%1$d桁</string>
+    <string name="ws_n_rods">%1$d桁</string>
+    <string name="ws_n_questions">%1$d問</string>
+    <string name="ws_no_remainders">あまりなし</string>
+    <string name="ws_final_only_note">答えだけ</string>
+    <string name="ws_up_to_n">×%1$dまで</string>
+    <string name="ws_n_facts">%1$d問</string>
+    <string name="ws_n_sums">%1$d問</string>
+    <string name="ws_numbers_range">数字3〜%1$d個</string>
+    <string name="ws_numbers_each">1問に数字%1$d個</string>
+    <string name="ws_formulas_list">公式 %1$s</string>
+    <string name="ws_n_formulas">%1$d個の公式</string>
+    <string name="ws_all_formulas">すべての公式</string>
+    <string name="ws_small_friend">小さな友だち</string>
+    <string name="ws_big_friend">大きな友だち</string>
+    <string name="ws_mix_range">ミックス %1$s</string>
+    <string name="ws_rods">桁数</string>
+    <string name="ws_page">ページ</string>
+    <string name="ws_digits">桁数</string>
+    <string name="ws_numbers_in_sum">1問の数字の個数</string>
+    <string name="ws_mixed">ミックス</string>
+    <string name="ws_minus_numbers">ひき算の数</string>
+    <string name="ws_type">種類</string>
+    <string name="ws_tables">九九</string>
+    <string name="ws_up_to">上限</string>
+    <string name="ws_answer_space">解答らん</string>
+    <string name="ws_final_only">答えだけ</string>
+    <string name="ws_step_by_step">途中式も書く</string>
+    <string name="ws_name_line">名前・日付・得点の欄</string>
+    <string name="ws_division_sign">わり算の記号</string>
+    <string name="ws_sign_obelus_where">インド、アメリカ、イギリス、中国、日本、韓国、そして英語圏のほとんどの国</string>
+    <string name="ws_colon_where">ドイツ、オーストリア、スイス、ポーランド、チェコ、ハンガリー、デンマーク、ノルウェー</string>
+    <string name="ws_division_style">わり算の書き方</string>
+    <string name="ws_style_bracket">かっこ型</string>
+    <string name="ws_style_corner">かど型</string>
+    <string name="ws_style_colon">コロン型</string>
+    <string name="ws_style_tail">テール型</string>
+    <string name="ws_style_bracket_where">インド、アメリカ、イギリス、中国、日本、韓国、メキシコ、アルゼンチン</string>
+    <string name="ws_style_corner_where">スペイン、イタリア、フランス、ポルトガル、ロシア、トルコ、ギリシャ、ベルギー、ラテンアメリカのほとんどの国</string>
+    <string name="ws_style_tail_where">オランダ</string>
+    <string name="ws_all">すべて</string>
+    <string name="ws_note_chips">どの問題にも、えらんだ公式が少なくとも1つ入ります。補数を使わない珠の動きはいつでも使われます。</string>
+    <string name="ws_new_sheet">新しいプリント</string>
+    <string name="ws_title_read">そろばんを読もう</string>
+    <string name="ws_sheet_read">そろばんを読もう</string>
+    <string name="ws_direct_only">直接のみ</string>
+    <string name="ws_title">プリント</string>
+    <string name="ws_home_hint">答え付きの新しいA4プリントを印刷・共有できます。</string>
+    <string name="ws_filters">フィルター</string>
+    <string name="ws_reset">リセット</string>
+    <string name="ws_sheet">プリント</string>
+    <string name="ws_sheet_sums">計算</string>
+    <string name="ws_formulas">公式</string>
+    <string name="ws_formula_any">自由</string>
+    <string name="ws_formula_choose">公式を選ぶ</string>
+    <string name="ws_note_any">ランダムな問題：どんな珠の動きも出ます。</string>
+    <string name="ws_note_direct">補数を使わない珠の動きだけ。公式なし。</string>
+    <string name="ws_division_facts">わり算九九</string>
+    <string name="ws_times_tables">九九</string>
+    <string name="ws_answer_key_page">答えのページ</string>
+    <string name="ws_paper">用紙</string>
+    <string name="ws_letter">レター</string>
+    <string name="ws_show_answers">答えを表示</string>
+    <string name="ws_print">印刷 / 保存</string>
+    <string name="ws_share_pdf">PDFを共有</string>
+    <string name="ws_free_used">今日の無料プリントは使用済みです。Premium：無制限。</string>
+    <string name="ws_free_note">無料：1日1枚。Premium：無制限。</string>
+    <string name="ws_premium_note">Premiumで印刷・共有：無制限。</string>
+    <string name="ws_paywall_headline">プリントを好きなだけ印刷しよう！</string>
+    <string name="ws_paywall_subtitle">プリントを無制限に解放</string>
+    <string name="ws_error">問題が発生しました。もう一度お試しください。</string>
+    <string name="ws_pinch_to_zoom">ピンチでズーム</string>
+    <string name="ws_pages">ページ数</string>
+    <string name="ws_pages_premium_note">Premium：1つのPDFに最大10ページ。</string>
+    <string name="ws_menu_subtitle">印刷して家で練習</string>
+    <!-- m31_logout -->
+    <string name="logout_not_saved_title">進み具合がまだ保存されていません</string>
+    <string name="logout_not_saved_message">お子さまの最新の進み具合を送信できませんでした。インターネット接続を確認して、もう一度お試しください。今ログアウトすると、この進み具合は失われます。</string>
+    <string name="logout_anyway">それでもログアウト</string>
     <!-- m3_common_ui -->
     <string name="alert">お知らせ</string>
     <string name="app_update">新しいアップデート！</string>
@@ -1672,6 +1773,55 @@
     <string name="reports_upgrade_title">Premiumにアップグレード</string>
     <string name="reports_upgrade_subtitle">レポート履歴をすべて見る</string>
     <string name="view_plans">プランを見る</string>
+    <string name="report_tab_report">レポート</string>
+    <string name="report_days_practised">練習した日数</string>
+    <string name="report_questions">問題数</string>
+    <string name="report_right_answers">正解</string>
+    <string name="report_x_of_y">%2$d問中%1$d問</string>
+    <string name="report_practice_time">練習時間</string>
+    <string name="report_last_activity">最後の練習</string>
+    <string name="report_questions_answered">解いた問題</string>
+    <string name="report_right">正解</string>
+    <string name="report_wrong">不正解</string>
+    <string name="report_time_in_app">アプリの利用時間</string>
+    <string name="report_other">その他</string>
+    <string name="report_by_activity">アクティビティ別</string>
+    <string name="report_needs_practice">苦手なところ</string>
+    <string name="report_needs_practice_empty">苦手を見つけるには、まだ回答が足りません。</string>
+    <string name="report_needs_practice_hint">この期間に正解率が80%未満だったところ</string>
+    <string name="report_needs_practice_great">よくできました！この期間に苦手なところはありません。</string>
+    <string name="report_read">読んだ</string>
+    <string name="report_current_streak">現在の連続記録</string>
+    <string name="report_best_streak">最高連続記録</string>
+    <string name="report_best">ベスト: %1$s</string>
+    <string name="report_last_played">最後のプレイ: %1$s</string>
+    <string name="report_hours_minutes">%1$d時間%2$d分</string>
+    <string name="report_minutes">%1$d分</string>
+    <string name="report_so_far">これまで</string>
+    <string name="report_no_practice">この期間はまだ練習がありません。1回やってみよう！</string>
+    <string name="report_lock_title">お子さまのレポートができました</string>
+    <string name="report_lock_subtitle">Premiumにアップグレードすると、レポートをすべて見られます</string>
+    <string name="report_load_error">レポートを読み込めませんでした。インターネットを確認して、もう一度お試しください。</string>
+    <plurals name="report_rounds">
+        <item quantity="other">%1$dラウンド</item>
+    </plurals>
+    <plurals name="report_questions_count">
+        <item quantity="other">%1$d問</item>
+    </plurals>
+    <plurals name="report_played_times">
+        <item quantity="other">%1$d回プレイ</item>
+    </plurals>
+    <plurals name="report_sheets">
+        <item quantity="other">%1$d枚</item>
+    </plurals>
+    <string name="report_tab_results">結果</string>
+    <string name="delete_account_link">アカウントを削除しますか？</string>
+    <string name="delete_account_alert_title">アカウント削除の確認</string>
+    <string name="delete_account_alert_msg">本当にアカウントを削除しますか？</string>
+    <string name="delete_account_title">アカウントを削除</string>
+    <string name="delete_account_request_title">アカウント削除のリクエスト！</string>
+    <string name="delete_account_request_msg">ありがとうございます。リクエストを受け付けました。担当者がまもなくご連絡します。</string>
+    <string name="delete_account_name_required">名前を入力してください。</string>
     <!-- m6_free_mode -->
     <string name="free_mode_set_label">セット：</string>
     <string name="free_mode_range">%1$d〜%2$d</string>
@@ -2055,16 +2205,4 @@
     <string name="play_again">もう一度あそぶ</string>
     <string name="speed_compare_game">スピード比べ</string>
     <string name="true_false_game">○か×か？</string>
-    <!-- shown once after the server says the login is no longer valid (the app logged out on its own) -->
-    <string name="session_expired">ログアウトされました。進み具合を保存するには、もう一度ログインしてください。</string>
-    <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
-    <string name="result_not_saved">結果を保存できませんでした。インターネット接続を確認して、もう一度お試しください。</string>
-    <!-- Delete account request (same texts as iOS) -->
-    <string name="delete_account_link">アカウントを削除しますか？</string>
-    <string name="delete_account_alert_title">アカウント削除の確認</string>
-    <string name="delete_account_alert_msg">本当にアカウントを削除しますか？</string>
-    <string name="delete_account_title">アカウントを削除</string>
-    <string name="delete_account_request_title">アカウント削除のリクエスト！</string>
-    <string name="delete_account_request_msg">ありがとうございます。リクエストを受け付けました。担当者がまもなくご連絡します。</string>
-    <string name="delete_account_name_required">名前を入力してください。</string>
 </resources>

@@ -14,8 +14,10 @@ interface ExamApi {
                            @Query("from") from : Int = 0,@Query("rows") rows : Int = AppConstants.PAGINATION_RECORDS): MainAPIResponse
 
     // results after the cursor from the last answer (or from a day, the first time), oldest first: { data, next_since, has_more }
+    // with_levels=1: Level 3 / Level 4 rounds too (an older server ignores it; without it the server leaves them out)
     @GET("adhoc-question-result")
-    suspend fun getExamSince(@Query("since") since: String?, @Query("since_date") sinceDate: String?, @Query("rows") rows: Int = 200): MainAPIResponse
+    suspend fun getExamSince(@Query("since") since: String?, @Query("since_date") sinceDate: String?, @Query("rows") rows: Int = 200,
+                             @Query("with_levels") withLevels: Int = 1): MainAPIResponse
 
     @GET("statistics")
     suspend fun getStatistics(): MainAPIResponse

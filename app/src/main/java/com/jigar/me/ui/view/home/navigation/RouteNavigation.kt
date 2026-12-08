@@ -157,6 +157,12 @@ sealed class RouteNavigation(val route: String) {
     object CCMHome : RouteNavigation("CCMHome")
     object CCMPlay : RouteNavigation("CCMPlay")
 
+    /** Worksheets: the 3 cards, then one card's maker ([card] = WSCard.raw: addSub, multiply, divide). */
+    object WorksheetsHome : RouteNavigation("WorksheetsHome")
+    object WorksheetMaker : RouteNavigation("WorksheetMaker/{card}") {
+        fun create(card: String): String = "WorksheetMaker/$card"
+    }
+
     object CredentialsLoginLandscape : RouteNavigation("CredentialsLoginLandscape")
 
     object TodayTableHome : RouteNavigation("TodayTableHome/{tableNumber}") {

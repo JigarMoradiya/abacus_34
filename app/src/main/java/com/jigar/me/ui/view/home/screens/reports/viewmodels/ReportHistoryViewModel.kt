@@ -14,9 +14,16 @@ import com.jigar.me.utils.AppConstants
 import com.jigar.me.utils.DateTimeUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import com.google.gson.Gson
+import com.jigar.me.data.model.data.LoginData
+import com.jigar.me.utils.progress.ProgressSyncManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -35,11 +42,18 @@ class ReportHistoryViewModel @Inject constructor(
         add(ReportFilterItem(label = context.getString(R.string.exercise), apiValue = AppConstants.EXAM.type_Exercise))
         add(ReportFilterItem(label = context.getString(R.string.custom_challenge_mode), apiValue = AppConstants.EXAM.type_CCM))
         add(ReportFilterItem(label = context.getString(R.string.practice_set), apiValue = AppConstants.apiParams.answerFormalExam))
+        // Level 3 / Level 4 rounds (saved from 2026-12)
+        add(ReportFilterItem(label = context.getString(R.string.level_name_speed_anzan), apiValue = "level3"))
+        add(ReportFilterItem(label = context.getString(R.string.level_name_times_tables), apiValue = "level4"))
     }
 
     // get selected theme
     val dateFilterList = buildDateFilterList(context)
     override fun getInitialState() = ReportHistoryUiState(selectedTheme = AbacusTheme.active(prefs),filterList = list, selectedFilter = list[1], dateFilterList = dateFilterList, selectedDateFilter = dateFilterList.first())
+
+    // the list load under way: a filter change cancels it first, so two loads never add the same items (the list's keys
+    // must be unique, 2026-12-07)
+    private var loadJob: Job? = null
 
     init {
         callApi()
@@ -57,8 +71,9 @@ class ReportHistoryViewModel @Inject constructor(
     fun onFilterSelected(item: ReportFilterItem) {
         // same logic as XML
         if (item.label != context.getString(R.string.select_report_type)) {
+            loadJob?.cancel()
             updateState_ {
-                copy(selectedFilter = item, isDropdownExpanded = false, from = 0, list = emptyList())
+                copy(selectedFilter = item, isDropdownExpanded = false, from = 0, list = emptyList(), isPagingLoader = false)
             }
             callApi()
         }
@@ -75,9 +90,10 @@ class ReportHistoryViewModel @Inject constructor(
     fun onDateFilterSelected(item: ReportDateFilterItem) {
         val (fromDate, toDate) = DateTimeUtils.getDateRange(item.type)
 
+        loadJob?.cancel()
         updateState_ {
             copy(selectedDateFilter = item, from_date = fromDate, to_date = toDate,
-                from = 0, isDateDropdownExpanded = false, list = emptyList())
+                from = 0, isDateDropdownExpanded = false, list = emptyList(), isPagingLoader = false)
         }
 
         callApi()
@@ -95,7 +111,30 @@ class ReportHistoryViewModel @Inject constructor(
     }
 
 
+    // Level 3 / Level 4 rounds still on the phone go first (at most 4 s, like the parent report), so a round just finished is
+    // in the list; only when some are waiting, so opening Results adds no call otherwise, and once per visit (offline, a
+    // filter change does not wait again). The send marks the History copy stale when the server saved them. Same as the
+    // iPhone (2026-12-07).
+    private var waitingRoundsTried = false
+
+    private suspend fun sendWaitingRoundsFirst() {
+        if (waitingRoundsTried) return
+        val student = studentId().ifEmpty { return }
+        if (!withContext(Dispatchers.IO) { ProgressSyncManager.hasWaitingRounds(student) }) return
+        waitingRoundsTried = true
+        updateState_ { copy(isLoading = true) }
+        ProgressSyncManager.sendWaiting()
+    }
+
+    private fun studentId(): String = try {
+        Gson().fromJson(prefs.getLoginData(), LoginData::class.java)?.id.orEmpty()
+    } catch (e: Exception) {
+        ""
+    }
+
     private fun callApi() = viewModelScope.launch {
+        val self = coroutineContext.job
+        if (state().from == 0) sendWaitingRoundsFirst()
         val from = state().from
         val type = state().selectedFilter?.apiValue
         val fromDate = state().from_date
@@ -110,20 +149,23 @@ class ReportHistoryViewModel @Inject constructor(
                 }
             },
             onEachEmit = { data ->
+                // a load cancelled by a filter change adds nothing (this runs on the IO thread: checked inside the update)
                 if (from == 0){
                     updateState_ {
-                        copy(isLoading = false)
+                        if (!self.isActive) this else copy(isLoading = false)
                     }
                 }
                 updateState_ {
-                    copy(
+                    if (!self.isActive) this else copy(
                         totalRecord = data.totalRecord,
                         list = list + data.list,
                         isPagingLoader = false
                     )
                 }
             },
-            onError = {
+            onError = onError@{
+                // a load cancelled by a filter change: not an error
+                if (!self.isActive) return@onError
                 if (from == 0){
                     updateState_ {
                         copy(isLoading = false)
@@ -132,7 +174,7 @@ class ReportHistoryViewModel @Inject constructor(
                 onFailure(it)
             }
         ).catch {}.collect()
-    }
+    }.also { loadJob = it }
 
     fun showExerciseExamDialog(it: AllExamData) {
         updateState_ {

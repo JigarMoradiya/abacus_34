@@ -20,9 +20,11 @@ import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.FindInPage
 import androidx.compose.material.icons.rounded.FormatSize
+import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Tag
 import androidx.compose.material.icons.rounded.Timer
@@ -89,7 +91,8 @@ fun ReportCard(
 
             AppConstants.EXAM.type_Exercise,
             AppConstants.EXAM.type_Exam,
-            AppConstants.apiParams.answerFormalExam -> ReportExerciseExamSection(item)
+            AppConstants.apiParams.answerFormalExam,
+            TYPE_LEVEL3, TYPE_LEVEL4 -> ReportExerciseExamSection(item)
 
             // a kind of report this list cannot draw: say so instead of leaving the card empty
             else -> ReportDataNotAvailable()
@@ -97,10 +100,18 @@ fun ReportCard(
     }
 }
 
+// Level 3 (Speed & Anzan) and Level 4 (Times Tables) rounds, from app versions that save them (2026-12)
+private const val TYPE_LEVEL3 = "level3"
+private const val TYPE_LEVEL4 = "level4"
+private fun isLevelRound(type: String?) = type == TYPE_LEVEL3 || type == TYPE_LEVEL4
+
 private fun reportTone(type: String?): Color = when (type) {
-    AppConstants.EXAM.type_Exam -> AbColors.Light.danger
+    // dark teal, the same as the report (red means "wrong")
+    AppConstants.EXAM.type_Exam -> Color(0xFF00796B)
     AppConstants.EXAM.type_Exercise -> AbColors.Light.accentGreen
     AppConstants.EXAM.type_CCM -> AbColors.Light.brandSecondary
+    TYPE_LEVEL3 -> AbColors.Light.accentPink
+    TYPE_LEVEL4 -> AbColors.Light.accentOrange
     else -> AbColors.Light.accentPurple
 }
 
@@ -108,7 +119,30 @@ private fun reportIcon(type: String?): ImageVector = when (type) {
     AppConstants.EXAM.type_Exam -> Icons.Rounded.AccessTimeFilled
     AppConstants.EXAM.type_Exercise -> Icons.Rounded.Bolt
     AppConstants.EXAM.type_CCM -> Icons.Rounded.Tune
+    TYPE_LEVEL3 -> Icons.Rounded.Psychology
+    TYPE_LEVEL4 -> Icons.Rounded.Close
     else -> Icons.Rounded.School
+}
+
+/** "Full Anzan", "Fill the Blanks · 7 Times Table": the mode (and the table) in the app language; the settings text is for the admin only. */
+@Composable
+internal fun levelRoundText(label: String?, level: String?): String {
+    val mode = when (label?.lowercase()) {
+        "guided" -> R.string.l3_mode_guided_title
+        "semi_anzan" -> R.string.l3_mode_semi_title
+        "full_anzan" -> R.string.l3_mode_full_title
+        "speed_drill" -> R.string.l3_mode_speed_title
+        "flash" -> R.string.l3_mode_flash_title
+        "drill" -> R.string.l4_learn_drill
+        "fill_blank" -> R.string.l4_fill_blanks
+        "flashcard" -> R.string.l4_flashcard_quiz
+        else -> null
+    }
+    val parts = mutableListOf<String>()
+    if (mode != null) parts += stringResource(mode)
+    val table = level?.takeIf { it.startsWith("Table ") }?.removePrefix("Table ")?.toIntOrNull()
+    if (table != null) parts += stringResource(R.string.l4_times_table, table)
+    return parts.joinToString(" · ")
 }
 
 @Composable
@@ -124,12 +158,15 @@ private fun ReportHeaderRow(
         AppConstants.EXAM.type_CCM -> R.string.custom_challenge_mode
         AppConstants.EXAM.type_Exercise -> R.string.exercise
         AppConstants.EXAM.type_Exam -> R.string.exam
+        TYPE_LEVEL3 -> R.string.level_name_speed_anzan
+        TYPE_LEVEL4 -> R.string.level_name_times_tables
         else -> null
     }
     val title = titleRes?.let { stringResource(it) } ?: ""
     val hasResult = item.type == AppConstants.apiParams.answerFormalExam ||
         item.type == AppConstants.EXAM.type_Exercise ||
-        item.type == AppConstants.EXAM.type_Exam
+        item.type == AppConstants.EXAM.type_Exam ||
+        isLevelRound(item.type)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -190,7 +227,7 @@ private fun ReportLine(label: String, value: String) {
 
 /** The exam level as the Exam screen names it: an exam taken on iOS is saved with the key ("exam_beginner"), one taken on Android with the name. */
 @Composable
-private fun examLevelName(level: String?): String = when (level?.lowercase()?.removePrefix("exam_")) {
+internal fun examLevelName(level: String?): String = when (level?.lowercase()?.removePrefix("exam_")) {
     "beginner" -> stringResource(R.string.beginner)
     "intermediate" -> stringResource(R.string.intermediate)
     "expert" -> stringResource(R.string.expert)
@@ -214,6 +251,13 @@ private fun ReportExerciseExamSection(item: AllExamData) {
             AppConstants.apiParams.answerFormalExam -> {
                 ReportLine(stringResource(R.string.level_of_set), item.level ?: "")
             }
+            TYPE_LEVEL3, TYPE_LEVEL4 -> {
+                Text(
+                    text = levelRoundText(item.label, item.level),
+                    style = AbTypography.fixed(15f * s, FontWeight.ExtraBold),
+                    color = LocalAbColors.current.textPrimary
+                )
+            }
         }
     }
 
@@ -223,7 +267,8 @@ private fun ReportExerciseExamSection(item: AllExamData) {
         return
     }
     // saved without its questions: the figures below are still right, the questions themselves are not available
-    if (!remember(item.questions) { item.hasQuestions() }) ReportDataNotAvailable()
+    // (a Speed Drill or Flashcard round never has a list: its score is all there is)
+    if (!isLevelRound(item.type) && !remember(item.questions) { item.hasQuestions() }) ReportDataNotAvailable()
 
     val right = item.no_of_right_answers ?: 0
     val total = item.no_of_questions ?: 0

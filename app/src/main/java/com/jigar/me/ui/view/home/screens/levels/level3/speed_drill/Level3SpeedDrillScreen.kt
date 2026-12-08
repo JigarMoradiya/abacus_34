@@ -89,6 +89,13 @@ fun Level3SpeedDrillScreen(
         phase = L3DrillPhase.Playing(0)
         while (timeLeft > 0) { delay(1000); timeLeft-- }
         com.jigar.me.utils.WeeklyActivity.record(weeklyPrefs, score)
+        // the finished run for the admin's student report: right answers out of all tries (no question list)
+        if (score + shakeCount > 0) {
+            com.jigar.me.utils.progress.ProgressSyncManager.addRound(
+                type = "level3", label = L3Mode.SPEED_DRILL.reportLabel, level = config.reportLevel, questions = null,
+                total = score + shakeCount, right = score, seconds = config.timeLimitSecs,
+            )
+        }
         phase = L3DrillPhase.Result(score)
     }
 

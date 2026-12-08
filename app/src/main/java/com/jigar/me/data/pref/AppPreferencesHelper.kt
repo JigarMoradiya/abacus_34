@@ -6,6 +6,8 @@ import androidx.core.content.edit
 import com.jigar.me.utils.AppConstants
 import com.jigar.me.utils.Constants
 import javax.inject.Inject
+import com.jigar.me.utils.progress.RoundQueue
+import com.jigar.me.utils.progress.WaitingProgress
 
 
 class AppPreferencesHelper @Inject constructor(
@@ -88,23 +90,14 @@ override fun getAccessToken(): String? = mPrefs.getString(PREF_KEY_ACCESS_TOKEN,
     fun clearPref() {
         val lastSyncTime  = getCustomParam(Constants.last_sync_time, Constants.last_sync_default_time)
         val bgMusicVolume = getCustomParamInt(AppConstants.Settings.Setting_bg_music_volume, AppConstants.Settings.Setting_bg_music_volume_default)
-        // Streak is device-level habit data — preserve across logout
-        val streakCurrent  = getCustomParamInt(AppConstants.Streak.currentStreak, 0)
-        val streakLongest  = getCustomParamInt(AppConstants.Streak.longestStreak, 0)
-        val streakLastDate = getCustomParam(AppConstants.Streak.lastActivityDate, "")
-        val streakTotal    = getCustomParamInt(AppConstants.Streak.totalActiveDays, 0)
-        val streakShields  = getCustomParamInt(AppConstants.Streak.streakShields, 0)
-        val streakClaimed  = getCustomParam(AppConstants.Streak.claimedRewards, "")
-        val streakOpenDate = getCustomParam(AppConstants.Streak.openDate, "")
-        val streakTodayDate     = getCustomParam(AppConstants.Streak.todayDate, "")
-        val streakTodayProblems = getCustomParamInt(AppConstants.Streak.todayProblems, 0)
-        val streakPendingMilestone = getCustomParamInt(AppConstants.Streak.pendingMilestone, 0)
+        // The streak is the child's: cleared with the rest of the child's data (owner, 2026-12-05). At login the saved one
+        // comes back from the server (ProgressSyncManager.restoreIfNeeded).
         // Notification UX state — device-level, preserve across logout
         val notifPermAsked     = getCustomParamBoolean(AppConstants.Notifications.permissionAsked, false)
         val notifSheetLastDate = getCustomParam(AppConstants.Notifications.sheetLastShownDate, "")
-        // Review gate — device-level, preserve across logout (mirrors Streak.*
-        // above; otherwise a logout+login cycle wipes "already asked"/"already
-        // answered day 2" while totalActiveDays survives, re-firing both gates)
+        // Review gate — device-level, preserve across logout (otherwise a
+        // logout+login cycle wipes "already asked"/"already answered day 2"
+        // while the active days come back from the server, re-firing both gates)
         val reviewNextMilestone = getCustomParamInt(AppConstants.Review.nextMilestoneDay, AppConstants.Review.milestones.first())
         val reviewLastAskDate   = getCustomParam(AppConstants.Review.lastAskDate, "")
         val reviewDay2Shown     = getCustomParamBoolean(AppConstants.Review.day2ReviewShown, false)
@@ -128,24 +121,22 @@ override fun getAccessToken(): String? = mPrefs.getString(PREF_KEY_ACCESS_TOKEN,
         val billingDay   = getCustomParam(AppConstants.Freemium.billingIssueDay, "")
         val lifetimeMin  = getCustomParamInt(AppConstants.RemoteConfig.lifetimeMinPaywalls, 0)
         val onboardingSeen = getCustomParamBoolean("ab_onboarding_seen", false)   // the first-launch tutorial is shown once per device
+        // Level 3 / Level 4 rounds still waiting: each carries its student and only that student's are ever sent, so they
+        // wait for that child's next login instead of being lost (an expired login, or "Log out anyway" offline; owner
+        // 2026-12-07). Same as the iPhone.
+        val waitingRounds = getCustomParam(RoundQueue.KEY, "")
+        // and the rest of what a child had not sent when their login expired (401): only that child's next login takes it
+        val waitingProgress = getCustomParam(WaitingProgress.KEY, "")
         // the app version this phone last ran: device-level. Without it the next app start takes the phone for a very old
         // install and runs the 136 -> 137 update step, which clears everything again (the child logged in after a log out
         // was logged out at the next start; found 2026-12-07)
         val appVersionCode = getCustomParamInt(AppConstants.PREF_KEY_APP_VERSION_CODE, 0)
         mPrefs.edit { clear() }
+        if (waitingRounds.isNotEmpty()) setCustomParam(RoundQueue.KEY, waitingRounds)
+        if (waitingProgress.isNotEmpty()) setCustomParam(WaitingProgress.KEY, waitingProgress)
         if (appVersionCode > 0) setCustomParamInt(AppConstants.PREF_KEY_APP_VERSION_CODE, appVersionCode)
         setCustomParam(Constants.last_sync_time, lastSyncTime)
         setCustomParamInt(AppConstants.Settings.Setting_bg_music_volume, bgMusicVolume)
-        setCustomParamInt(AppConstants.Streak.currentStreak, streakCurrent)
-        setCustomParamInt(AppConstants.Streak.longestStreak, streakLongest)
-        setCustomParam(AppConstants.Streak.lastActivityDate, streakLastDate)
-        setCustomParamInt(AppConstants.Streak.totalActiveDays, streakTotal)
-        setCustomParamInt(AppConstants.Streak.streakShields, streakShields)
-        setCustomParam(AppConstants.Streak.claimedRewards, streakClaimed)
-        setCustomParam(AppConstants.Streak.openDate, streakOpenDate)
-        setCustomParam(AppConstants.Streak.todayDate, streakTodayDate)
-        setCustomParamInt(AppConstants.Streak.todayProblems, streakTodayProblems)
-        setCustomParamInt(AppConstants.Streak.pendingMilestone, streakPendingMilestone)
         setCustomParamBoolean(AppConstants.Notifications.permissionAsked, notifPermAsked)
         setCustomParam(AppConstants.Notifications.sheetLastShownDate, notifSheetLastDate)
         setCustomParamInt(AppConstants.Review.nextMilestoneDay, reviewNextMilestone)

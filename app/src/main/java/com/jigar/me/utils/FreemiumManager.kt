@@ -93,6 +93,12 @@ object FreemiumManager {
         return if (level == 1 && isEasiestDifficulty) GateResult.ALLOW else GateResult.REQUIRE_PAYWALL
     }
 
+    // Worksheets: every card, filter and preview is open to all. Premium and the free window print and share without a
+    // limit; after the free window a free user prints or shares 1 sheet a day (owner 2026-12-04, `WorksheetAllowance`),
+    // none in "nothing free" mode (`FreemiumWindow.coreLocked`, owner 2026-12-05).
+    // More than 1 page in a PDF needs a real paid plan ([isSubscribed]), the free window does not count.
+    fun worksheetsUnlimited(isSubscribed: Boolean): Boolean = isSubscribed || !FreemiumWindow.freeTierExpired(isSubscribed)
+
     // CCM: fully locked.
     fun gameGate(isSubscribed: Boolean): GateResult {
         return if (isSubscribed) GateResult.ALLOW else GateResult.REQUIRE_PAYWALL
