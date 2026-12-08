@@ -64,7 +64,7 @@ fun AbMenuTile(
     val sv = size.value
     val d = size * 0.86f                              // badge diameter
     val edge = max(5f, sv * 0.03f).dp
-    val showSubtitle = sv >= 170f
+    val showSubtitle = sv >= 140f                    // owner 2026-12-08: 170 hid it on the Xiaomi (150 dp tiles); same as iOS
     val edgePx = with(density) { edge.toPx() }
     val ringPx = with(density) { max(3f, sv * 0.022f).dp.toPx() }
     val isDark = colors.isDark
@@ -114,7 +114,8 @@ fun AbMenuTile(
             subtitle = subtitle,
             size = size,
             showSubtitle = showSubtitle,
-            modifier = Modifier.align(Alignment.BottomCenter),
+            // a little up, into the empty bottom of the badge (owner 2026-12-08); same as iOS
+            modifier = Modifier.align(Alignment.BottomCenter).offset(y = -(size * 0.04f)),
         )
     }
 }
