@@ -27,11 +27,22 @@ object VersionUpdation {
     private fun updateMigration(versionMigration: String,context: Context) {
         if (versionMigration == "136_137"){
             val oldDB = context.getDatabasePath(AppConstants.DB_NAME)
-            if (oldDB.exists()){
+            val oldDbExists = oldDB.exists()
+            val newDbExists = try { context.getDatabasePath(AppConstants.DB_NAME_NEW).exists() } catch (e: Exception) { false }
+            if (oldDbExists){
                 oldDB.delete()
             }
-            prefManager.clearPref()
+            if (clearsSettings(versionMigration, oldDbExists, newDbExists)) prefManager.clearPref()
         }
     }
+
+    /**
+     * Only the 136 -> 137 step clears the settings, and not for a phone that is clearly a new install: its new database is
+     * there and the very old one is gone. Such a phone only lost the saved version number (16.0.8: a log out dropped it and
+     * the child logged in again before the app was closed); clearing it would log the child out again. Every other case
+     * is cleared exactly as before.
+     */
+    fun clearsSettings(versionMigration: String, oldDbExists: Boolean, newDbExists: Boolean): Boolean =
+        versionMigration == "136_137" && (oldDbExists || !newDbExists)
 
 }
