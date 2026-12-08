@@ -26,7 +26,6 @@ object HomeMenuOrder {
     val FIXED_TAGS = mapOf(
         com.jigar.me.utils.AppConstants.HomeClicks.Menu_Worksheets to com.jigar.me.R.string.home_tag_new,
         com.jigar.me.utils.AppConstants.HomeClicks.Menu_Abacus_Free_Mode to com.jigar.me.R.string.beginner,
-        com.jigar.me.utils.AppConstants.HomeClicks.Menu_Math_Game to com.jigar.me.R.string.home_tag_fun,
         com.jigar.me.utils.AppConstants.HomeClicks.Menu_Purchase_Store to com.jigar.me.R.string.home_tag_premium,
     )
 
