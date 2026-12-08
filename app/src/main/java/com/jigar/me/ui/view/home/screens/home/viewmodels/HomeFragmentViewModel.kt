@@ -11,8 +11,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewModelScope
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import com.jigar.me.BuildConfig
 import com.jigar.me.data.pref.AppPreferencesHelper
 import com.jigar.me.ui.jetpack.core.StatefulViewModel
@@ -376,12 +374,10 @@ class HomeFragmentViewModel @Inject constructor(
         }.map { name -> byName[name] ?: com.jigar.me.data.model.dbtable.abacus_all_data.Level(id = "app_$name", name = name, icon = "", tag = "") }
     }
 
-    private fun getDisplayMenuList(): List<String> {
-        val menuListStr = prefs.getCustomParam(AppConstants.RemoteConfig.displayMenuList, "")
-        return if (menuListStr.isNotEmpty() && menuListStr.length > 5) {
-            val type = object : TypeToken<ArrayList<String>>() {}.type
-            Gson().fromJson(menuListStr, type)
-        } else {
+    private fun getDisplayMenuList(): List<String> =
+        com.jigar.me.ui.view.home.screens.home.HomeMenuOrder.shown(
+            prefs.getCustomParam(AppConstants.RemoteConfig.displayMenuList, ""),
+            // the app's own list, used until Firebase has loaded once: the live Firebase order (owner 2026-12-08); same as iOS
             listOf(
                 AppConstants.HomeClicks.Menu_Abacus_Free_Mode,
                 AppConstants.HomeClicks.Menu_Practice_Abacus,
@@ -390,11 +386,10 @@ class HomeFragmentViewModel @Inject constructor(
                 AppConstants.HomeClicks.Menu_CCM,
                 AppConstants.HomeClicks.Menu_Worksheets,
                 AppConstants.HomeClicks.Menu_Math_Game,
-                AppConstants.HomeClicks.Menu_Purchase_Store,
-                AppConstants.HomeClicks.Menu_Video_Tutorial
+                AppConstants.HomeClicks.Menu_Video_Tutorial,
+                AppConstants.HomeClicks.Menu_Purchase_Store
             )
-        }
-    }
+        )
 
 
     override fun onFailure(throwable: Throwable) {

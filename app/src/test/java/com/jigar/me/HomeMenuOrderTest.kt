@@ -50,4 +50,15 @@ class HomeMenuOrderTest {
     @Test fun badgeServerTagStillShowsOnItsTile() = assertEquals("Hot", HomeMenuOrder.tag("exam", "Hot", word))
     @Test fun badgeDashFromServerIsNone() = assertEquals(null, HomeMenuOrder.tag("exam", "-", word))
     @Test fun badgeNoTagIsNone() = assertEquals(null, HomeMenuOrder.tag("exam", "", word))
+
+    // The Firebase "display_menu" text (owner edits it by hand): a mistake must never leave Home empty; same result as iOS
+    private val fallback = listOf("abacus_free_mode", "exam")
+    @Test fun shownReadsTheFirebaseList() = assertEquals(listOf("exam", "ccm"), HomeMenuOrder.shown("[\"exam\",\"ccm\"]", fallback))
+    @Test fun shownDropsTheEmptyEntryOfATrailingComma() =
+        assertEquals(listOf("exam", "ccm"), HomeMenuOrder.shown("[\"exam\",\"ccm\",]", fallback))
+    @Test fun shownDropsNullAndBlankEntries() = assertEquals(listOf("exam"), HomeMenuOrder.shown("[\"exam\",null,\"\",\" \"]", fallback))
+    @Test fun shownBrokenTextUsesTheAppList() = assertEquals(fallback, HomeMenuOrder.shown("[\"exam\", oops", fallback))
+    @Test fun shownNotAListUsesTheAppList() = assertEquals(fallback, HomeMenuOrder.shown("{\"a\":1}", fallback))
+    @Test fun shownEmptyUsesTheAppList() = assertEquals(fallback, HomeMenuOrder.shown("", fallback))
+    @Test fun shownEmptyListUsesTheAppList() = assertEquals(fallback, HomeMenuOrder.shown("[]", fallback))
 }

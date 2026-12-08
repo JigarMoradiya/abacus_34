@@ -1,6 +1,6 @@
 package com.jigar.me.ui.view.home.screens.home.components
 
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.dp
@@ -150,13 +150,15 @@ fun HomeMenuItem(
             }
         }
 
-        val context = LocalContext.current
-        val tag = com.jigar.me.ui.view.home.screens.home.HomeMenuOrder.tag(level.name, level.tag) { context.getString(it) }
+        // the fixed badge's word through stringResource, so it follows a language change like the tile names do
+        val fixedWord = com.jigar.me.ui.view.home.screens.home.HomeMenuOrder.FIXED_TAGS[level.name]?.let { stringResource(it) }
+        val tag = com.jigar.me.ui.view.home.screens.home.HomeMenuOrder.tag(level.name, level.tag) { fixedWord.orEmpty() }
         if (tag != null) {
             HomeTagBadge(
                 text = tag,
                 size = itemSize,
-                modifier = Modifier.align(Alignment.TopCenter).offset(y = (-8).dp).zIndex(10f)
+                // phones: 8 dp up (owner 2026-12-08), room above the row; tablets keep 4 dp, their grid has less room on top
+                modifier = Modifier.align(Alignment.TopCenter).offset(y = if (DeviceInfo.isTablet) (-4).dp else (-8).dp).zIndex(10f)
             )
         }
     }
