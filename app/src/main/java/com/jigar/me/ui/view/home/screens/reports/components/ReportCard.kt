@@ -347,10 +347,10 @@ private fun RowScope.ReportStat(
         Box(Modifier.height(22.dp * s), contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size((18f * AB_SF_TO_VECTOR).dp * s), tint = tone)
         }
-        Box(Modifier.height(20.dp * s), contentAlignment = Alignment.Center) {
+        Box(Modifier.height(27.dp * s), contentAlignment = Alignment.Center) {
             AbShrinkText(
                 text = value,
-                style = AbTypography.fixed(16f * s, FontWeight.ExtraBold),
+                style = AbTypography.fixed(22f * s, FontWeight.ExtraBold),
                 color = colors.textPrimary,
                 minScale = 0.6f,
                 maxLines = 1,
@@ -359,7 +359,7 @@ private fun RowScope.ReportStat(
         }
         AbShrinkText(
             text = label,
-            style = AbTypography.fixed(10f * s, FontWeight.Bold),
+            style = AbTypography.fixed(12f * s, FontWeight.Bold),
             color = colors.textSecondary,
             minScale = 0.7f,
             maxLines = 2,

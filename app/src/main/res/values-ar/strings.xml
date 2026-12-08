@@ -2289,4 +2289,12 @@
     <string name="session_expired">تم تسجيل خروجك. سجّل الدخول مرة أخرى لمواصلة حفظ تقدمك.</string>
     <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
     <string name="result_not_saved">لم يتم حفظ نتيجتك. تحقّق من اتصال الإنترنت وحاول مرة أخرى.</string>
+    <!-- Delete account request (same texts as iOS) -->
+    <string name="delete_account_link">حذف الحساب؟</string>
+    <string name="delete_account_alert_title">تنبيه حذف الحساب!</string>
+    <string name="delete_account_alert_msg">هل تريد حقًا حذف حسابك؟</string>
+    <string name="delete_account_title">حذف الحساب</string>
+    <string name="delete_account_request_title">طلب حذف الحساب!</string>
+    <string name="delete_account_request_msg">شكرًا لك! تم استلام طلبك، وسيتواصل معك فريقنا قريبًا.</string>
+    <string name="delete_account_name_required">الاسم مطلوب.</string>
 </resources>

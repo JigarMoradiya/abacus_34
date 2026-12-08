@@ -71,6 +71,7 @@ fun AbFitToSpace(
     val published = remember { floatArrayOf(1f) }
     // The width scale the measure pass wants next. Not state: it is applied after layout (see onGloballyPositioned below).
     val wantedLaid = remember { floatArrayOf(1f) }
+    val widthSearch = remember { AbFitWidthSearch() }
 
     CompositionLocalProvider(LocalAbFitScale provides fitScale) {
         Layout(
@@ -110,11 +111,11 @@ fun AbFitToSpace(
             if (stretchWidth) {
                 // The content is laid out at width / laidScale and must still fit the height once scaled. Widening makes
                 // it shorter, so the width settles over a few frames (as on iOS): one measure per pass (a Measurable
-                // may be measured only once), the scale it needs is stored, and the change lays it out again.
+                // may be measured only once), the next scale to try is stored, and the change lays it out again.
+                // AbFitWidthSearch makes sure it settles (taking "height room / height" each pass could flip for ever).
                 val laidAt = laidScale
                 val p = measureAt((availW / laidAt).roundToInt())
-                val needed = if (p.height > 0) min(1f, availH.toFloat() / p.height) else 1f
-                wantedLaid[0] = needed
+                wantedLaid[0] = widthSearch.next(availW, availH, laidAt, p.height)
                 // never taller than the space, whatever width this pass was laid out at
                 scale = if (p.height > 0) min(laidAt, availH.toFloat() / p.height) else laidAt
                 placed = p
@@ -145,6 +146,66 @@ fun AbFitToSpace(
                 }
             }
         }
+    }
+}
+
+/**
+ * Finds the width scale for [AbFitToSpace] `stretchWidth`: the content is laid out at width / scale and must fit the height once
+ * scaled. Wider content wraps into fewer lines, so it is shorter, and each pass changes what the next one measures. Simply taking
+ * "height room / content height" each pass can flip between two scales for ever (too tall at one, room to spare at the other),
+ * which redraws the screen every frame: the tutorial's "What's inside" pages blinked on phones where the cards did not fit.
+ * So it remembers the largest scale that fitted and the smallest that was too tall, never goes back to a scale known to be too
+ * tall, and halves the gap between the two until it is under 0.4 %. A new space or new content starts the search again.
+ * Plain fields, not state: it is asked during measure (the answer is applied after layout), and the same question twice in one
+ * pass gets the same answer. Same rules as iOS `AbFitWidthSearch`.
+ */
+internal class AbFitWidthSearch {
+    private var fits = 0f                    // largest laid scale seen to fit (0 = none yet)
+    private var tooTall = Float.MAX_VALUE    // smallest laid scale seen to be too tall
+    private var steps = 0
+    private var lastW = -1
+    private var lastH = -1
+    private var lastLaid = -1f
+    private var lastHeight = -1
+
+    /** The laid scale to try next; the same [laid] when it has settled. */
+    fun next(availW: Int, availH: Int, laid: Float, height: Int): Float {
+        if (height <= 0 || availH <= 0) return laid
+        // another space, or other content (a different height at the same width): what was learnt no longer holds
+        if (availW != lastW || availH != lastH || (laid == lastLaid && height != lastHeight)) {
+            fits = 0f; tooTall = Float.MAX_VALUE; steps = 0
+        }
+        if (laid != lastLaid) steps++
+        lastW = availW; lastH = availH; lastLaid = laid; lastHeight = height
+
+        val fitsNow = laid * height <= availH + 0.5f
+        if (fitsNow) fits = maxOf(fits, laid) else tooTall = min(tooTall, laid)
+        if (fits >= tooTall) {                // content changed between passes: keep only this pass
+            if (fitsNow) tooTall = Float.MAX_VALUE else fits = 0f
+        }
+        val guess = min(1f, availH.toFloat() / height)    // right if the height did not change with the width
+        val gapOpen = fits > 0f && tooTall - fits > 2 * STEP
+        if (steps > MAX_STEPS) return if (fitsNow) laid else if (fits > 0f) fits else guess
+        return if (fitsNow) {
+            when {
+                guess - laid <= STEP -> laid                       // no room to grow: settled
+                guess < tooTall - STEP -> guess
+                gapOpen -> (fits + tooTall) / 2                    // growing that far was too tall before: halve the gap
+                else -> laid
+            }
+        } else {
+            when {
+                guess > fits + STEP -> guess                       // wider is never taller, so this one fits
+                gapOpen -> (fits + tooTall) / 2
+                fits > 0f -> fits
+                else -> guess
+            }
+        }
+    }
+
+    private companion object {
+        const val STEP = 0.002f      // AbFitToSpace applies a new scale only when it moves more than this
+        const val MAX_STEPS = 24     // a safety stop; a search takes 1 to 6 passes
     }
 }
 

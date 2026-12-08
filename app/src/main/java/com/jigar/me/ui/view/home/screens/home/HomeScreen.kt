@@ -379,7 +379,7 @@ fun HomeScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = Dimens16)
-                            .padding(bottom = Dimens8),
+                            .padding(bottom = AppDimens.Dimens2),   // was 8 dp (owner 2026-12-07: bigger menu row)
                         horizontalArrangement = Arrangement.spacedBy(Dimens12, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -680,7 +680,9 @@ private fun HomeTopBar(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = Dimens16)
-            .padding(top = DeviceInfo.screenTopPadding(), bottom = Dimens8),
+            // no gap under it and a smaller one above it on a phone (8 -> 2 dp; owner 2026-12-07: less space above the
+            // streak card and pager, so the menu row is bigger)
+            .padding(top = if (DeviceInfo.isTablet) DeviceInfo.screenTopPadding() else AppDimens.Dimens2),
         contentAlignment = Alignment.Center
     ) {
         // Centre: app title with its tagline and the abacus emoji
@@ -978,13 +980,18 @@ private fun LevelsPager(
             LevelMiniCard(info = levelInfoList[page], onClick = actions[page])
         }
         val dotInk = LocalAbColors.current.textPrimary
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens4), verticalAlignment = Alignment.CenterVertically) {
+        // 3 dp nearer the card, 3 dp further from the row below (owner 2026-12-07); nothing else moves. Same as iOS
+        Row(
+            modifier = Modifier.offset(y = (-3).dp),
+            horizontalArrangement = Arrangement.spacedBy(Dimens4), verticalAlignment = Alignment.CenterVertically,
+        ) {
             repeat(levelInfoList.size) { i ->
                 val selected = pagerState.currentPage == i
+                // short lines, not dots (owner 2026-12-07: they take less height, so the menu row is bigger); same as iOS
                 Box(
                     modifier = Modifier
-                        .size(if (selected) Dimens8 else Dimens6)
-                        .background(dotInk.copy(alpha = if (selected) 0.8f else 0.25f), CircleShape)
+                        .size(width = if (selected) 16.dp else 8.dp, height = 3.dp)
+                        .background(dotInk.copy(alpha = if (selected) 0.8f else 0.25f), RoundedCornerShape(percent = 50))
                 )
             }
         }

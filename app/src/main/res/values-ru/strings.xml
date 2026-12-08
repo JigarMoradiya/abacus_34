@@ -2197,4 +2197,12 @@
     <string name="session_expired">Вы вышли из аккаунта. Войдите снова, чтобы прогресс продолжал сохраняться.</string>
     <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
     <string name="result_not_saved">Результат не сохранился. Проверьте интернет и попробуйте ещё раз.</string>
+    <!-- Delete account request (same texts as iOS) -->
+    <string name="delete_account_link">Удалить аккаунт?</string>
+    <string name="delete_account_alert_title">Удаление аккаунта</string>
+    <string name="delete_account_alert_msg">Вы действительно хотите удалить аккаунт?</string>
+    <string name="delete_account_title">Удалить аккаунт</string>
+    <string name="delete_account_request_title">Запрос на удаление аккаунта!</string>
+    <string name="delete_account_request_msg">Спасибо! Ваш запрос получен. Наша команда скоро свяжется с вами.</string>
+    <string name="delete_account_name_required">Укажите имя.</string>
 </resources>

@@ -2059,4 +2059,12 @@
     <string name="session_expired">로그아웃되었어요. 진도를 계속 저장하려면 다시 로그인해 주세요.</string>
     <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
     <string name="result_not_saved">결과를 저장하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</string>
+    <!-- Delete account request (same texts as iOS) -->
+    <string name="delete_account_link">계정을 삭제할까요?</string>
+    <string name="delete_account_alert_title">계정 삭제 확인</string>
+    <string name="delete_account_alert_msg">정말 계정을 삭제하시겠어요?</string>
+    <string name="delete_account_title">계정 삭제</string>
+    <string name="delete_account_request_title">계정 삭제 요청</string>
+    <string name="delete_account_request_msg">요청이 접수되었습니다. 감사합니다! 곧 담당 팀에서 연락드리겠습니다.</string>
+    <string name="delete_account_name_required">이름을 입력해 주세요.</string>
 </resources>

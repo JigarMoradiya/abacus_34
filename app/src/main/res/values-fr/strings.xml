@@ -2151,4 +2151,12 @@
     <string name="session_expired">Vous avez été déconnecté. Connectez-vous à nouveau pour continuer à enregistrer les progrès.</string>
     <!-- a finished Exam / Exercise / Custom Challenge result could not be sent: the popup offers to try again -->
     <string name="result_not_saved">Votre résultat n’a pas été enregistré. Vérifiez votre connexion Internet et réessayez.</string>
+    <!-- Delete account request (same texts as iOS) -->
+    <string name="delete_account_link">Supprimer le compte ?</string>
+    <string name="delete_account_alert_title">Suppression du compte</string>
+    <string name="delete_account_alert_msg">Voulez-vous vraiment supprimer votre compte ?</string>
+    <string name="delete_account_title">Supprimer le compte</string>
+    <string name="delete_account_request_title">Demande de suppression du compte !</string>
+    <string name="delete_account_request_msg">Merci ! Votre demande a bien été reçue. Notre équipe vous contactera bientôt.</string>
+    <string name="delete_account_name_required">Le nom est obligatoire.</string>
 </resources>
