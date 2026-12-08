@@ -2206,4 +2206,6 @@
     <string name="speed_compare_game">스피드 비교</string>
     <string name="true_false_game">맞을까 틀릴까?</string>
     <string name="home_tag_new">신규</string>
+    <string name="home_tag_fun">재미</string>
+    <string name="home_tag_premium">프리미엄</string>
 </resources>

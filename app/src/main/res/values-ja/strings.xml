@@ -2206,4 +2206,6 @@
     <string name="speed_compare_game">スピード比べ</string>
     <string name="true_false_game">○か×か？</string>
     <string name="home_tag_new">新機能</string>
+    <string name="home_tag_fun">楽しい</string>
+    <string name="home_tag_premium">プレミアム</string>
 </resources>

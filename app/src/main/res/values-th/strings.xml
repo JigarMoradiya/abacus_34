@@ -2206,4 +2206,6 @@
     <string name="speed_compare_game">เปรียบเทียบเร็ว</string>
     <string name="true_false_game">จริงหรือเท็จ?</string>
     <string name="home_tag_new">ใหม่</string>
+    <string name="home_tag_fun">สนุก</string>
+    <string name="home_tag_premium">พรีเมียม</string>
 </resources>

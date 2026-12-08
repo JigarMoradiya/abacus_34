@@ -2258,4 +2258,6 @@
     <string name="speed_compare_game">स्पीड कंपेयर</string>
     <string name="true_false_game">सही या गलत?</string>
     <string name="home_tag_new">नया</string>
+    <string name="home_tag_fun">मज़ेदार</string>
+    <string name="home_tag_premium">प्रीमियम</string>
 </resources>

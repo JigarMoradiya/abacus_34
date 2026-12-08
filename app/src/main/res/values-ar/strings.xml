@@ -2466,4 +2466,6 @@
     <string name="speed_compare_game">المقارنة السريعة</string>
     <string name="true_false_game">صح أم خطأ؟</string>
     <string name="home_tag_new">جديد</string>
+    <string name="home_tag_fun">ممتع</string>
+    <string name="home_tag_premium">Premium</string>
 </resources>
