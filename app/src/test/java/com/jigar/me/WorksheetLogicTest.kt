@@ -297,4 +297,27 @@ class WorksheetLogicTest {
         assertEquals("worksheet_downloads", WorksheetDownloads.KEY)
         assertEquals(com.jigar.me.utils.progress.WorksheetCounts.KEY, WorksheetDownloads.KEY)
     }
+
+    // Home tile (owner 2026-12-08): shown only when the Firebase "display_menu" list names "worksheets" (mirror of iOS)
+    private val liveMenu = listOf("abacus_free_mode", "practice_abacus", "abacus_exercise", "exam", "ccm", "math_game", "purchase_store", "video_tutorial")
+
+    @Test
+    fun homeTileHiddenWhileFirebaseListHasNoWorksheets() {
+        assertEquals(null, com.jigar.me.ui.view.home.screens.worksheets.WorksheetsTile.insertAt(liveMenu, liveMenu))
+    }
+
+    @Test
+    fun homeTileRightAfterCustomChallenge() {
+        assertEquals(5, com.jigar.me.ui.view.home.screens.worksheets.WorksheetsTile.insertAt(liveMenu, liveMenu + "worksheets"))
+    }
+
+    @Test
+    fun homeTileAtTheEndWhenCustomChallengeIsHidden() {
+        assertEquals(2, com.jigar.me.ui.view.home.screens.worksheets.WorksheetsTile.insertAt(listOf("exam", "math_game"), listOf("exam", "math_game", "worksheets")))
+    }
+
+    @Test
+    fun homeTileNotTwiceWhenServerSendsItsOwn() {
+        assertEquals(null, com.jigar.me.ui.view.home.screens.worksheets.WorksheetsTile.insertAt(listOf("exam", "worksheets"), listOf("exam", "worksheets")))
+    }
 }
