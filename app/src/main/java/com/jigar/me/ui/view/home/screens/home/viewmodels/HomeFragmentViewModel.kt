@@ -356,7 +356,7 @@ class HomeFragmentViewModel @Inject constructor(
             val displayMenuList = getDisplayMenuList()
             abacusDataRepository.getLevels(displayMenuList).collect {
                 updateState_ {
-                    copy(menuLevels = withWorksheetsTile(it))
+                    copy(menuLevels = withWorksheetsTile(it, displayMenuList))
                 }
             }
         } catch (e: Exception) {
@@ -367,11 +367,10 @@ class HomeFragmentViewModel @Inject constructor(
     /**
      * Worksheets: the app's own tile, right after Custom Challenge (owner 2026-12-04); no server row needed, and it is
      * skipped when the server already sends one. Not saved in the database: only drawn (icon and words: AbMenuKind.Worksheets).
+     * Shown only when the Firebase "display_menu" list names "worksheets" (owner 2026-12-08: on/off from Firebase like the other tiles).
      */
-    private fun withWorksheetsTile(list: List<com.jigar.me.data.model.dbtable.abacus_all_data.Level>): List<com.jigar.me.data.model.dbtable.abacus_all_data.Level> {
-        if (list.any { it.name == AppConstants.HomeClicks.Menu_Worksheets }) return list
-        val ccm = list.indexOfFirst { it.name == AppConstants.HomeClicks.Menu_CCM }
-        val at = if (ccm >= 0) ccm + 1 else list.size
+    private fun withWorksheetsTile(list: List<com.jigar.me.data.model.dbtable.abacus_all_data.Level>, shown: List<String>): List<com.jigar.me.data.model.dbtable.abacus_all_data.Level> {
+        val at = com.jigar.me.ui.view.home.screens.worksheets.WorksheetsTile.insertAt(list.map { it.name }, shown) ?: return list
         return list.toMutableList().apply {
             add(at, com.jigar.me.data.model.dbtable.abacus_all_data.Level(id = "app_worksheets", name = AppConstants.HomeClicks.Menu_Worksheets, icon = "", tag = ""))
         }
@@ -389,6 +388,7 @@ class HomeFragmentViewModel @Inject constructor(
                 AppConstants.HomeClicks.Menu_Abacus_Exercise,
                 AppConstants.HomeClicks.Menu_Exam,
                 AppConstants.HomeClicks.Menu_CCM,
+                AppConstants.HomeClicks.Menu_Worksheets,
                 AppConstants.HomeClicks.Menu_Math_Game,
                 AppConstants.HomeClicks.Menu_Purchase_Store,
                 AppConstants.HomeClicks.Menu_Settings,
