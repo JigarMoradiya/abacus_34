@@ -37,4 +37,15 @@ class HomeMenuOrderTest {
         assertEquals(listOf("exam", "ccm"), HomeMenuOrder.names(listOf("exam", "exam", "ccm"), server, isDrawn))
 
     @Test fun emptyListShowsNothing() = assertEquals(emptyList<String>(), HomeMenuOrder.names(emptyList(), server, isDrawn))
+
+    // Fixed badges (owner 2026-12-08): set in the app, not from Firebase or the server: Worksheets "New", Free Mode "Beginner".
+    // Other tiles keep the server's tag ("-" or empty = none). `word` gives the text for a string id in the app language.
+    private val word: (Int) -> String = { "<$it>" }
+    @Test fun badgeWorksheetsShowsNew() = assertEquals("<${com.jigar.me.R.string.home_tag_new}>", HomeMenuOrder.tag("worksheets", "", word))
+    @Test fun badgeFreeModeShowsBeginner() = assertEquals("<${com.jigar.me.R.string.beginner}>", HomeMenuOrder.tag("abacus_free_mode", "", word))
+    @Test fun badgeServerCannotHideAFixedBadge() = assertEquals("<${com.jigar.me.R.string.home_tag_new}>", HomeMenuOrder.tag("worksheets", "-", word))
+    @Test fun badgeFixedWinsOverServerTag() = assertEquals("<${com.jigar.me.R.string.beginner}>", HomeMenuOrder.tag("abacus_free_mode", "Hot", word))
+    @Test fun badgeServerTagStillShowsOnItsTile() = assertEquals("Hot", HomeMenuOrder.tag("exam", "Hot", word))
+    @Test fun badgeDashFromServerIsNone() = assertEquals(null, HomeMenuOrder.tag("exam", "-", word))
+    @Test fun badgeNoTagIsNone() = assertEquals(null, HomeMenuOrder.tag("exam", "", word))
 }

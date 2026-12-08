@@ -1,5 +1,6 @@
 package com.jigar.me.ui.view.home.screens.home.components
 
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.dp
@@ -149,11 +150,13 @@ fun HomeMenuItem(
             }
         }
 
-        if (level.tag.isNotEmpty() && !level.tag.startsWith("-")) {
+        val context = LocalContext.current
+        val tag = com.jigar.me.ui.view.home.screens.home.HomeMenuOrder.tag(level.name, level.tag) { context.getString(it) }
+        if (tag != null) {
             HomeTagBadge(
-                text = level.tag,
+                text = tag,
                 size = itemSize,
-                modifier = Modifier.align(Alignment.TopCenter).offset(y = (-4).dp).zIndex(10f)
+                modifier = Modifier.align(Alignment.TopCenter).offset(y = (-8).dp).zIndex(10f)
             )
         }
     }
