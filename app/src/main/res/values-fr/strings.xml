@@ -2309,4 +2309,5 @@
     <string name="play_again">Rejouer</string>
     <string name="speed_compare_game">Comparaison express</string>
     <string name="true_false_game">Vrai ou faux ?</string>
+    <string name="home_tag_new">Nouveau</string>
 </resources>

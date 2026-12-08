@@ -21,4 +21,19 @@ object HomeMenuOrder {
         }
         return out
     }
+
+    /** Fixed badges (owner 2026-12-08), set here in the app, not from Firebase or the server: tile name -> text. */
+    val FIXED_TAGS = mapOf(
+        com.jigar.me.utils.AppConstants.HomeClicks.Menu_Worksheets to com.jigar.me.R.string.home_tag_new,
+        com.jigar.me.utils.AppConstants.HomeClicks.Menu_Abacus_Free_Mode to com.jigar.me.R.string.beginner,
+    )
+
+    /**
+     * The badge on a tile: its fixed badge ([word] gives the text for a string id in the app language), else the server's tag;
+     * "-" or empty = none.
+     */
+    fun tag(name: String, server: String, word: (Int) -> String): String? {
+        FIXED_TAGS[name]?.let { return word(it) }
+        return if (server.isEmpty() || server.startsWith("-")) null else server
+    }
 }
