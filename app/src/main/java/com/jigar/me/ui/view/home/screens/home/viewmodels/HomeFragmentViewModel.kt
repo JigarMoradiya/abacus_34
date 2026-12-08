@@ -356,7 +356,7 @@ class HomeFragmentViewModel @Inject constructor(
             val displayMenuList = getDisplayMenuList()
             abacusDataRepository.getLevels(displayMenuList).collect {
                 updateState_ {
-                    copy(menuLevels = withWorksheetsTile(it, displayMenuList))
+                    copy(menuLevels = homeTiles(it, displayMenuList))
                 }
             }
         } catch (e: Exception) {
@@ -365,15 +365,15 @@ class HomeFragmentViewModel @Inject constructor(
     }
 
     /**
-     * Worksheets: the app's own tile, right after Custom Challenge (owner 2026-12-04); no server row needed, and it is
-     * skipped when the server already sends one. Not saved in the database: only drawn (icon and words: AbMenuKind.Worksheets).
-     * Shown only when the Firebase "display_menu" list names "worksheets" (owner 2026-12-08: on/off from Firebase like the other tiles).
+     * The Home tiles, in the order of the Firebase "display_menu" list (owner 2026-12-08): the server row when there is one (its
+     * id, badge, picture), else the app's own tile (icon and words: AbMenuKind); rule in HomeMenuOrder. App tiles are not saved
+     * in the database: only drawn.
      */
-    private fun withWorksheetsTile(list: List<com.jigar.me.data.model.dbtable.abacus_all_data.Level>, shown: List<String>): List<com.jigar.me.data.model.dbtable.abacus_all_data.Level> {
-        val at = com.jigar.me.ui.view.home.screens.worksheets.WorksheetsTile.insertAt(list.map { it.name }, shown) ?: return list
-        return list.toMutableList().apply {
-            add(at, com.jigar.me.data.model.dbtable.abacus_all_data.Level(id = "app_worksheets", name = AppConstants.HomeClicks.Menu_Worksheets, icon = "", tag = ""))
-        }
+    private fun homeTiles(rows: List<com.jigar.me.data.model.dbtable.abacus_all_data.Level>, shown: List<String>): List<com.jigar.me.data.model.dbtable.abacus_all_data.Level> {
+        val byName = rows.distinctBy { it.name }.associateBy { it.name }
+        return com.jigar.me.ui.view.home.screens.home.HomeMenuOrder.names(shown, rows.map { it.name }) {
+            com.jigar.me.ui.view.ab.AbMenuKind.fromMenuName(it) != null
+        }.map { name -> byName[name] ?: com.jigar.me.data.model.dbtable.abacus_all_data.Level(id = "app_$name", name = name, icon = "", tag = "") }
     }
 
     private fun getDisplayMenuList(): List<String> {
@@ -391,8 +391,6 @@ class HomeFragmentViewModel @Inject constructor(
                 AppConstants.HomeClicks.Menu_Worksheets,
                 AppConstants.HomeClicks.Menu_Math_Game,
                 AppConstants.HomeClicks.Menu_Purchase_Store,
-                AppConstants.HomeClicks.Menu_Settings,
-                AppConstants.HomeClicks.Menu_My_Account,
                 AppConstants.HomeClicks.Menu_Video_Tutorial
             )
         }

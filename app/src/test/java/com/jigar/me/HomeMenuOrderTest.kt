@@ -1,0 +1,40 @@
+package com.jigar.me
+
+import com.jigar.me.ui.view.home.screens.home.HomeMenuOrder
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Test
+
+/** Home tiles follow the Firebase "display_menu" list (owner 2026-12-08). Same cases as iOS Scripts/HomeMenuCheck. */
+class HomeMenuOrderTest {
+    private val drawn = setOf("abacus_free_mode", "practice_abacus", "abacus_exercise", "math_game", "exam", "ccm", "worksheets",
+        "purchase_store", "video_tutorial")
+    private val isDrawn: (String) -> Boolean = { it in drawn }
+    /** What the server sends today, in its own order (Game Zone before Exam). */
+    private val server = listOf("setting", "my_account", "abacus_free_mode", "practice_abacus", "abacus_exercise", "math_game", "exam",
+        "ccm", "purchase_store", "video_tutorial")
+    private val firebase = listOf("abacus_free_mode", "practice_abacus", "abacus_exercise", "exam", "ccm", "worksheets", "math_game",
+        "purchase_store", "video_tutorial")
+
+    @Test fun followsTheFirebaseOrderNotTheServerOrder() = assertEquals(firebase, HomeMenuOrder.names(firebase, server, isDrawn))
+
+    @Test fun aReorderedFirebaseListReordersHome() =
+        assertEquals(listOf("exam", "abacus_free_mode"), HomeMenuOrder.names(listOf("exam", "abacus_free_mode"), server, isDrawn))
+
+    @Test fun noServerRowsEveryDrawnTileButNotPractice() =
+        assertEquals(firebase - "practice_abacus", HomeMenuOrder.names(firebase, emptyList(), isDrawn))
+
+    @Test fun aNameLeftOutOfFirebaseIsHidden() =
+        assertFalse(HomeMenuOrder.names(firebase - "worksheets", server, isDrawn).contains("worksheets"))
+
+    @Test fun anUnknownNameWithNoServerRowIsSkipped() =
+        assertEquals(listOf("exam"), HomeMenuOrder.names(listOf("exam", "new_thing"), server, isDrawn))
+
+    @Test fun aServerRowWithNoAppDrawingStillShows() =
+        assertEquals(listOf("setting", "exam"), HomeMenuOrder.names(listOf("setting", "exam"), server, isDrawn))
+
+    @Test fun aNameTwiceInFirebaseShowsOnce() =
+        assertEquals(listOf("exam", "ccm"), HomeMenuOrder.names(listOf("exam", "exam", "ccm"), server, isDrawn))
+
+    @Test fun emptyListShowsNothing() = assertEquals(emptyList<String>(), HomeMenuOrder.names(emptyList(), server, isDrawn))
+}
