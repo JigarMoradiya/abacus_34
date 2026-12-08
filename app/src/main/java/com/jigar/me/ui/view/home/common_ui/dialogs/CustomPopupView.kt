@@ -100,6 +100,14 @@ fun CustomPopupView(
     theme: PopupTheme = PopupTheme.CLASSIC,
     accent: ButtonType = ButtonType.POSITIVE,
 ) {
+    // Taps in the first moment after the popup appears are the second tap of a double tap: ignored (PopupTapGuard)
+    val shownAt = androidx.compose.runtime.remember { android.os.SystemClock.uptimeMillis() }
+    val onPositiveTapped = onPositiveTapped?.let { tap ->
+        { if (PopupTapGuard.allows(shownAt, android.os.SystemClock.uptimeMillis())) tap() }
+    }
+    val onNegativeTapped = onNegativeTapped?.let { tap ->
+        { if (PopupTapGuard.allows(shownAt, android.os.SystemClock.uptimeMillis())) tap() }
+    }
     // Restyled screens draw every popup in the kit style; the Game Zone is not themed and keeps the originals below.
     if (LocalAbThemed.current) {
         KitPopup(title, description, notes, positiveButtonText, negativeButtonText, onPositiveTapped, onNegativeTapped, icon, theme, accent)
