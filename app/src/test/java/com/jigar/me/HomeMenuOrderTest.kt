@@ -43,7 +43,7 @@ class HomeMenuOrderTest {
     private val word: (Int) -> String = { "<$it>" }
     @Test fun badgeWorksheetsShowsNew() = assertEquals("<${com.jigar.me.R.string.home_tag_new}>", HomeMenuOrder.tag("worksheets", "", word))
     @Test fun badgeFreeModeShowsBeginner() = assertEquals("<${com.jigar.me.R.string.beginner}>", HomeMenuOrder.tag("abacus_free_mode", "", word))
-    @Test fun badgeGameZoneShowsFun() = assertEquals("<${com.jigar.me.R.string.home_tag_fun}>", HomeMenuOrder.tag("math_game", "", word))
+    @Test fun badgeGameZoneHasNone() = assertEquals(null, HomeMenuOrder.tag("math_game", "", word))
     @Test fun badgeStoreShowsPremium() = assertEquals("<${com.jigar.me.R.string.home_tag_premium}>", HomeMenuOrder.tag("purchase_store", "", word))
     @Test fun badgeServerCannotHideAFixedBadge() = assertEquals("<${com.jigar.me.R.string.home_tag_new}>", HomeMenuOrder.tag("worksheets", "-", word))
     @Test fun badgeFixedWinsOverServerTag() = assertEquals("<${com.jigar.me.R.string.beginner}>", HomeMenuOrder.tag("abacus_free_mode", "Hot", word))
