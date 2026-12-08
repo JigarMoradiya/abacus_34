@@ -48,6 +48,7 @@ import com.jigar.me.ui.view.ab.abBlended
 import com.jigar.me.ui.view.ab.abCardEntrance
 import com.jigar.me.ui.view.ab.abDarkened
 import com.jigar.me.ui.view.ab.abSquash
+import com.jigar.me.ui.view.home.common_ui.dialogs.PopupTapGuard
 import com.jigar.me.ui.view.home.screens.activities.ccm.play.viewmodels.CCMPlayUiState
 import com.jigar.me.ui.view.home.screens.activities.rememberEncouragements
 
@@ -61,6 +62,10 @@ fun CCMCompleteBottomSheetCompose(
     onContinue: () -> Unit,
     onClose: () -> Unit
 ) {
+    // the second tap of a double tap on "Check Answer" must not close the card or start a new challenge (PopupTapGuard)
+    val shownAt = remember { android.os.SystemClock.uptimeMillis() }
+    val onClose = { if (PopupTapGuard.allows(shownAt, android.os.SystemClock.uptimeMillis())) onClose() }
+    val onContinue = { if (PopupTapGuard.allows(shownAt, android.os.SystemClock.uptimeMillis())) onContinue() }
     val colors = LocalAbColors.current
     val abScale = LocalAbScale.current
     // a little smaller on a phone, where the screen is short
