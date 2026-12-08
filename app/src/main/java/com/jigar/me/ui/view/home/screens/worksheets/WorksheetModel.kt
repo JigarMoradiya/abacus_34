@@ -391,20 +391,3 @@ object WorksheetFiles {
         return java.io.File(dir, "$name.pdf")
     }
 }
-
-/**
- * The Worksheets tile on Home (owner 2026-12-08): the app draws it itself (no server row), and the Firebase "display_menu" list
- * switches it on and off like the other tiles: it shows only when that list names "worksheets". Same rule on iOS.
- */
-object WorksheetsTile {
-    /**
-     * Where to put the tile among the Home tiles [names], or null to leave it out: not in [shown] (the Firebase list), or the
-     * server already sends its own. Right after Custom Challenge, else at the end.
-     */
-    fun insertAt(names: List<String>, shown: List<String>): Int? {
-        val name = com.jigar.me.utils.AppConstants.HomeClicks.Menu_Worksheets
-        if (name !in shown || name in names) return null
-        val ccm = names.indexOf(com.jigar.me.utils.AppConstants.HomeClicks.Menu_CCM)
-        return if (ccm >= 0) ccm + 1 else names.size
-    }
-}
