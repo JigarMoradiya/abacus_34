@@ -22,6 +22,24 @@ object HomeMenuOrder {
         return out
     }
 
+    /**
+     * The tile names from the Firebase "display_menu" text, a JSON list the owner edits by hand. Empty, null or blank entries
+     * (e.g. from a trailing comma) are dropped; text that is not a list, or a list left empty, gives [fallback] (the app's own
+     * list), so a typing mistake never leaves Home without tiles. iOS gets the same result from its strict reading.
+     */
+    fun shown(raw: String?, fallback: List<String>): List<String> {
+        val names = try {
+            val json = com.google.gson.JsonParser.parseString(raw ?: "")
+            if (!json.isJsonArray) return fallback
+            json.asJsonArray.mapNotNull { item ->
+                if (item.isJsonPrimitive && item.asJsonPrimitive.isString) item.asString.trim().takeIf { it.isNotEmpty() } else null
+            }
+        } catch (e: Exception) {
+            return fallback
+        }
+        return names.ifEmpty { fallback }
+    }
+
     /** Fixed badges (owner 2026-12-08), set here in the app, not from Firebase or the server: tile name -> text. */
     val FIXED_TAGS = mapOf(
         com.jigar.me.utils.AppConstants.HomeClicks.Menu_Worksheets to com.jigar.me.R.string.home_tag_new,
