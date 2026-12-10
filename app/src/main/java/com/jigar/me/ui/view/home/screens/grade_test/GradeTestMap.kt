@@ -229,14 +229,19 @@ private fun GTGradeCard(
             // Coloured header. Every text line is placed by its BASELINE (the line the letters sit on), never by stacking text
             // boxes: Baloo's line box is 1.6x its size while its digits are only 0.62x tall, so stacked boxes left uneven gaps
             // and pushed the number onto the world name (owner 2026-12-10 on the Xiaomi).
+            // Arabic: the whole header is mirrored as on iOS (text on the right; circles, picture and badge on the left). Before,
+            // the world name went right under the picture while the number stayed left.
+            AppDirection {
             Box(Modifier.fillMaxWidth().height(u.d(80f)).background(grade.c())) {
                 // clipped to the coloured header: at night the big circle showed through the dark body below
                 Canvas(Modifier.fillMaxSize().clipToBounds()) {
                     val k = size.width / 206f
-                    drawCircle(Color.White.copy(alpha = 0.12f), 56f * k, Offset(170f * k, 90f * k))
-                    drawCircle(Color.White.copy(alpha = 0.10f), 40f * k, Offset(20f * k, -10f * k))
+                    val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+                    fun x(left: Float, w: Float) = (if (rtl) 206f - left - w else left) * k
+                    drawCircle(Color.White.copy(alpha = 0.12f), 56f * k, Offset(x(170f - 56f, 112f) + 56f * k, 90f * k))
+                    drawCircle(Color.White.copy(alpha = 0.10f), 40f * k, Offset(x(20f - 40f, 80f) + 40f * k, -10f * k))
                     // under the badge, never behind it
-                    inBox(139f * k, 30f * k, 42f * k) { worldIcon(grade.icon, Color.White.copy(alpha = 0.95f)) }
+                    inBox(x(139f, 42f), 30f * k, 42f * k) { worldIcon(grade.icon, Color.White.copy(alpha = 0.95f)) }
                 }
                 val (word, number, suffix) = gradeParts(grade.n)
                 // "Grade" sits on 21, the number on 54 (digits from 29), the world name on 70 (capitals from 63):
@@ -262,6 +267,7 @@ private fun GTGradeCard(
                     }
                 }
                 GTStatusBadge(status, record?.stars, Modifier.align(Alignment.TopEnd).padding(top = u.d(7f), end = u.d(7f)))
+            }
             }
             // Body: fixed baselines again, and the button stands on the bottom edge, so the gap above it can never close.
             AppDirection {
