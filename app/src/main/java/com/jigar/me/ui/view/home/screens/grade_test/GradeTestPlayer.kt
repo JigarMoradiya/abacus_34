@@ -51,6 +51,16 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.mutableFloatStateOf
+import kotlin.math.roundToInt
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.Brush
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -250,19 +260,40 @@ internal fun GradeTestPlayer(
               BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                 val keypadW = minOf(300.dp * s, maxWidth * 0.245f)
                 val questionW = gtQuestionWidth(question, part.spec, maxHeight, s).coerceIn(160.dp * s, maxWidth * 0.42f)
-                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
-                    val panel = @Composable {
+                val gap = 10.dp * s
+                // The abacus is drawn smaller than its slot, so the card is moved to halfway between where the abacus really
+                // ends and the keypad (owner 2026-12-10: "question card keep in center of abacus and keypad"). Only ever to the
+                // left, never past the abacus.
+                var rowLeft by remember { mutableFloatStateOf(0f) }
+                var abacusRight by remember { mutableStateOf<Float?>(null) }
+                val shiftPx = abacusRight?.let { right ->
+                    with(LocalDensity.current) {
+                        val a = right - rowLeft
+                        val k = maxWidth.toPx() - keypadW.toPx()
+                        val w = questionW.toPx()
+                        val now = k - gap.toPx() - w
+                        (a + (k - a - w) / 2f - now).coerceIn(-now, 0f)
+                    }
+                } ?: 0f
+                Row(
+                    Modifier.fillMaxSize().onGloballyPositioned { rowLeft = it.positionInRoot().x },
+                    horizontalArrangement = Arrangement.spacedBy(gap),
+                ) {
+                    val panel = @Composable { shift: Float ->
                         GTQuestionPanel(
                             question, part.spec, phase, typed, flashText, answers[partIndex][qIndex],
                             onNext = { advance() },
-                            modifier = Modifier.width(questionW).fillMaxHeight(),
+                            modifier = Modifier.offset { IntOffset(shift.roundToInt(), 0) }.width(questionW).fillMaxHeight(),
                         )
                     }
                     if (withAbacus) {
-                        GTAbacusPanel(abCalc, rods, part.spec.abacus == GTAbacus.SHOWN, prefs, Modifier.weight(1f).fillMaxHeight())
-                        panel()
+                        GTAbacusPanel(
+                            abCalc, rods, part.spec.abacus == GTAbacus.SHOWN, prefs, Modifier.weight(1f).fillMaxHeight(),
+                            onAbacusRight = { abacusRight = it },
+                        )
+                        panel(shiftPx)
                     } else {
-                        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) { panel() }
+                        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) { panel(0f) }
                     }
                     BoxWithConstraints(Modifier.fillMaxHeight().width(keypadW)) {
                         val disabled = phase != GTPhase.ANSWER
@@ -420,7 +451,14 @@ private fun GTProgressDots(answers: List<String>, current: Int, color: Color, pr
 
 /** The abacus for a visual part: a readout ("735" while the number is shown, "? ? ?" while hidden), Reset, the abacus. */
 @Composable
-private fun GTAbacusPanel(abCalc: AbacusCalculations, rods: Int, shown: Boolean, prefs: com.jigar.me.data.pref.AppPreferencesHelper, modifier: Modifier) {
+private fun GTAbacusPanel(
+    abCalc: AbacusCalculations,
+    rods: Int,
+    shown: Boolean,
+    prefs: com.jigar.me.data.pref.AppPreferencesHelper,
+    modifier: Modifier,
+    onAbacusRight: (Float) -> Unit,
+) {
     val s = LocalAbScale.current.factor
     Column(
         // no card behind the abacus: the world scene shows through, as on iOS (owner 2026-12-10: "remove background")
@@ -444,6 +482,8 @@ private fun GTAbacusPanel(abCalc: AbacusCalculations, rods: Int, shown: Boolean,
         }
         Spacer(Modifier.height(6.dp * s))
         AbFitToSpace(Modifier.fillMaxWidth().weight(1f)) {
+          // its real right edge on screen (after the fit scale), for placing the question card
+          Box(Modifier.onGloballyPositioned { onAbacusRight(it.boundsInRoot().right) }) {
             AbacusWithDecimalCanvas(
                 selectedTheme = AbacusTheme.active(prefs),
                 screenType = AppConstants.AbacusScreen.screenTypeLevel3,
@@ -460,6 +500,7 @@ private fun GTAbacusPanel(abCalc: AbacusCalculations, rods: Int, shown: Boolean,
                 onReset = {},
                 onNext = {},
             )
+          }
         }
     }
 }
@@ -479,8 +520,17 @@ private fun GTQuestionPanel(
     val s = LocalAbScale.current.factor
     val feedback = phase == GTPhase.FEEDBACK
     val right = GradeTestStore.isRight(q, given)
+    val style = spec.kind.style()
     Column(
-        modifier.background(Color.White.copy(alpha = 0.95f), RoundedCornerShape(20.dp * s)).padding(horizontal = 12.dp * s, vertical = 10.dp * s),
+        // In the part's colour (owner 2026-12-10: "plain background not look good"): a chunky coloured rim like the part tiles on
+        // the start screen, and paper that warms from white at the top to the part's tint (numbers stay on light paper).
+        modifier
+            .background(lerp(Color.White, style.color, 0.5f), RoundedCornerShape(22.dp * s))
+            .padding(bottom = 4.dp * s)
+            .background(lerp(Color.White, style.color, 0.28f), RoundedCornerShape(22.dp * s))
+            .padding(3.dp * s)
+            .background(Brush.verticalGradient(listOf(Color.White, style.tint)), RoundedCornerShape(19.dp * s))
+            .padding(horizontal = 12.dp * s, vertical = 10.dp * s),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
@@ -503,14 +553,14 @@ private fun GTQuestionPanel(
                         Text(stringResource(R.string.grade_test_listen), style = abFixedStyle(22f * s, FontWeight.Bold), color = GTInk2)
                     }
                 }
-                spec.kind == GTKind.VISUAL || spec.kind == GTKind.MENTAL -> GTSumColumn(q.numbers, typed, feedback, right, given, h)
+                spec.kind == GTKind.VISUAL || spec.kind == GTKind.MENTAL -> GTSumColumn(q.numbers, typed, feedback, right, given, h, style.color)
                 spec.kind == GTKind.MULDIV -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
                     Text("${q.numbers[0]} ${q.op} ${q.numbers[1]} =", style = abFixedStyle(minOf(46f * s, h.value * 0.28f), tabular = true), color = GTInk, maxLines = 1)
-                    GTAnswerBox(typed, feedback, right, given, minOf(44f * s, h.value * 0.26f))
+                    GTAnswerBox(typed, feedback, right, given, minOf(44f * s, h.value * 0.26f), style.color)
                 }
                 else -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
                     Text("?", style = abFixedStyle(minOf(40f * s, h.value * 0.25f)), color = GTInk2)
-                    GTAnswerBox(typed, feedback, right, given, minOf(44f * s, h.value * 0.26f))
+                    GTAnswerBox(typed, feedback, right, given, minOf(44f * s, h.value * 0.26f), style.color)
                 }
             }
         }
@@ -554,13 +604,14 @@ private fun gtQuestionWidth(q: GTQuestion, spec: GTPartSpec, rowH: Dp, s: Float)
 
 /** The answer under a question: what is typed (or "?"); after a practice answer green (right) or a solid red tile (wrong). */
 @Composable
-private fun GTAnswerBox(typed: String, feedback: Boolean, right: Boolean, given: String, size: Float) {
+private fun GTAnswerBox(typed: String, feedback: Boolean, right: Boolean, given: String, size: Float, accent: Color) {
     val s = LocalAbScale.current.factor
-    val face = when { !feedback -> Color(0xFFF3F4FF); right -> GTGreen; else -> GTRed }
+    // white with a border in the part's colour, so it stands out on the tinted card
+    val face = when { !feedback -> Color.White; right -> GTGreen; else -> GTRed }
     val ink = if (feedback) Color.White else if (typed.isEmpty()) GTInk2.copy(alpha = 0.5f) else GTInk
     Box(
         Modifier.heightIn(min = (size * 1.35f).dp).widthIn(min = (size * 2.4f).dp).background(face, RoundedCornerShape(14.dp * s))
-            .border(2.dp, if (feedback) face else Color(0xFFC9D2FF), RoundedCornerShape(14.dp * s)).padding(horizontal = 14.dp * s),
+            .border(2.dp, if (feedback) face else lerp(Color.White, accent, 0.45f), RoundedCornerShape(14.dp * s)).padding(horizontal = 14.dp * s),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -572,7 +623,7 @@ private fun GTAnswerBox(typed: String, feedback: Boolean, right: Boolean, given:
 
 /** The numbers one under the other, right-aligned, a minus sign on its own row; a line; the answer. Sized to the room. */
 @Composable
-private fun GTSumColumn(numbers: List<Int>, typed: String, feedback: Boolean, right: Boolean, given: String, room: Dp) {
+private fun GTSumColumn(numbers: List<Int>, typed: String, feedback: Boolean, right: Boolean, given: String, room: Dp, accent: Color) {
     val s = LocalAbScale.current.factor
     val lines = numbers.size + 1.8f
     val lineH = minOf(room.value / lines, 46f * s)
@@ -584,7 +635,7 @@ private fun GTSumColumn(numbers: List<Int>, typed: String, feedback: Boolean, ri
                 Text(t, style = abFixedStyle(font, tabular = true), color = GTInk, maxLines = 1, modifier = Modifier.padding(horizontal = 6.dp))
             }
         }
-        Box(Modifier.padding(vertical = (lineH * 0.12f).dp).height(3.dp).width((font * 0.62f * (maxOf(numbers.maxOf { "$it".length }, 2) + 1)).dp).background(GTInk, RoundedCornerShape(2.dp)))
-        GTAnswerBox(typed, feedback, right, given, font * 0.92f)
+        Box(Modifier.padding(vertical = (lineH * 0.12f).dp).height(3.dp).width((font * 0.62f * (maxOf(numbers.maxOf { "$it".length }, 2) + 1)).dp).background(accent, RoundedCornerShape(2.dp)))
+        GTAnswerBox(typed, feedback, right, given, font * 0.92f, accent)
     }
 }

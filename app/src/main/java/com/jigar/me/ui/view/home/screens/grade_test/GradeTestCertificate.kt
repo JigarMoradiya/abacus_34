@@ -662,7 +662,8 @@ private fun GTDesignFrameHeader(onBack: () -> Unit, onEditName: () -> Unit) {
                 AbShrinkText(stringResource(R.string.grade_test_my_certificates), abFixedStyle(19f * s), GTInk, minScale = 0.6f)
             }
             Spacer(Modifier.weight(1f))
-            AbButton(stringResource(R.string.grade_test_edit_name), tone = AbTone.Secondary, size = AbSize.Small, icon = Icons.Rounded.Edit, onClick = onEditName)
+            // Compact: same text size as Small, a lower and narrower button (owner 2026-12-10: "edit name card make smaller")
+            AbButton(stringResource(R.string.grade_test_edit_name), tone = AbTone.Secondary, size = AbSize.Compact, icon = Icons.Rounded.Edit, onClick = onEditName)
         }
     }
 }

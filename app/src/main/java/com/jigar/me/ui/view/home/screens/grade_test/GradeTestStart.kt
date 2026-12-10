@@ -232,8 +232,7 @@ internal fun exampleText(gradeN: Int, partIndex: Int): String {
     val q = GradeTestContent.questions(spec, WorksheetRng(gradeN * 101 + partIndex)).first()
     return when (spec.kind) {
         GTKind.MULDIV -> "${q.numbers[0]} ${q.op} ${q.numbers[1]}"
-        GTKind.FLASH -> q.numbers.take(3).joinToString(" · ") { "${kotlin.math.abs(it)}" }
-        GTKind.LISTEN -> ""
+        GTKind.FLASH, GTKind.LISTEN -> q.numbers.take(3).joinToString(" · ") { "${kotlin.math.abs(it)}" }
         else -> {
             val parts = mutableListOf<String>()
             var len = 0
@@ -252,10 +251,10 @@ private fun digitsText(d: Int): String = if (d == 1) stringResource(R.string.gra
 
 /** "1 digit · 5 rows", "2 digits · 10 numbers", "3×1 · 2÷1". */
 @Composable
-internal fun partDescription(spec: GTPartSpec): String = when (spec.kind) {
-    GTKind.VISUAL, GTKind.MENTAL -> "${digitsText(spec.digits)} · ${stringResource(R.string.grade_test_rows, spec.rows)}"
-    GTKind.FLASH -> "${digitsText(spec.digits)} · ${stringResource(R.string.grade_test_numbers, spec.rows)}"
-    GTKind.LISTEN -> "${digitsText(spec.digits)} · ${stringResource(R.string.grade_test_spoken)}"
+internal fun partDescription(spec: GTPartSpec, sep: String = " · "): String = when (spec.kind) {
+    GTKind.VISUAL, GTKind.MENTAL -> "${digitsText(spec.digits)}$sep${stringResource(R.string.grade_test_rows, spec.rows)}"
+    GTKind.FLASH -> "${digitsText(spec.digits)}$sep${stringResource(R.string.grade_test_numbers, spec.rows)}"
+    GTKind.LISTEN -> "${digitsText(spec.digits)}$sep${stringResource(R.string.grade_test_spoken)}"
     GTKind.MULDIV -> spec.facts.joinToString(" · ") { "${it.a}${if (it.divide) "÷" else "×"}${it.b}" }
 }
 
@@ -310,14 +309,24 @@ private fun GTPartTile(grade: GTGrade, index: Int, spec: GTPartSpec, modifier: M
                             GTGlyph(u.d(13f), u.d(13f), 24f) { partGlyph(spec.kind) }
                         }
                         Spacer(Modifier.width(u.d(4f)))
-                        AbShrinkText(stringResource(style.short), u.text(13f), GTInk, minScale = 0.55f)
+                        AbShrinkText(stringResource(style.short), u.text(12f), GTInk, minScale = 0.55f)
                     }
-                    Text(
-                        partDescription(spec), style = u.text(10.5f, FontWeight.Bold), color = GTInk2, maxLines = 2, textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().height(u.d(25f)),
-                    )
-                    GTExamplePill(example, spec.kind, 11f, 16f)
-                    GTModeChip(spec.abacus, long = false)
+                    // two clean lines ("5 digits" over "10 rows"), a little smaller (owner 2026-12-10: text broke mid-way and
+                    // "Numbers spoken" lost its last word)
+                    // each line on its own, shrinking a little if it is too wide (never wraps, never loses a word)
+                    // (on fixed baselines: Baloo's tall line box pushed the second line under the example pill)
+                    Box(Modifier.fillMaxWidth().height(u.d(24f))) {
+                        val lines = partDescription(spec, sep = "\n").split('\n')
+                        val baselines = if (lines.size == 1) listOf(15f) else listOf(10f, 21f)
+                        lines.take(2).forEachIndexed { i, line ->
+                            AbShrinkText(
+                                line, u.text(9.5f, FontWeight.Bold), GTInk2, Modifier.fillMaxWidth().gtBaseline(u.d(baselines[i])),
+                                minScale = 0.6f, textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                    GTExamplePill(example, spec.kind, 10f, 16f)
+                    GTModeChip(spec.abacus, long = false, small = n > 2)
                 }
             }
         }
@@ -359,20 +368,19 @@ private fun GTExamplePill(text: String, kind: GTKind, size: Float, height: Float
             Modifier.height(u.d(height)).background(Color.White, RoundedCornerShape(u.d(8f))).padding(horizontal = u.d(8f)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // Listen: a speaker, then sample numbers that are spoken (owner 2026-12-10: "Listen…" looked cut off)
             if (kind == GTKind.LISTEN) {
                 GTGlyph(u.d(size), u.d(size), 24f) { speaker(kind.style().color, 1f) }
                 Spacer(Modifier.width(u.d(4f)))
-                AbShrinkText(stringResource(R.string.grade_test_listen), u.text(size), kind.style().color, minScale = 0.6f)
-            } else {
-                AbShrinkText(text, u.text(size), kind.style().color, minScale = 0.6f)
             }
+            AbShrinkText(text, u.text(size), kind.style().color, minScale = 0.6f)
         }
     }
 }
 
 /** The abacus-mode chip: number shown (eye) / hidden (crossed eye) / no abacus / in your head. */
 @Composable
-internal fun GTModeChip(mode: GTAbacus, long: Boolean) {
+internal fun GTModeChip(mode: GTAbacus, long: Boolean, small: Boolean = false) {
     val u = LocalGTUnits.current
     val (ink, bg) = when (mode) {
         GTAbacus.SHOWN -> GTGreenEdge to Color(0xFFE5F8F0)
@@ -394,7 +402,7 @@ internal fun GTModeChip(mode: GTAbacus, long: Boolean) {
             GTGlyph(u.d(11f), u.d(11f), 16f) { eye(ink, off = mode == GTAbacus.HIDDEN) }
             Spacer(Modifier.width(u.d(3f)))
         }
-        AbShrinkText(text, u.text(10.5f), ink, minScale = 0.6f)
+        AbShrinkText(text, u.text(if (small) 9.5f else 10.5f), ink, minScale = 0.6f)
     }
 }
 
