@@ -16,6 +16,9 @@ import com.jigar.me.utils.extensions.mixWith
 // AppThemeAbacus.kt
 object AbacusTheme {
 
+    /** Grade Test's fixed wooden abacus; never stored as a setting and not in the theme picker. */
+    const val GRADE_TEST_WOOD = "poligon_gt_wood"
+
     private fun hex(h: String) = Color("#$h".toColorInt())
 
     /**
@@ -55,6 +58,18 @@ object AbacusTheme {
 
     private fun lightColorPreset(name: String): ColorPresetModel {
         return when (name) {
+
+            // Grade Test's wooden abacus (frame light-to-dark wood)
+            GRADE_TEST_WOOD -> ColorPresetModel(
+                abacusTopGradient = hex("C98545"),
+                abacusCenterGradient = hex("B8702E"),
+                abacusBottomGradient = hex("9A5A22"),
+                buttonColor = hex("8B4F1F"),
+                columnColors = hex("D9A066"),
+                displayBGColor = hex("B8702E"),
+                displayBorderColor = hex("D9A066"),
+                arrowColor = hex("5A3410"),
+            )
 
             // -----------------------
             //  poligon_rainbow

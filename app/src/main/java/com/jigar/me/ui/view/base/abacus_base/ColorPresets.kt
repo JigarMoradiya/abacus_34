@@ -6,6 +6,15 @@ import androidx.core.graphics.toColorInt
 import com.jigar.me.R
 
 object ColorPresets {
+    /**
+     * Grade Test's own wooden abacus ([AbacusTheme.GRADE_TEST_WOOD]; owner 2026-12-10: the same look for every child, not
+     * the theme setting). Indexed from the ones rod leftwards, repeating: beads pink, orange, yellow; rods in the app's
+     * place colours (AbacusPlaceValue: ones orange, tens lime, hundreds green), as the toy frame draws them.
+     */
+    val gradeTestBeads = listOf(Color(0xFFF06292), Color(0xFFFB8C00), Color(0xFFFFB300))
+    val gradeTestRods = listOf(Color(0xFFF57C00), Color(0xFFA4B42B), Color(0xFF388E3C))
+    val gradeTestWood = Color(0xFFB8702E)
+
 
     // Every solid-colour bead theme has a second, Dark-mode palette: the same colour family, but brighter and more
     // luminous so it glows on the navy panel instead of looking like the light one on a dark background.

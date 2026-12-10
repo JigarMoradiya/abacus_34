@@ -492,7 +492,8 @@ private fun GTAbacusPanel(
           // its real right edge on screen (after the fit scale), for placing the question card
           Box(Modifier.onGloballyPositioned { onAbacusRight(it.boundsInRoot().right) }) {
             AbacusWithDecimalCanvas(
-                selectedTheme = AbacusTheme.active(prefs),
+                // always the wooden Grade Test abacus, whatever theme the child picked in Settings (owner 2026-12-10)
+                selectedTheme = AbacusTheme.GRADE_TEST_WOOD,
                 screenType = AppConstants.AbacusScreen.screenTypeLevel3,
                 isBeadSoundOn = prefs.getCustomParamBoolean(AppConstants.Settings.Setting_sound, true),
                 isDisplayCurrentAbacusInput = false,

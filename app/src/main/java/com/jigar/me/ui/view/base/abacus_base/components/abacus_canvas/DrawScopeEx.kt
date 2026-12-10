@@ -73,6 +73,8 @@ fun DrawScope.drawAbacusColumns(
     val isPolygonTheme = selectedTheme.contains("poligon", ignoreCase = true)
     val isRainbow = selectedTheme.equals("poligon_rainbow", ignoreCase = true)
     val isDuoTone = selectedTheme.equals("poligon_duotone", ignoreCase = true)
+    // Grade Test's wooden abacus: beads and rods coloured by rod place (ones, tens, hundreds), a solid wood beam
+    val isGTWood = selectedTheme == AbacusTheme.GRADE_TEST_WOOD
     // Per-bead-position themes: color depends on idx (bead slot within the rod),
     // not on col (rod number) -- every rod shows the same sequence.
     val isCandy = selectedTheme.equals("poligon_candy", ignoreCase = true)
@@ -119,10 +121,12 @@ fun DrawScope.drawAbacusColumns(
             // theme's own fixed (dusty mauve) chrome color instead, same as iOS.
             isRainbow || isHexHorizontal || isRectangleBead || isCircleBead -> ColorPresets.getMixColorListOfPoligon()[col]
             isDuoTone -> ColorPresets.getDuoToneColorList()[col % ColorPresets.getDuoToneColorList().size]
+            isGTWood -> ColorPresets.gradeTestBeads[(numberOfColumns - 1 - col) % ColorPresets.gradeTestBeads.size]
             else -> preset.abacusTopGradient
         }
-        val columnColor = baseColor.mixWith(Color.White, 0.8f)
-        val beamColor = preset.abacusTopGradient.mixWith(Color.White, 0.8f)
+        val columnColor = if (isGTWood) ColorPresets.gradeTestRods[(numberOfColumns - 1 - col) % ColorPresets.gradeTestRods.size]
+            else baseColor.mixWith(Color.White, 0.8f)
+        val beamColor = if (isGTWood) ColorPresets.gradeTestWood else preset.abacusTopGradient.mixWith(Color.White, 0.8f)
 
         val xCenter = geometry.columnCentersX[col]
         val stickWidth = beamH / 2f
@@ -135,6 +139,7 @@ fun DrawScope.drawAbacusColumns(
         val alphaValue = when {
             showHighlighter && currentSpot == 1 -> Dimens1.value
             isCentralColumn -> Dimens1.value
+            isGTWood -> 0.9f
             else -> 0.4f
         }
 

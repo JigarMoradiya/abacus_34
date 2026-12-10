@@ -319,7 +319,7 @@ internal fun GTMiniAbacus(modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val w = size.width
         val h = size.height
-        val rodColors = listOf(Color(0xFF388E3C), Color(0xFFF57C00), Color(0xFFE91E63))
+        val rodColors = listOf(Color(0xFF388E3C), Color(0xFFA4B42B), Color(0xFFF57C00))   // the app's place colours: hundreds, tens, ones
         val beadColors = listOf(Color(0xFFFFC107), Color(0xFFFB8C00), Color(0xFFF48FB1))
         val values = listOf(7, 3, 5)
         val frame = h * 0.05f
