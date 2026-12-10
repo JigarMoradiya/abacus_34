@@ -61,8 +61,11 @@ enum class AbMenuKind(
     Challenge(R.string.menu_challenge_title, R.string.menu_challenge_subtitle, 0xFFE27A, 0xF2A91C),
     /** The app's own tile (no server row), right after Custom Challenge. Indigo (owner 2026-12-04: not parrot green). */
     Worksheets(R.string.ws_title, R.string.ws_menu_subtitle, 0xA9B3FF, 0x5262E0),
-    /** Grade Test (2026-12-09): the app's own tile, shown only when Firebase "display_menu" lists "grade_test". Gold medal. */
-    GradeTest(R.string.grade_test_title, R.string.grade_test_tile_subtitle, 0xFFE27A, 0xE0A800),
+    /**
+     * Grade Test (2026-12-09): the app's own tile, shown only when Firebase "display_menu" lists "grade_test". Magenta, so
+     * every Home tile has its own colour (owner 2026-12-10: gold was the same as Custom Challenge); the gold medal stands out.
+     */
+    GradeTest(R.string.grade_test_title, R.string.grade_test_tile_subtitle, 0xF3A6FF, 0xD946EF),
     Store(R.string.menu_store_title, R.string.menu_store_subtitle, 0xFF9C9C, 0xE04545),
     Video(R.string.menu_video_title, R.string.menu_video_subtitle, 0x7EE3E8, 0x14A5B8);
 
