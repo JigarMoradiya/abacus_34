@@ -1,5 +1,9 @@
 package com.jigar.me.ui.view.home.screens.grade_test
 
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.alpha
+import androidx.compose.runtime.CompositionLocalProvider
 import android.app.Activity
 import android.content.ClipData
 import android.content.ContentValues
@@ -512,14 +516,22 @@ internal fun GTCertificatePopup(
                             AbIconButton(Icons.Rounded.Close, tone = AbTone.Ghost, sound = AbSound.Back) { guard.run(onClose) }
                         }
                         Spacer(Modifier.weight(1f))
-                        AbButton(
-                            stringResource(R.string.grade_test_share), tone = AbTone.Success, size = AbSize.Medium, icon = Icons.Rounded.Share,
-                            fillWidth = true, enabled = image != null,
-                        ) { guard.run { picture?.let(onShare) } }
-                        AbButton(
-                            stringResource(if (saved) R.string.grade_test_saved else R.string.grade_test_save_photos), tone = AbTone.Primary,
-                            size = AbSize.Medium, icon = Icons.Rounded.Download, fillWidth = true, enabled = image != null && !saved,
-                        ) { guard.run { picture?.let { if (onSave(it)) saved = true } } }
+                        // labels shrink to fit (owner 2026-12-10 on the Xiaomi: "Save to photos" was cut to "Save to"; French is longer)
+                        CompositionLocalProvider(LocalGTUnits provides GTUnits(s)) {
+                            val shareOn = image != null
+                            GTChunkyButton(
+                                stringResource(R.string.grade_test_share), GTGreen, GTGreenEdge, Color.White, 42f, 16f,
+                                Modifier.fillMaxWidth().alpha(if (shareOn) 1f else 0.55f), enabled = shareOn, horizontalPadding = 10f,
+                                leading = { Icon(Icons.Rounded.Share, null, Modifier.size(18.dp * s), tint = Color.White) },
+                            ) { guard.run { picture?.let(onShare) } }
+                            val saveOn = image != null && !saved
+                            GTChunkyButton(
+                                stringResource(if (saved) R.string.grade_test_saved else R.string.grade_test_save_photos), GTBlue, GTBlueEdge,
+                                Color.White, 42f, 16f, Modifier.fillMaxWidth().alpha(if (saveOn || saved) 1f else 0.55f), enabled = saveOn,
+                                horizontalPadding = 10f,
+                                leading = { Icon(if (saved) Icons.Rounded.Check else Icons.Rounded.Download, null, Modifier.size(18.dp * s), tint = Color.White) },
+                            ) { guard.run { picture?.let { if (onSave(it)) saved = true } } }
+                        }
                         Spacer(Modifier.weight(1f))
                     }
                 }

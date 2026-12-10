@@ -245,16 +245,26 @@ internal fun GradeTestPlayer(
             Spacer(Modifier.height(8.dp * s))
             // ── abacus | question | keypad ──
             LtrIsland {
-                Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
-                    if (withAbacus) {
-                        GTAbacusPanel(abCalc, rods, part.spec.abacus == GTAbacus.SHOWN, prefs, Modifier.weight(0.92f).fillMaxHeight())
+              // the question card is only as wide as its question, with a minimum (owner 2026-12-10 on the Xiaomi: "center question
+              // card not need more width, set wrap width with some minimum"); the abacus (or empty room) takes the rest
+              BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                val keypadW = minOf(300.dp * s, maxWidth * 0.245f)
+                val questionW = gtQuestionWidth(question, part.spec, maxHeight, s).coerceIn(160.dp * s, maxWidth * 0.42f)
+                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
+                    val panel = @Composable {
+                        GTQuestionPanel(
+                            question, part.spec, phase, typed, flashText, answers[partIndex][qIndex],
+                            onNext = { advance() },
+                            modifier = Modifier.width(questionW).fillMaxHeight(),
+                        )
                     }
-                    GTQuestionPanel(
-                        question, part.spec, phase, typed, flashText, answers[partIndex][qIndex],
-                        onNext = { advance() },
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                    )
-                    BoxWithConstraints(Modifier.fillMaxHeight().widthIn(max = 300.dp * s).weight(0.62f)) {
+                    if (withAbacus) {
+                        GTAbacusPanel(abCalc, rods, part.spec.abacus == GTAbacus.SHOWN, prefs, Modifier.weight(1f).fillMaxHeight())
+                        panel()
+                    } else {
+                        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) { panel() }
+                    }
+                    BoxWithConstraints(Modifier.fillMaxHeight().width(keypadW)) {
                         val disabled = phase != GTPhase.ANSWER
                         L3Numpad(
                             typedValue = if (phase == GTPhase.PRESENT) "" else typed,
@@ -267,6 +277,7 @@ internal fun GradeTestPlayer(
                         if (disabled) Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { })
                     }
                 }
+              }
             }
         }
 
@@ -412,7 +423,8 @@ private fun GTProgressDots(answers: List<String>, current: Int, color: Color, pr
 private fun GTAbacusPanel(abCalc: AbacusCalculations, rods: Int, shown: Boolean, prefs: com.jigar.me.data.pref.AppPreferencesHelper, modifier: Modifier) {
     val s = LocalAbScale.current.factor
     Column(
-        modifier.background(Color.White.copy(alpha = 0.92f), RoundedCornerShape(20.dp * s)).padding(8.dp * s),
+        // no card behind the abacus: the world scene shows through, as on iOS (owner 2026-12-10: "remove background")
+        modifier.padding(8.dp * s),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp * s)) {
@@ -510,6 +522,34 @@ private fun GTQuestionPanel(
             AbButton(stringResource(R.string.grade_test_next_q), Modifier.padding(top = 6.dp * s), tone = AbTone.Primary, size = AbSize.Small) { onNext() }
         }
     }
+}
+
+/**
+ * The width the question card needs for [q] in a row [rowH] tall (the same sizes [GTQuestionPanel] and [GTSumColumn] use):
+ * the widest line plus the card's padding. The caller keeps it between a minimum and a share of the screen.
+ */
+private fun gtQuestionWidth(q: GTQuestion, spec: GTPartSpec, rowH: Dp, s: Float): Dp {
+    val room = rowH.value - 20f * s                      // the card's top and bottom padding
+    val pad = 24f * s + 12f + 16f * s                    // card padding, the text's own padding, a little air
+    val chars: Int
+    val font: Float
+    when (spec.kind) {
+        GTKind.VISUAL, GTKind.MENTAL -> {
+            val lineH = minOf(room / (q.numbers.size + 1.8f), 46f * s)
+            font = lineH * 0.84f
+            chars = maxOf(q.numbers.maxOf { "$it".length }, "${q.answer}".length, 2) + 1
+        }
+        GTKind.MULDIV -> {
+            font = minOf(46f * s, room * 0.28f)
+            chars = "${q.numbers.getOrElse(0) { 0 }} ${q.op} ${q.numbers.getOrElse(1) { 0 }} =".length
+        }
+        GTKind.FLASH -> {
+            font = minOf(110f * s, room * 0.6f)
+            chars = maxOf(q.numbers.maxOf { "${kotlin.math.abs(it)}".length } + 1, 2)
+        }
+        else -> return 160.dp * s
+    }
+    return (font * 0.64f * chars + pad).dp
 }
 
 /** The answer under a question: what is typed (or "?"); after a practice answer green (right) or a solid red tile (wrong). */

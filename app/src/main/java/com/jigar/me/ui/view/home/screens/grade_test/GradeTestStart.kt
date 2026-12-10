@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -38,11 +39,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -115,21 +127,33 @@ internal fun GradeTestStart(
                 // the speech bubble over the girl, bobbing
                 val loop = rememberInfiniteTransition(label = "gtBubble")
                 val bob by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(1300, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "gtBob")
+                // The bubble (owner 2026-12-10): violet, not white; only as wide as its words; a real curved tail that is part of
+                // the bubble's outline (so the shadow follows it), leaning right towards the girl's head. Both lines sit on fixed
+                // baselines, so the font's tall line box adds no gap between them.
+                val bubble1 = stringResource(R.string.grade_test_bubble_1)
+                val bubble2 = stringResource(R.string.grade_test_bubble_2)
+                val bubbleStyle1 = u.text(12f)
+                val bubbleStyle2 = u.text(10.5f, FontWeight.SemiBold)
+                val measurer = rememberTextMeasurer()
+                val wordsW = with(LocalDensity.current) {
+                    maxOf(measurer.measure(bubble1, bubbleStyle1, maxLines = 1).size.width, measurer.measure(bubble2, bubbleStyle2, maxLines = 1).size.width).toDp()
+                }
+                val bubbleW = (wordsW + u.d(22f)).coerceIn(u.d(76f), u.d(124f))
+                val bubbleShape = GTBubbleShape(u.d(13f), u.d(14f), u.d(9f), 0.64f)
                 Box(
                     Modifier
-                        .offset(u.d(22f), u.d(54f))
-                        .width(u.d(124f))
-                        .graphicsLayer { translationY = -4f * u.k * density * bob; rotationZ = -2f + 4f * bob },
+                        .offset(u.d(82f) - bubbleW / 2, u.d(56f))
+                        .size(bubbleW, u.d(41f))
+                        .graphicsLayer { translationY = -4f * u.k * density * bob; rotationZ = -2f + 4f * bob }
+                        .shadow(u.d(4f), bubbleShape)
+                        .background(GTPurple, bubbleShape)
+                        .padding(horizontal = u.d(8f)),
                 ) {
-                    Box(Modifier.offset(u.d(58f), u.d(30f)).size(u.d(14f)).rotate(45f).background(Color.White))
-                    Column(
-                        Modifier.fillMaxWidth().shadow(u.d(4f), RoundedCornerShape(u.d(14f))).background(Color.White, RoundedCornerShape(u.d(14f)))
-                            .padding(horizontal = u.d(8f), vertical = u.d(5f)),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        AbShrinkText(stringResource(R.string.grade_test_bubble_1), u.text(12.5f), GTInk, minScale = 0.6f, textAlign = TextAlign.Center)
-                        AbShrinkText(stringResource(R.string.grade_test_bubble_2), u.text(11f, FontWeight.SemiBold), GTInk2, minScale = 0.6f, textAlign = TextAlign.Center)
-                    }
+                    AbShrinkText(bubble1, bubbleStyle1, Color.White, Modifier.fillMaxWidth().gtBaseline(u.d(14f)), minScale = 0.6f, textAlign = TextAlign.Center)
+                    AbShrinkText(
+                        bubble2, bubbleStyle2, Color.White.copy(alpha = 0.88f),
+                        Modifier.fillMaxWidth().gtBaseline(u.d(26f)), minScale = 0.6f, textAlign = TextAlign.Center,
+                    )
                 }
                 // the girl: her right edge on the card's left edge, her bottom above the card's round corner
                 Image(
@@ -171,13 +195,13 @@ internal fun GradeTestStart(
                     AppDirection {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(u.d(8f), Alignment.End), verticalAlignment = Alignment.Bottom) {
                             GTChunkyButton(
-                                stringResource(R.string.grade_test_practice_first), Color.White, Color(0xFFC9D2FF), GTBlue, 38f, 14f,
+                                stringResource(R.string.grade_test_practice_first), Color.White, Color(0xFFC9D2FF), GTBlue, 33f, 13f,
                                 Modifier.widthIn(max = u.d(170f)), border = Color(0xFFC9D2FF), onClick = onPractice,
                             )
                             GTChunkyButton(
-                                stringResource(R.string.grade_test_lets_go), GTGreen, GTGreenEdge, Color.White, 42f, 18f,
-                                Modifier.widthIn(max = u.d(200f)), corner = 14f, edgeHeight = 5f, shine = true, horizontalPadding = 24f,
-                                leading = { GTGlyph(u.d(15f), u.d(15f), 14f) { play(Color.White) } }, onClick = onGo,
+                                stringResource(R.string.grade_test_lets_go), GTGreen, GTGreenEdge, Color.White, 36f, 16f,
+                                Modifier.widthIn(max = u.d(180f)), corner = 13f, edgeHeight = 4f, shine = true, horizontalPadding = 18f,
+                                leading = { GTGlyph(u.d(13f), u.d(13f), 14f) { play(Color.White) } }, onClick = onGo,
                             )
                         }
                     }
@@ -259,11 +283,22 @@ private fun GTPartTile(grade: GTGrade, index: Int, spec: GTPartSpec, modifier: M
                 GTPartPicture(spec, big, Modifier.width(u.d(if (big) 96f else 70f)).fillMaxHeight())
                 Spacer(Modifier.width(u.d(10f)))
                 AppDirection {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(u.d(2f))) {
-                        AbShrinkText(stringResource(style.name), u.text(if (big) 18f else 15f), GTInk, Modifier.fillMaxWidth(), minScale = 0.6f)
-                        AbShrinkText(partDescription(spec), u.text(12f, FontWeight.Bold), GTInk2, Modifier.fillMaxWidth(), minScale = 0.6f)
-                        GTExamplePill(example, spec.kind, if (big) 15f else 13f, 22f)
-                        GTModeChip(spec.abacus, long = big)
+                    // Fixed line heights (owner 2026-12-10 on the Xiaomi: a big gap under the name pushed the abacus chip out of the
+                    // tile; Android's font line box is taller than iOS's). One part: the chip sits beside the example (lots of room).
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(u.d(if (big) 4f else 2f), Alignment.CenterVertically)) {
+                        GTLine(if (big) 22f else 18f) {
+                            AbShrinkText(stringResource(style.name), u.text(if (big) 18f else 15f), GTInk, it, minScale = 0.6f)
+                        }
+                        GTLine(15f) { AbShrinkText(partDescription(spec), u.text(12f, FontWeight.Bold), GTInk2, it, minScale = 0.6f) }
+                        if (big) {
+                            Row(Modifier.padding(top = u.d(2f)), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u.d(8f))) {
+                                GTExamplePill(example, spec.kind, 15f, 22f)
+                                GTModeChip(spec.abacus, long = true)
+                            }
+                        } else {
+                            GTExamplePill(example, spec.kind, 13f, 20f)
+                            GTModeChip(spec.abacus, long = false)
+                        }
                     }
                 }
             }
@@ -417,5 +452,41 @@ internal fun GTCountdown(grade: GTGrade, onDone: () -> Unit) {
                 Modifier.padding(horizontal = 6.dp * s), minScale = 0.5f, textAlign = TextAlign.Center,
             )
         }
+    }
+}
+
+/**
+ * One text line of a fixed height: the text is measured without a height limit and centred in it, so its (tall) line box never
+ * pushes what is under it and the shrink-to-fit only looks at the width.
+ */
+@Composable
+private fun GTLine(height: Float, content: @Composable (Modifier) -> Unit) {
+    val u = LocalGTUnits.current
+    Box(Modifier.fillMaxWidth().height(u.d(height)), contentAlignment = Alignment.CenterStart) {
+        content(Modifier.fillMaxWidth().wrapContentHeight(Alignment.CenterVertically, unbounded = true))
+    }
+}
+
+/**
+ * A speech bubble outline: a rounded box with a small curved tail under it, [tailAt] (0..1) across, its tip leaning right.
+ * The box takes the height minus [tailH]; the tail fills the rest.
+ */
+private class GTBubbleShape(private val corner: Dp, private val tailW: Dp, private val tailH: Dp, private val tailAt: Float) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline = with(density) {
+        val r = corner.toPx()
+        val tw = tailW.toPx()
+        val th = tailH.toPx()
+        val bodyH = size.height - th
+        val body = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, bodyH, CornerRadius(r))) }
+        val cx = size.width * tailAt
+        val tail = Path().apply {
+            moveTo(cx - tw / 2f, bodyH - r / 2f)
+            lineTo(cx - tw / 2f, bodyH)
+            quadraticTo(cx + tw * 0.05f, bodyH + th * 0.45f, cx + tw * 0.6f, size.height)
+            quadraticTo(cx + tw * 0.4f, bodyH + th * 0.35f, cx + tw / 2f, bodyH)
+            lineTo(cx + tw / 2f, bodyH - r / 2f)
+            close()
+        }
+        Outline.Generic(Path().apply { op(body, tail, PathOperation.Union) })
     }
 }
