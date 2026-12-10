@@ -18,6 +18,7 @@ import androidx.compose.material.icons.rounded.Abc
 import androidx.compose.material.icons.rounded.AccessTimeFilled
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
@@ -92,7 +93,7 @@ fun ReportCard(
             AppConstants.EXAM.type_Exercise,
             AppConstants.EXAM.type_Exam,
             AppConstants.apiParams.answerFormalExam,
-            TYPE_LEVEL3, TYPE_LEVEL4 -> ReportExerciseExamSection(item)
+            TYPE_LEVEL3, TYPE_LEVEL4, TYPE_GRADE -> ReportExerciseExamSection(item)
 
             // a kind of report this list cannot draw: say so instead of leaving the card empty
             else -> ReportDataNotAvailable()
@@ -103,7 +104,9 @@ fun ReportCard(
 // Level 3 (Speed & Anzan) and Level 4 (Times Tables) rounds, from app versions that save them (2026-12)
 private const val TYPE_LEVEL3 = "level3"
 private const val TYPE_LEVEL4 = "level4"
-private fun isLevelRound(type: String?) = type == TYPE_LEVEL3 || type == TYPE_LEVEL4
+// Grade Test attempts (type "grade", level "1".."10", label "pass" / "fail"), shown when the app asks with_grades=1 (2026-12-09)
+private const val TYPE_GRADE = "grade"
+private fun isLevelRound(type: String?) = type == TYPE_LEVEL3 || type == TYPE_LEVEL4 || type == TYPE_GRADE
 
 private fun reportTone(type: String?): Color = when (type) {
     // dark teal, the same as the report (red means "wrong")
@@ -112,6 +115,7 @@ private fun reportTone(type: String?): Color = when (type) {
     AppConstants.EXAM.type_CCM -> AbColors.Light.brandSecondary
     TYPE_LEVEL3 -> AbColors.Light.accentPink
     TYPE_LEVEL4 -> AbColors.Light.accentOrange
+    TYPE_GRADE -> Color(0xFFE0A800)
     else -> AbColors.Light.accentPurple
 }
 
@@ -121,6 +125,7 @@ private fun reportIcon(type: String?): ImageVector = when (type) {
     AppConstants.EXAM.type_CCM -> Icons.Rounded.Tune
     TYPE_LEVEL3 -> Icons.Rounded.Psychology
     TYPE_LEVEL4 -> Icons.Rounded.Close
+    TYPE_GRADE -> Icons.Rounded.EmojiEvents
     else -> Icons.Rounded.School
 }
 
@@ -160,6 +165,7 @@ private fun ReportHeaderRow(
         AppConstants.EXAM.type_Exam -> R.string.exam
         TYPE_LEVEL3 -> R.string.level_name_speed_anzan
         TYPE_LEVEL4 -> R.string.level_name_times_tables
+        TYPE_GRADE -> R.string.grade_test_title
         else -> null
     }
     val title = titleRes?.let { stringResource(it) } ?: ""
@@ -251,9 +257,10 @@ private fun ReportExerciseExamSection(item: AllExamData) {
             AppConstants.apiParams.answerFormalExam -> {
                 ReportLine(stringResource(R.string.level_of_set), item.level ?: "")
             }
-            TYPE_LEVEL3, TYPE_LEVEL4 -> {
+            TYPE_LEVEL3, TYPE_LEVEL4, TYPE_GRADE -> {
                 Text(
-                    text = levelRoundText(item.label, item.level),
+                    text = if (item.type == TYPE_GRADE) com.jigar.me.ui.view.home.screens.grade_test.gradeRoundText(item.level, item.label)
+                    else levelRoundText(item.label, item.level),
                     style = AbTypography.fixed(15f * s, FontWeight.ExtraBold),
                     color = LocalAbColors.current.textPrimary
                 )

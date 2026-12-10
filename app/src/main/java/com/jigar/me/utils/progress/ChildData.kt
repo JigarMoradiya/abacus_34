@@ -254,8 +254,11 @@ object ChildRestore {
 
 /** The server's answer to GET student/progress: `{ status, data: { progress: {...} | null } }`. */
 sealed class SavedProgress {
-    /** the saved progress, or null when the student has nothing saved yet */
-    data class Saved(val progress: JsonObject?) : SavedProgress()
+    /**
+     * the saved progress, or null when the student has nothing saved yet. [grades]: the Grade Test passes (`data.grades`, next
+     * to `progress`), null when the server did not send the key (an older server): then the phone's passes stay as they are.
+     */
+    data class Saved(val progress: JsonObject?, val grades: com.google.gson.JsonElement? = null) : SavedProgress()
     /** a server from before this address (its plain "Cannot GET" 404 page): nothing to bring back, sending goes on */
     object Unavailable : SavedProgress()
     /** no internet, a server error or a refused answer: tried again before the next send */
@@ -264,7 +267,9 @@ sealed class SavedProgress {
     companion object {
         fun from(answer: Resource<MainAPIResponse>): SavedProgress = when (answer) {
             is Resource.Success ->
-                if (answer.value.status == AppConstants.APIStatus.SUCCESS) Saved(answer.value.data?.child("progress")) else Failed
+                if (answer.value.status == AppConstants.APIStatus.SUCCESS) {
+                    Saved(answer.value.data?.child("progress"), answer.value.data?.get("grades")?.takeIf { it.isJsonArray })
+                } else Failed
             // the old server's "Cannot GET" page: not our JSON, so the network layer reports it as its own CLIENT_SERVER answer
             // and keeps the 404 (RemoteDataSource.unreadableReply); a 404 with none of our codes counts the same
             is Resource.Failure ->

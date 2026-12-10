@@ -41,7 +41,8 @@ object ProgressThrottle {
     }
 }
 
-data class RoundQuestion(val que: String, val user_answer: String, val is_correct: Boolean, val index: Int)
+/** [part]: the Grade Test part ("visual", "mental", "muldiv", "flash", "listen"); null (left out of the JSON) for every other round. */
+data class RoundQuestion(val que: String, val user_answer: String, val is_correct: Boolean, val index: Int, val part: String? = null)
 
 /** One finished Level 3 / Level 4 round (type "level3" / "level4", label = the mode, level = the settings text). */
 data class LevelRound(
@@ -64,7 +65,11 @@ data class LevelRound(
         )
         level?.let { out["level"] = it }
         questions?.let { list ->
-            out["questions"] = list.map { mapOf("que" to it.que, "user_answer" to it.user_answer, "is_correct" to it.is_correct, "index" to it.index) }
+            out["questions"] = list.map { q ->
+                val m = linkedMapOf<String, Any>("que" to q.que, "user_answer" to q.user_answer, "is_correct" to q.is_correct, "index" to q.index)
+                q.part?.let { m["part"] = it }   // Grade Test only: Level 3 / 4 questions stay exactly as before
+                m
+            }
         }
         return out
     }
@@ -132,6 +137,7 @@ object RoundQueue {
                     qs.add(JsonObject().apply {
                         addProperty("que", q.que); addProperty("user_answer", q.user_answer)
                         addProperty("is_correct", q.is_correct); addProperty("index", q.index)
+                        q.part?.let { addProperty("part", it) }
                     })
                 }
                 item.add("questions", qs)
@@ -157,7 +163,7 @@ object RoundQueue {
                 level = o.str("level"),
                 questions = o.get("questions")?.takeIf { it.isJsonArray }?.asJsonArray?.mapNotNull { qe ->
                     val q = qe.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
-                    RoundQuestion(q.str("que") ?: "", q.str("user_answer") ?: "", q.bool("is_correct"), q.int("index"))
+                    RoundQuestion(q.str("que") ?: "", q.str("user_answer") ?: "", q.bool("is_correct"), q.int("index"), q.str("part"))
                 },
                 no_of_questions = o.int("no_of_questions"),
                 no_of_right_answers = o.int("no_of_right_answers"),

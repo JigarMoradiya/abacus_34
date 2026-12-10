@@ -236,9 +236,13 @@ class ProgressSyncManager @Inject constructor(
             when (saved) {
                 SavedProgress.Failed -> return@withLock false
                 SavedProgress.Unavailable -> Unit
-                is SavedProgress.Saved -> saved.progress?.let {
-                    ChildRestore.apply(it, PrefsChildStore(prefs), StreakManager.today(), AppConstants.Streak.milestones,
-                        ProgressSummary.playedNames(), ZoneBuddy.all.map { buddy -> buddy.emoji })
+                is SavedProgress.Saved -> {
+                    saved.progress?.let {
+                        ChildRestore.apply(it, PrefsChildStore(prefs), StreakManager.today(), AppConstants.Streak.milestones,
+                            ProgressSummary.playedNames(), ZoneBuddy.all.map { buddy -> buddy.emoji })
+                    }
+                    // Grade Test passes (best pass per grade): merged, the better one kept
+                    saved.grades?.let { com.jigar.me.ui.view.home.screens.grade_test.GradeTestStore.mergeRestored(prefs, it) }
                 }
             }
             // what this child had not sent when their login expired comes back too (kept for another child: deleted)

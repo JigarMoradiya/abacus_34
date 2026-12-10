@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessTimeFilled
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Tune
@@ -40,6 +41,7 @@ val ReportActivity.titleRes: Int
         ReportActivity.PRACTICE -> R.string.menu_practice_title
         ReportActivity.LEVEL3 -> R.string.level_name_speed_anzan
         ReportActivity.LEVEL4 -> R.string.level_name_times_tables
+        ReportActivity.GRADE -> R.string.grade_test_title
     }
 
 /** The History card tone of this kind of result (the same colour everywhere in the report). */
@@ -52,6 +54,7 @@ val ReportActivity.tone: Color
         ReportActivity.PRACTICE -> AbColors.Light.accentPurple
         ReportActivity.LEVEL3 -> AbColors.Light.accentPink
         ReportActivity.LEVEL4 -> AbColors.Light.accentOrange
+        ReportActivity.GRADE -> Color(0xFFE0A800)   // gold, the Grade Test tile
     }
 
 /** The History card icon of this kind of result. */
@@ -63,6 +66,7 @@ val ReportActivity.icon: ImageVector
         ReportActivity.PRACTICE -> Icons.Rounded.School
         ReportActivity.LEVEL3 -> Icons.Rounded.Psychology
         ReportActivity.LEVEL4 -> Icons.Rounded.Close
+        ReportActivity.GRADE -> Icons.Rounded.EmojiEvents
     }
 
 object ReportNames {
@@ -111,6 +115,7 @@ object ReportNames {
         ReportActivity.EXERCISE -> exerciseCategoryText(row.name)
         ReportActivity.PRACTICE -> practiceText(row.name.orEmpty())
         ReportActivity.LEVEL3, ReportActivity.LEVEL4 -> levelRoundText(row.mode, row.level)
+        ReportActivity.GRADE -> com.jigar.me.ui.view.home.screens.grade_test.gradeRoundText(row.level ?: row.name, null)
         else -> row.name.orEmpty()
     }
 

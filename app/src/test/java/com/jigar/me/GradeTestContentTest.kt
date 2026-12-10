@@ -10,6 +10,10 @@ import com.jigar.me.ui.view.home.screens.grade_test.GTRecord
 import com.jigar.me.ui.view.home.screens.grade_test.GTScore
 import com.jigar.me.ui.view.home.screens.grade_test.GTStatus
 import com.jigar.me.ui.view.home.screens.grade_test.GradeTestContent
+import com.jigar.me.ui.view.home.screens.grade_test.GradeTestStore
+import com.jigar.me.utils.progress.LevelRound
+import com.jigar.me.utils.progress.RoundQuestion
+import com.jigar.me.utils.progress.RoundQueue
 import com.jigar.me.ui.view.home.screens.worksheets.WorksheetGen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -290,5 +294,36 @@ class GradeTestContentTest {
         File(listOf("src/main/res", "app/src/main/res").first { File(it).exists() }).listFiles()!!
             .filter { it.name.startsWith("values") && File(it, "strings.xml").exists() && File(it, "strings.xml").readText().contains("grade_test_grade_n") }
             .forEach { assertTrue(it.name, gradeFormat(it.name).contains("%d")) }
+    }
+
+    @Test
+    fun roundQuestionsCarryThePartOnlyForGrades() {
+        // a Level 3 question keeps its old JSON (no "part"); a grade question gets it, and the phone queue keeps it
+        val old = RoundQuestion("3+4", "7", true, 1)
+        val grade = RoundQuestion("47×6", "282", true, 1, "muldiv")
+        fun round(q: RoundQuestion) = LevelRound("ID", "s1", "grade", "pass", "3", listOf(q), 1, 1, 9, "2026-12-09T10:00:00.000Z")
+        @Suppress("UNCHECKED_CAST")
+        fun first(r: LevelRound) = (r.body()["questions"] as List<Map<String, Any>>).first()
+        assertEquals(setOf("que", "user_answer", "is_correct", "index"), first(round(old)).keys)
+        assertEquals("muldiv", first(round(grade))["part"])
+        val back = RoundQueue.decode(RoundQueue.encode(listOf(round(grade), round(old))))
+        assertEquals("muldiv", back[0].questions!!.first().part)
+        assertNull(back[1].questions!!.first().part)
+        assertFalse(RoundQueue.encode(listOf(round(old))).contains("part"))
+    }
+
+    @Test
+    fun gradeRoundQuestionsFromAnAttempt() {
+        val parts = GradeTestContent.generate(4, 11)
+        val answers = parts.map { p -> p.questions.mapIndexed { i, q -> if (i == 0) "" else "${q.answer}" } }
+        val qs = GradeTestStore.roundQuestions(parts, answers)
+        assertEquals(parts.sumOf { it.questions.size }, qs.size)
+        assertEquals(parts.map { it.spec.kind.id }.toSet(), qs.mapNotNull { it.part }.toSet())
+        // not answered in time = wrong, the rest right; indexes count through the whole test from 1
+        assertEquals(parts.size, qs.count { !it.is_correct })
+        assertEquals((1..qs.size).toList(), qs.map { it.index })
+        val scores = GradeTestStore.scores(parts, answers)
+        assertTrue(scores.all { it.right == it.total - 1 })
+        assertTrue(GradeTestContent.isPass(scores))
     }
 }

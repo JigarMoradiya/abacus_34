@@ -153,6 +153,7 @@ fun ExerciseExamCompleteResultDialog(
                         // Level 3 / Level 4 rounds (History only): the level's name
                         "level3" -> stringResource(R.string.level_name_speed_anzan)
                         "level4" -> stringResource(R.string.level_name_times_tables)
+                        "grade" -> stringResource(R.string.grade_test_title)
                         else -> {
                             ""
                         }
@@ -197,7 +198,7 @@ fun ExerciseExamCompleteResultDialog(
                                             timeLabel = R.string.TotalTakeTime
                                             timeValue = (request.total_time_taken?:0).secToCountDown()+" / "+(request.allowed_max_time?:0).secToCountDown()
                                         }
-                                        AppConstants.EXAM.type_Exam, AppConstants.apiParams.answerFormalExam, "level3", "level4" -> {
+                                        AppConstants.EXAM.type_Exam, AppConstants.apiParams.answerFormalExam, "level3", "level4", "grade" -> {
                                             timeLabel = R.string.TotalTime
                                             timeValue = (request.total_time_taken?:0).secToTimeFormat()
                                         }

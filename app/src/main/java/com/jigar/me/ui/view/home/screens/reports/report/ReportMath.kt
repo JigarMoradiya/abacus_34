@@ -20,7 +20,7 @@ import kotlin.math.roundToInt
 
 /** The activities a parent sees, one row each (older result names merged). */
 enum class ReportActivity {
-    EXAM, EXERCISE, CCM, PRACTICE, LEVEL3, LEVEL4;
+    EXAM, EXERCISE, CCM, PRACTICE, LEVEL3, LEVEL4, GRADE;
 
     companion object {
         fun from(type: String?): ReportActivity? = when (type?.lowercase(Locale.ROOT)) {
@@ -30,6 +30,7 @@ enum class ReportActivity {
             "formal_answer", "final_answer", "step_by_step_answer" -> PRACTICE
             "level3" -> LEVEL3
             "level4" -> LEVEL4
+            "grade" -> GRADE   // Grade Test (2026-12-09)
             else -> null
         }
     }
