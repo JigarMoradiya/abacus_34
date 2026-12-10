@@ -43,6 +43,7 @@ object HomeMenuOrder {
     /** Fixed badges (owner 2026-12-08), set here in the app, not from Firebase or the server: tile name -> text. */
     val FIXED_TAGS = mapOf(
         com.jigar.me.utils.AppConstants.HomeClicks.Menu_Worksheets to com.jigar.me.R.string.home_tag_new,
+        com.jigar.me.utils.AppConstants.HomeClicks.Menu_Grade_Test to com.jigar.me.R.string.home_tag_new,
         com.jigar.me.utils.AppConstants.HomeClicks.Menu_Abacus_Free_Mode to com.jigar.me.R.string.beginner,
         com.jigar.me.utils.AppConstants.HomeClicks.Menu_Purchase_Store to com.jigar.me.R.string.home_tag_premium,
     )

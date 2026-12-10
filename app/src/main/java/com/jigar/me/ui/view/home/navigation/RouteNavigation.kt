@@ -159,6 +159,8 @@ sealed class RouteNavigation(val route: String) {
 
     /** Worksheets: the 3 cards, then one card's maker ([card] = WSCard.raw: addSub, multiply, divide). */
     object WorksheetsHome : RouteNavigation("WorksheetsHome")
+    /** Grade Test: the grade map and everything in it (start, test, result, certificate) as one screen. */
+    object GradeTest : RouteNavigation("GradeTest")
     object WorksheetMaker : RouteNavigation("WorksheetMaker/{card}") {
         fun create(card: String): String = "WorksheetMaker/$card"
     }

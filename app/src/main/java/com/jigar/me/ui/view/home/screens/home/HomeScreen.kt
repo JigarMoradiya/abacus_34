@@ -219,6 +219,7 @@ fun HomeScreen(
     onNavigateToLevel3: () -> Unit,
     onNavigateToLevel4: () -> Unit,
     onNavigateToWorksheets: () -> Unit = {},
+    onNavigateToGradeTest: () -> Unit = {},
 ) {
     val viewModel: HomeFragmentViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -276,6 +277,7 @@ fun HomeScreen(
             AppConstants.HomeClicks.Menu_Exam             -> onNavigateToExamHome()
             AppConstants.HomeClicks.Menu_CCM              -> onNavigateToCCMHome()
             AppConstants.HomeClicks.Menu_Worksheets       -> onNavigateToWorksheets()
+            AppConstants.HomeClicks.Menu_Grade_Test       -> onNavigateToGradeTest()
             AppConstants.HomeClicks.Menu_Purchase_Store   -> onNavigateToPurchase()
             AppConstants.HomeClicks.Menu_Video_Tutorial   -> onNavigateToYoutubeVideo()
         }

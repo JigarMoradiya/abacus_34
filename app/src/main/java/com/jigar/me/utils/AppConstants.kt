@@ -160,6 +160,8 @@ object AppConstants {
             const val Menu_CCM = "ccm"
             /** The app's own Home tile (no server row), right after Custom Challenge. */
             const val Menu_Worksheets = "worksheets"
+            /** Grade Test: the app's own Home tile; shows only when Firebase "display_menu" lists it (not in any fallback list). */
+            const val Menu_Grade_Test = "grade_test"
             const val Menu_Video_Tutorial = "video_tutorial"
             const val Menu_Purchase_Store = "purchase_store"
             const val Menu_Settings = "setting"

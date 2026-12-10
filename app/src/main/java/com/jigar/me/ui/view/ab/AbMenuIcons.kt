@@ -61,6 +61,8 @@ enum class AbMenuKind(
     Challenge(R.string.menu_challenge_title, R.string.menu_challenge_subtitle, 0xFFE27A, 0xF2A91C),
     /** The app's own tile (no server row), right after Custom Challenge. Indigo (owner 2026-12-04: not parrot green). */
     Worksheets(R.string.ws_title, R.string.ws_menu_subtitle, 0xA9B3FF, 0x5262E0),
+    /** Grade Test (2026-12-09): the app's own tile, shown only when Firebase "display_menu" lists "grade_test". Gold medal. */
+    GradeTest(R.string.grade_test_title, R.string.grade_test_tile_subtitle, 0xFFE27A, 0xE0A800),
     Store(R.string.menu_store_title, R.string.menu_store_subtitle, 0xFF9C9C, 0xE04545),
     Video(R.string.menu_video_title, R.string.menu_video_subtitle, 0x7EE3E8, 0x14A5B8);
 
@@ -78,6 +80,7 @@ enum class AbMenuKind(
             AppConstants.HomeClicks.Menu_Exam -> Exam
             AppConstants.HomeClicks.Menu_CCM -> Challenge
             AppConstants.HomeClicks.Menu_Worksheets -> Worksheets
+            AppConstants.HomeClicks.Menu_Grade_Test -> GradeTest
             AppConstants.HomeClicks.Menu_Purchase_Store -> Store
             AppConstants.HomeClicks.Menu_Video_Tutorial -> Video
             else -> null
@@ -111,6 +114,7 @@ private fun AbMenuIconCanvas(kind: AbMenuKind, modifier: Modifier, silhouette: B
             AbMenuKind.Exam -> pen.examPaper()
             AbMenuKind.Challenge -> pen.sliders()
             AbMenuKind.Worksheets -> pen.printer()
+            AbMenuKind.GradeTest -> pen.medal()
             AbMenuKind.Store -> pen.shoppingBag()
             AbMenuKind.Video -> pen.television()
         }
@@ -315,6 +319,26 @@ internal class IconPen(
         }
         twinkle(90f, 12f, 8f)
         twinkle(10f, 88f, 5.5f)
+    }
+
+    /** Grade Test: a gold medal on a blue and pink ribbon, a star in the middle (the mockup's medal, drawn in the tile style). */
+    fun medal() {
+        groundShadow(50f, 92f, 30f)
+        // the two ribbon tails behind the medal
+        sticker(poly(30f to 6f, 46f to 6f, 58f to 44f, 42f to 44f), h(0x3F5CE0), lw = 2.4f, gloss = false)
+        sticker(poly(70f to 6f, 54f to 6f, 42f to 44f, 58f to 44f), h(0xF5538A), lw = 2.4f, gloss = false)
+        // the medal: gold disc, a lighter inner disc, a star
+        sticker(circle(50f, 62f, 27f), h(0xFFC53D), lw = 3f, outline = h(0xC98A00))
+        flat(circle(50f, 62f, 19f), h(0xFFD966))
+        strokePath(circle(50f, 62f, 19f), h(0xE0A800), 1.6f)
+        val star = poly((0 until 10).map { i ->
+            val r = if (i % 2 == 0) 13f else 5.6f
+            val a = Math.toRadians(-90.0 + i * 36.0)
+            (50f + r * kotlin.math.cos(a).toFloat()) to (63f + r * kotlin.math.sin(a).toFloat())
+        })
+        sticker(star, h(0xFFF3A0), lw = 1.6f, outline = h(0xC98A00), gloss = false)
+        twinkle(84f, 30f, 8f)
+        twinkle(16f, 80f, 5.5f)
     }
 
     /** Practice: a notebook with a sum on it and a pencil. */
