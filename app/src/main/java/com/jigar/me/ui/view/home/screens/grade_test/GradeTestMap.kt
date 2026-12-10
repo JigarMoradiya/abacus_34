@@ -108,9 +108,13 @@ internal fun GradeTestMap(
                 }
                 // arrows on the outer edge of the side cards (centre 313 ± 196, 0.8 of 206 wide): 6 units over the card, its text
                 // starts 9.6 in (owner 2026-12-10: "keep minor over the card, so text content not overlay"); same as iOS
+                // In their own box: LtrIsland only sets the direction INSIDE a layout, and the frame that placed the arrows directly was
+                // still right-to-left in Arabic (one arrow at the right edge pointing left, the other off screen).
                 val side = 196f + 103f * 0.8f - 6f
-                if (selected > 1) GTArrow(left = true, Modifier.offset(u.d(313f - side - 36f), u.d(132f))) { onSelect(selected - 1) }
-                if (selected < GradeTestContent.GRADES) GTArrow(left = false, Modifier.offset(u.d(313f + side), u.d(132f))) { onSelect(selected + 1) }
+                Box(Modifier.fillMaxSize()) {
+                    if (selected > 1) GTArrow(left = true, Modifier.offset(u.d(313f - side - 36f), u.d(132f))) { onSelect(selected - 1) }
+                    if (selected < GradeTestContent.GRADES) GTArrow(left = false, Modifier.offset(u.d(313f + side), u.d(132f))) { onSelect(selected + 1) }
+                }
                 // dots
                 Row(
                     Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(bottom = u.d(9f)),
