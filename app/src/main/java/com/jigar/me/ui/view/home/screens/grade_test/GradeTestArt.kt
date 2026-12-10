@@ -329,7 +329,6 @@ internal fun GTMiniAbacus(modifier: Modifier = Modifier) {
         val bottom = h - frame
         val slot = (bottom - top) / 7.6f
         val beamY = top + slot * 2f
-        drawRect(Color(0xFFB8702E), Offset(0f, beamY), Size(w, slot * 0.6f))
         val lowerTop = beamY + slot * 0.6f
         for (i in 0 until 3) {
             val cx = w * (i + 0.5f) / 3f
@@ -351,5 +350,7 @@ internal fun GTMiniAbacus(modifier: Modifier = Modifier) {
             val up = v % 5
             for (j in 0 until 4) bead(if (j < up) lowerTop + j * slot else bottom - (4 - j) * slot, active = j < up)
         }
+        // the beam last, so the rods pass behind it as on a real abacus (owner 2026-12-10: rods were drawn over the beam)
+        drawRect(Color(0xFFB8702E), Offset(0f, beamY), Size(w, slot * 0.6f))
     }
 }
