@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -76,7 +77,7 @@ internal fun GradeTestMap(
     onLockedTap: (Int) -> Unit,
 ) {
     val grade = GradeTestContent.grade(selected)
-    Box(Modifier.fillMaxSize()) {
+    GTPaletteFor(grade) { Box(Modifier.fillMaxSize()) {
         GTScene(grade)
         GTDesignFrame(Modifier.fillMaxSize()) {
             val u = LocalGTUnits.current
@@ -122,44 +123,31 @@ internal fun GradeTestMap(
                         Box(
                             Modifier
                                 .size(w, u.d(9f))
-                                .border(u.d(1.5f), if (on) GTInk else GTInk.copy(alpha = 0.18f), RoundedCornerShape(50))
+                                .border(u.d(1.5f), if (on) LocalGTPalette.current.ink else LocalGTPalette.current.ink.copy(alpha = 0.25f), RoundedCornerShape(50))
                                 .background(face, RoundedCornerShape(50))
                                 .clickable(remember { MutableInteractionSource() }, null) { onSelect(g.n) },
                         )
                     }
                 }
             }
-            // header: follows the app language (back on the right in Arabic)
-            AppDirection {
-                Row(
-                    Modifier.fillMaxWidth().padding(start = u.d(12f), end = u.d(12f), top = u.d(10f)),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(u.d(8f)),
-                ) {
-                    GTBackPill(onBack)
-                    GTPillRow(u, Modifier, 34f) {
-                        Spacer(Modifier.width(u.d(10f)))
-                        GTGlyph(u.d(20f), u.d(22f), 24f) { medal() }
-                        Spacer(Modifier.width(u.d(6f)))
-                        AbShrinkText(stringResource(R.string.grade_test_title), u.text(19f), GTInk, Modifier.widthIn(max = u.d(220f)), minScale = 0.6f)
-                        Spacer(Modifier.width(u.d(14f)))
-                    }
-                    Spacer(Modifier.weight(1f))
+        }
+        // header: where every screen of the app has it (outside the mockup frame)
+        GTHeader(stringResource(R.string.grade_test_title), onBack) {
+            val u = LocalGTUnits.current
                     Box {
-                        GTPillRow(u, Modifier.abSquash(cornerRadius = 50.dp, edgeHeight = 0.dp, onClick = onCertificates), 34f) {
+                        GTPillRow(u, Modifier.abSquash(cornerRadius = 50.dp, edgeHeight = 0.dp, onClick = onCertificates), 40f) {
                             Spacer(Modifier.width(u.d(12f)))
-                            GTGlyph(u.d(18f), u.d(16f), 18f) { certIcon() }
+                            GTGlyph(u.d(20f), u.d(18f), 18f) { certIcon() }
                             Spacer(Modifier.width(u.d(6f)))
-                            AbShrinkText(stringResource(R.string.grade_test_my_certificates), u.text(13f), GTInk, Modifier.widthIn(max = u.d(150f)), minScale = 0.6f)
+                            AbShrinkText(stringResource(R.string.grade_test_my_certificates), u.text(15f), LocalGTPalette.current.ink, Modifier.widthIn(max = u.d(150f)), minScale = 0.6f)
                             Spacer(Modifier.width(u.d(12f)))
                         }
                         val count = progress.certificates.size
                         if (count > 0) GTBadge("$count", u, Modifier.align(Alignment.TopEnd).offset(u.d(6f), u.d(-7f)))
                     }
                 }
-            }
-        }
-    }
+
+    } }
 }
 
 /** The round back pill of the mockups (white, ink chevron). */
@@ -187,10 +175,10 @@ private fun GTArrow(left: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Box(
         modifier
             .size(u.d(36f))
-            .gtPill(u)
+            .gtPill(u, color = LocalGTPalette.current.glass)
             .abSquash(cornerRadius = u.d(18f), edgeHeight = 0.dp, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { AbChevron(GTInk, Modifier.size(u.d(16f)), pointingLeft = left) }
+    ) { AbChevron(LocalGTPalette.current.ink, Modifier.size(u.d(16f)), pointingLeft = left) }
 }
 
 /** The "Grade" word and the number from `grade_test_grade_n` ("Grade %d" -> "Grade" over 3; "%d級" -> 8 then 級). */
@@ -231,7 +219,8 @@ private fun GTGradeCard(
             .size(u.d(206f), u.d(204f))
             .shadow(if (on) u.d(12f) else u.d(5f), shape, ambientColor = GTInk.copy(alpha = 0.4f), spotColor = GTInk.copy(alpha = 0.4f))
             .clip(shape)
-            .background(Color.White)
+            .background(LocalGTPalette.current.card)
+            .border(u.d(1.5f), LocalGTPalette.current.edge, shape)
             .then(if (!on) Modifier.clickable(remember { MutableInteractionSource() }, null, onClick = onTapSide) else Modifier),
     ) {
         Column(Modifier.fillMaxSize()) {
@@ -239,7 +228,8 @@ private fun GTGradeCard(
             // boxes: Baloo's line box is 1.6x its size while its digits are only 0.62x tall, so stacked boxes left uneven gaps
             // and pushed the number onto the world name (owner 2026-12-10 on the Xiaomi).
             Box(Modifier.fillMaxWidth().height(u.d(80f)).background(grade.c())) {
-                Canvas(Modifier.fillMaxSize()) {
+                // clipped to the coloured header: at night the big circle showed through the dark body below
+                Canvas(Modifier.fillMaxSize().clipToBounds()) {
                     val k = size.width / 206f
                     drawCircle(Color.White.copy(alpha = 0.12f), 56f * k, Offset(170f * k, 90f * k))
                     drawCircle(Color.White.copy(alpha = 0.10f), 40f * k, Offset(20f * k, -10f * k))
@@ -274,9 +264,9 @@ private fun GTGradeCard(
             // Body: fixed baselines again, and the button stands on the bottom edge, so the gap above it can never close.
             AppDirection {
                 Box(Modifier.fillMaxWidth().weight(1f).padding(horizontal = u.d(12f))) {
-                    AbShrinkText(stringResource(nameRes(grade.n)), u.text(18f), GTInk, Modifier.fillMaxWidth().gtBaseline(u.d(24f)), minScale = 0.7f)
+                    AbShrinkText(stringResource(nameRes(grade.n)), u.text(18f), LocalGTPalette.current.ink, Modifier.fillMaxWidth().gtBaseline(u.d(24f)), minScale = 0.7f)
                     AbShrinkText(
-                        stringResource(goalRes(grade.n)), u.text(12f, FontWeight.SemiBold), GTInk2,
+                        stringResource(goalRes(grade.n)), u.text(12f, FontWeight.SemiBold), LocalGTPalette.current.ink2,
                         Modifier.fillMaxWidth().gtBaseline(u.d(39f)), minScale = 0.75f,
                     )
                     Row(
@@ -291,7 +281,7 @@ private fun GTGradeCard(
                         Spacer(Modifier.width(u.d(3f)))
                         val minutes = stringResource(R.string.grade_test_minutes, grade.minutes)
                         val text = if (grade.parts.size > 3) minutes else "${partsText(grade.parts.size)} · $minutes"
-                        AbShrinkText(text, u.text(11f, FontWeight.Bold), GTInk2, Modifier.weight(1f), minScale = 0.7f)
+                        AbShrinkText(text, u.text(11f, FontWeight.Bold), LocalGTPalette.current.ink2, Modifier.weight(1f), minScale = 0.7f)
                     }
                     // "Try it now" has room under its letters already, so the locked pair sits 4 units lower (more gap above it)
                     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = u.d(if (status == GTStatus.LOCKED) 6f else 10f))) {
@@ -305,24 +295,25 @@ private fun GTGradeCard(
                                 Modifier.fillMaxWidth(), shine = on, enabled = on, onClick = onAction,
                             )
                             GTStatus.LOCKED -> Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                                val lockInk = LocalGTPalette.current.accent(GTPurple)
                                 Row(
                                     Modifier
                                         .fillMaxWidth()
                                         .height(u.d(21f))
-                                        .background(Color(0xFFEFEAFB), RoundedCornerShape(u.d(11f)))
+                                        .background(LocalGTPalette.current.wash(GTPurple, Color(0xFFEFEAFB)), RoundedCornerShape(u.d(11f)))
                                         .abSquash(cornerRadius = u.d(11f), edgeHeight = 0.dp, enabled = on, onClick = onLockedTap)
                                         .padding(horizontal = u.d(8f)),
                                     horizontalArrangement = Arrangement.Center,
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    GTGlyph(u.d(12f), u.d(12f), 16f) { lock(GTPurple) }
+                                    GTGlyph(u.d(12f), u.d(12f), 16f) { lock(lockInk) }
                                     Spacer(Modifier.width(u.d(5f)))
-                                    AbShrinkText(stringResource(R.string.grade_test_pass_first, gradeLabel(grade.n - 1)), u.text(12.5f), GTPurple, minScale = 0.6f)
+                                    AbShrinkText(stringResource(R.string.grade_test_pass_first, gradeLabel(grade.n - 1)), u.text(12.5f), lockInk, minScale = 0.6f)
                                 }
                                 Text(
                                     stringResource(R.string.grade_test_try_now),
                                     style = u.text(12f).copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline),
-                                    color = GTBlue, maxLines = 1,
+                                    color = LocalGTPalette.current.accent(GTBlue), maxLines = 1,
                                     modifier = Modifier
                                         .padding(top = u.d(2f))
                                         .clip(RoundedCornerShape(u.d(6f)))
@@ -351,7 +342,7 @@ private fun GTStatusBadge(status: GTStatus, stars: Int?, modifier: Modifier) {
         modifier
             .height(u.d(18f))
             .background(fill, RoundedCornerShape(50))
-            .border(u.d(1.5f), Color.White, RoundedCornerShape(50))
+            .border(u.d(0.75f), Color.White, RoundedCornerShape(50))
             .padding(horizontal = u.d(7f)),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(u.d(2f)),

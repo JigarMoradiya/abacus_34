@@ -232,17 +232,23 @@ internal fun GradeTestPlayer(
         if (practice) { tts.stop(); onQuit() } else if (!askQuit) askQuit = true
     }
 
-    Box(Modifier.fillMaxSize()) {
+    GTPaletteFor(grade) { Box(Modifier.fillMaxSize()) {
         GTScene(grade, decorate = false)
         Column(
             Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(start = 12.dp * s, end = 12.dp * s, top = 8.dp * s, bottom = 10.dp * s),
+                .padding(top = com.jigar.me.data.local.data.DeviceInfo.screenTopPadding(), bottom = 10.dp * s),
         ) {
-            // ── top bar ──
+            // ── top bar: placed like every screen's top bar (AbTopBar insets and paddings, owner 2026-12-10) ──
             AppDirection {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp * s)) {
+                Row(
+                    Modifier.fillMaxWidth().padding(
+                        start = com.jigar.me.data.local.data.DeviceInfo.screenHorizontalPadding(),
+                        end = com.jigar.me.ui.view.home.theme.AppDimens.Dimens16,
+                    ),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp * s),
+                ) {
                     if (practice) AbBackButton { tts.stop(); onQuit() }
                     else AbIconButton(Icons.Rounded.Pause, tone = AbTone.Secondary) { if (!finished) paused = true }
                     GTPartChip(part.spec.kind, partIndex, parts.size, practice, Modifier.weight(1f, fill = false))
@@ -257,7 +263,7 @@ internal fun GradeTestPlayer(
             LtrIsland {
               // the question card is only as wide as its question, with a minimum (owner 2026-12-10 on the Xiaomi: "center question
               // card not need more width, set wrap width with some minimum"); the abacus (or empty room) takes the rest
-              BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+              BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp * s)) {
                 val keypadW = minOf(300.dp * s, maxWidth * 0.245f)
                 val questionW = gtQuestionWidth(question, part.spec, maxHeight, s).coerceIn(160.dp * s, maxWidth * 0.42f)
                 val gap = 10.dp * s
@@ -360,7 +366,7 @@ internal fun GradeTestPlayer(
                 }
             }
         }
-    }
+    } }
 }
 
 private fun maxDigits(q: GTQuestion): Int = (abs(q.answer).toString().length + 2).coerceIn(3, 8)
@@ -384,22 +390,22 @@ private fun GTPartChip(kind: GTKind, index: Int, count: Int, practice: Boolean, 
     val text = if (practice) stringResource(R.string.grade_test_practice_title, name)
     else "${stringResource(R.string.grade_test_part_of, index + 1, count)} · $name"
     Row(
-        modifier.height(40.dp * s).background(Color.White.copy(alpha = 0.95f), RoundedCornerShape(50)).padding(start = 6.dp * s, end = 14.dp * s),
+        modifier.height(40.dp * s).background(LocalGTPalette.current.glass.copy(alpha = 0.95f), RoundedCornerShape(50)).padding(start = 6.dp * s, end = 14.dp * s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(28.dp * s).background(style.color, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
             GTGlyph(18.dp * s, 18.dp * s, 24f) { partGlyph(kind) }
         }
         Spacer(Modifier.width(8.dp * s))
-        AbShrinkText(text, abFixedStyle(16f * s), GTInk, minScale = 0.6f)
+        AbShrinkText(text, abFixedStyle(16f * s), LocalGTPalette.current.ink, minScale = 0.6f)
     }
 }
 
 @Composable
 private fun GTSmallPill(text: String) {
     val s = LocalAbScale.current.factor
-    Box(Modifier.height(36.dp * s).background(Color.White.copy(alpha = 0.95f), RoundedCornerShape(50)).padding(horizontal = 12.dp * s), contentAlignment = Alignment.Center) {
-        Text(text, style = abFixedStyle(16f * s, tabular = true), color = GTInk, maxLines = 1)
+    Box(Modifier.height(36.dp * s).background(LocalGTPalette.current.glass.copy(alpha = 0.95f), RoundedCornerShape(50)).padding(horizontal = 12.dp * s), contentAlignment = Alignment.Center) {
+        Text(text, style = abFixedStyle(16f * s, tabular = true), color = LocalGTPalette.current.ink, maxLines = 1)
     }
 }
 
@@ -414,12 +420,13 @@ private fun GTTimerPill(remaining: Int) {
         v
     } else 1f
     Row(
-        Modifier.scale(pulse).height(36.dp * s).background(if (hurry) GTRed else Color.White.copy(alpha = 0.95f), RoundedCornerShape(50)).padding(horizontal = 12.dp * s),
+        Modifier.scale(pulse).height(36.dp * s).background(if (hurry) GTRed else LocalGTPalette.current.glass.copy(alpha = 0.95f), RoundedCornerShape(50)).padding(horizontal = 12.dp * s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GTGlyph(16.dp * s, 16.dp * s, 14f) { clock(if (hurry) Color.White else GTInk) }
+        val clockInk = if (hurry) Color.White else LocalGTPalette.current.ink
+        GTGlyph(16.dp * s, 16.dp * s, 14f) { clock(clockInk) }
         Spacer(Modifier.width(6.dp * s))
-        Text("%d:%02d".format(remaining / 60, remaining % 60), style = abFixedStyle(16f * s, tabular = true), color = if (hurry) Color.White else GTInk, maxLines = 1)
+        Text("%d:%02d".format(remaining / 60, remaining % 60), style = abFixedStyle(16f * s, tabular = true), color = if (hurry) Color.White else LocalGTPalette.current.ink, maxLines = 1)
     }
 }
 
@@ -428,14 +435,14 @@ private fun GTTimerPill(remaining: Int) {
 private fun GTProgressDots(answers: List<String>, current: Int, color: Color, practice: Boolean, part: GTPart, feedback: Boolean) {
     val s = LocalAbScale.current.factor
     Row(
-        Modifier.height(36.dp * s).background(Color.White.copy(alpha = 0.75f), RoundedCornerShape(50)).padding(horizontal = 10.dp * s),
+        Modifier.height(36.dp * s).background(LocalGTPalette.current.glass.copy(alpha = 0.75f), RoundedCornerShape(50)).padding(horizontal = 10.dp * s),
         horizontalArrangement = Arrangement.spacedBy(4.dp * s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         answers.forEachIndexed { i, a ->
             val done = i < current || (i == current && feedback)
             val face = when {
-                !done -> Color.White
+                !done -> LocalGTPalette.current.paper
                 practice -> if (GradeTestStore.isRight(part.questions[i], a)) GTGreen else GTRed
                 else -> color
             }
@@ -443,7 +450,7 @@ private fun GTProgressDots(answers: List<String>, current: Int, color: Color, pr
                 Modifier
                     .size(10.dp * s)
                     .background(face, RoundedCornerShape(50))
-                    .border(if (i == current) 2.dp * s else 1.dp, if (i == current) GTInk else GTInk.copy(alpha = 0.2f), RoundedCornerShape(50)),
+                    .border(if (i == current) 2.dp * s else 1.dp, if (i == current) LocalGTPalette.current.ink else LocalGTPalette.current.ink.copy(alpha = 0.25f), RoundedCornerShape(50)),
             )
         }
     }
@@ -467,7 +474,7 @@ private fun GTAbacusPanel(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp * s)) {
             Box(
-                Modifier.height(32.dp * s).widthIn(min = 72.dp * s).background(if (shown) GTInk else Color(0xFFC7CDEB), RoundedCornerShape(8.dp * s)).padding(horizontal = 12.dp * s),
+                Modifier.height(32.dp * s).widthIn(min = 72.dp * s).background(if (shown) (if (LocalGTPalette.current.night) Color(0xFF3A4494) else GTInk) else Color(0xFFC7CDEB), RoundedCornerShape(8.dp * s)).padding(horizontal = 12.dp * s),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(if (shown) abCalc.displayValue else "? ? ?", style = abFixedStyle(18f * s, tabular = true), color = Color.White, maxLines = 1)
@@ -521,15 +528,16 @@ private fun GTQuestionPanel(
     val feedback = phase == GTPhase.FEEDBACK
     val right = GradeTestStore.isRight(q, given)
     val style = spec.kind.style()
+    val gp = LocalGTPalette.current
     Column(
         // In the part's colour (owner 2026-12-10: "plain background not look good"): a chunky coloured rim like the part tiles on
         // the start screen, and paper that warms from white at the top to the part's tint (numbers stay on light paper).
         modifier
-            .background(lerp(Color.White, style.color, 0.5f), RoundedCornerShape(22.dp * s))
+            .background(lerp(gp.card, style.color, 0.5f), RoundedCornerShape(22.dp * s))
             .padding(bottom = 4.dp * s)
-            .background(lerp(Color.White, style.color, 0.28f), RoundedCornerShape(22.dp * s))
+            .background(lerp(gp.card, style.color, 0.28f), RoundedCornerShape(22.dp * s))
             .padding(3.dp * s)
-            .background(Brush.verticalGradient(listOf(Color.White, style.tint)), RoundedCornerShape(19.dp * s))
+            .background(Brush.verticalGradient(listOf(gp.card, gp.wash(style.color, style.tint))), RoundedCornerShape(19.dp * s))
             .padding(horizontal = 12.dp * s, vertical = 10.dp * s),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -540,9 +548,9 @@ private fun GTQuestionPanel(
                     flashText, transitionSpec = { fadeIn(tween(120)) togetherWith fadeOut(tween(120)) }, label = "gtFlash",
                 ) { t ->
                     if (t == null) {
-                        Text(stringResource(R.string.grade_test_watch), style = abFixedStyle(22f * s, FontWeight.Bold), color = GTInk2, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.grade_test_watch), style = abFixedStyle(22f * s, FontWeight.Bold), color = gp.ink2, textAlign = TextAlign.Center)
                     } else {
-                        Text(t, style = abFixedStyle(minOf(110f * s, h.value * 0.6f), tabular = true), color = GTInk, maxLines = 1)
+                        Text(t, style = abFixedStyle(minOf(110f * s, h.value * 0.6f), tabular = true), color = gp.ink, maxLines = 1)
                     }
                 }
                 spec.kind == GTKind.LISTEN && phase == GTPhase.PRESENT -> {
@@ -550,23 +558,23 @@ private fun GTQuestionPanel(
                     val wave by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(900)), label = "gtWave")
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         GTGlyph(minOf(96.dp * s, h * 0.5f), minOf(96.dp * s, h * 0.5f), 24f) { speaker(GTGreenEdge, wave) }
-                        Text(stringResource(R.string.grade_test_listen), style = abFixedStyle(22f * s, FontWeight.Bold), color = GTInk2)
+                        Text(stringResource(R.string.grade_test_listen), style = abFixedStyle(22f * s, FontWeight.Bold), color = gp.ink2)
                     }
                 }
-                spec.kind == GTKind.VISUAL || spec.kind == GTKind.MENTAL -> GTSumColumn(q.numbers, typed, feedback, right, given, h, style.color)
+                spec.kind == GTKind.VISUAL || spec.kind == GTKind.MENTAL -> GTSumColumn(q.numbers, typed, feedback, right, given, h, gp.accent(style.color))
                 spec.kind == GTKind.MULDIV -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
-                    Text("${q.numbers[0]} ${q.op} ${q.numbers[1]} =", style = abFixedStyle(minOf(46f * s, h.value * 0.28f), tabular = true), color = GTInk, maxLines = 1)
-                    GTAnswerBox(typed, feedback, right, given, minOf(44f * s, h.value * 0.26f), style.color)
+                    Text("${q.numbers[0]} ${q.op} ${q.numbers[1]} =", style = abFixedStyle(minOf(46f * s, h.value * 0.28f), tabular = true), color = gp.ink, maxLines = 1)
+                    GTAnswerBox(typed, feedback, right, given, minOf(44f * s, h.value * 0.26f), gp.accent(style.color))
                 }
                 else -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
-                    Text("?", style = abFixedStyle(minOf(40f * s, h.value * 0.25f)), color = GTInk2)
-                    GTAnswerBox(typed, feedback, right, given, minOf(44f * s, h.value * 0.26f), style.color)
+                    Text("?", style = abFixedStyle(minOf(40f * s, h.value * 0.25f)), color = gp.ink2)
+                    GTAnswerBox(typed, feedback, right, given, minOf(44f * s, h.value * 0.26f), gp.accent(style.color))
                 }
             }
         }
         if (feedback) {
             if (!right) Text(
-                stringResource(R.string.grade_test_answer_is, "${q.answer}"), style = abFixedStyle(18f * s), color = GTInk, maxLines = 1,
+                stringResource(R.string.grade_test_answer_is, "${q.answer}"), style = abFixedStyle(18f * s), color = gp.ink, maxLines = 1,
                 modifier = Modifier.padding(top = 4.dp * s),
             )
             AbButton(stringResource(R.string.grade_test_next_q), Modifier.padding(top = 6.dp * s), tone = AbTone.Primary, size = AbSize.Small) { onNext() }
@@ -606,12 +614,13 @@ private fun gtQuestionWidth(q: GTQuestion, spec: GTPartSpec, rowH: Dp, s: Float)
 @Composable
 private fun GTAnswerBox(typed: String, feedback: Boolean, right: Boolean, given: String, size: Float, accent: Color) {
     val s = LocalAbScale.current.factor
+    val gp = LocalGTPalette.current
     // white with a border in the part's colour, so it stands out on the tinted card
-    val face = when { !feedback -> Color.White; right -> GTGreen; else -> GTRed }
-    val ink = if (feedback) Color.White else if (typed.isEmpty()) GTInk2.copy(alpha = 0.5f) else GTInk
+    val face = when { !feedback -> gp.paper; right -> GTGreen; else -> GTRed }
+    val ink = if (feedback) Color.White else if (typed.isEmpty()) gp.ink2.copy(alpha = 0.5f) else gp.ink
     Box(
         Modifier.heightIn(min = (size * 1.35f).dp).widthIn(min = (size * 2.4f).dp).background(face, RoundedCornerShape(14.dp * s))
-            .border(2.dp, if (feedback) face else lerp(Color.White, accent, 0.45f), RoundedCornerShape(14.dp * s)).padding(horizontal = 14.dp * s),
+            .border(2.dp, if (feedback) face else lerp(gp.paper, accent, 0.45f), RoundedCornerShape(14.dp * s)).padding(horizontal = 14.dp * s),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -632,7 +641,7 @@ private fun GTSumColumn(numbers: List<Int>, typed: String, feedback: Boolean, ri
         numbers.forEachIndexed { i, v ->
             val t = if (i > 0 && v < 0) "−${-v}" else "$v"
             Box(Modifier.height(lineH.dp), contentAlignment = Alignment.CenterEnd) {
-                Text(t, style = abFixedStyle(font, tabular = true), color = GTInk, maxLines = 1, modifier = Modifier.padding(horizontal = 6.dp))
+                Text(t, style = abFixedStyle(font, tabular = true), color = LocalGTPalette.current.ink, maxLines = 1, modifier = Modifier.padding(horizontal = 6.dp))
             }
         }
         Box(Modifier.padding(vertical = (lineH * 0.12f).dp).height(3.dp).width((font * 0.62f * (maxOf(numbers.maxOf { "$it".length }, 2) + 1)).dp).background(accent, RoundedCornerShape(2.dp)))

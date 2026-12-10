@@ -606,27 +606,27 @@ internal fun GradeTestCertificates(
     val s = LocalAbScale.current.factor
     val certs = progress.certificates
     val top = GradeTestContent.grade(maxOf(1, progress.highestPassed))
-    Box(Modifier.fillMaxSize()) {
+    GTPaletteFor(top) { Box(Modifier.fillMaxSize()) {
         GTScene(top, decorate = false)
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 14.dp * s, vertical = 10.dp * s)) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(top = com.jigar.me.data.local.data.DeviceInfo.screenTopPadding(), bottom = 10.dp * s)) {
             GTDesignFrameHeader(onBack, onEditName)
             Spacer(Modifier.height(10.dp * s))
             if (certs.isEmpty()) {
-                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 14.dp * s), contentAlignment = Alignment.Center) {
                     Column(
-                        Modifier.background(Color.White.copy(alpha = 0.95f), RoundedCornerShape(22.dp * s)).padding(horizontal = 28.dp * s, vertical = 20.dp * s),
+                        Modifier.background(LocalGTPalette.current.card.copy(alpha = 0.95f), RoundedCornerShape(22.dp * s)).padding(horizontal = 28.dp * s, vertical = 20.dp * s),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         GTGlyph(54.dp * s, 48.dp * s, 18f) { certIcon() }
                         Spacer(Modifier.height(10.dp * s))
                         AppDirection {
-                            Text(stringResource(R.string.grade_test_no_certs), style = abFixedStyle(18f * s), color = GTInk, textAlign = TextAlign.Center)
+                            Text(stringResource(R.string.grade_test_no_certs), style = abFixedStyle(18f * s), color = LocalGTPalette.current.ink, textAlign = TextAlign.Center)
                         }
                     }
                 }
             } else {
                 // up to 10 cards: 5 a row, two rows, sized to the room (never scrolls)
-                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 14.dp * s)) {
                     val cols = minOf(5, certs.size).coerceAtLeast(3)
                     val rows = (certs.size + cols - 1) / cols
                     val gap = 10.dp * s
@@ -644,27 +644,22 @@ internal fun GradeTestCertificates(
                 }
             }
         }
-    }
+    } }
 }
 
 @Composable
 private fun GTDesignFrameHeader(onBack: () -> Unit, onEditName: () -> Unit) {
-    val s = LocalAbScale.current.factor
-    AppDirection {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp * s)) {
-            com.jigar.me.ui.view.ab.AbBackButton(onClick = onBack)
-            Row(
-                Modifier.height(40.dp * s).background(Color.White.copy(alpha = 0.95f), RoundedCornerShape(50)).padding(horizontal = 14.dp * s),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                GTGlyph(22.dp * s, 20.dp * s, 18f) { certIcon() }
-                Spacer(Modifier.width(8.dp * s))
-                AbShrinkText(stringResource(R.string.grade_test_my_certificates), abFixedStyle(19f * s), GTInk, minScale = 0.6f)
-            }
-            Spacer(Modifier.weight(1f))
-            // Compact: same text size as Small, a lower and narrower button (owner 2026-12-10: "edit name card make smaller")
-            AbButton(stringResource(R.string.grade_test_edit_name), tone = AbTone.Secondary, size = AbSize.Compact, icon = Icons.Rounded.Edit, onClick = onEditName)
-        }
+    // the app's own top bar, placed like every screen's (owner 2026-12-10)
+    com.jigar.me.ui.view.ab.AbTopBar(
+        title = stringResource(R.string.grade_test_my_certificates),
+        onBack = onBack,
+        modifier = Modifier.padding(
+            start = com.jigar.me.data.local.data.DeviceInfo.screenHorizontalPadding(),
+            end = com.jigar.me.ui.view.home.theme.AppDimens.Dimens16,
+        ),
+    ) {
+        // Compact: same text size as Small, a lower and narrower button (owner 2026-12-10: "edit name card make smaller")
+        AbButton(stringResource(R.string.grade_test_edit_name), tone = AbTone.Secondary, size = AbSize.Compact, icon = Icons.Rounded.Edit, onClick = onEditName)
     }
 }
 

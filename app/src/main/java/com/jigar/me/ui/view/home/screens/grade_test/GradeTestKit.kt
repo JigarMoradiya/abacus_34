@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
@@ -230,7 +231,7 @@ internal fun GTPillRow(
     u: GTUnits,
     modifier: Modifier = Modifier,
     height: Float = 34f,
-    color: Color = Color.White,
+    color: Color = LocalGTPalette.current.glass,
     alpha: Float = 0.92f,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -239,4 +240,28 @@ internal fun GTPillRow(
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )
+}
+
+/**
+ * The header of the Grade Test screens: the app's own top bar (AbTopBar: back button, blue title pill), placed with the same
+ * insets and paddings as Worksheets (owner 2026-12-10: "back button header background make same as our other page"). It sits
+ * outside the mockup frame; [trailing] uses mockup units at the kit's scale.
+ */
+@Composable
+internal fun GTHeader(title: String, onBack: () -> Unit, trailing: @Composable RowScope.() -> Unit = {}) {
+    val s = com.jigar.me.ui.view.ab.LocalAbScale.current.factor
+    CompositionLocalProvider(LocalGTUnits provides GTUnits(s)) {
+        com.jigar.me.ui.view.ab.AbTopBar(
+            title = title,
+            onBack = onBack,
+            modifier = Modifier
+                .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing)
+                .padding(
+                    start = com.jigar.me.data.local.data.DeviceInfo.screenHorizontalPadding(),
+                    end = com.jigar.me.ui.view.home.theme.AppDimens.Dimens16,
+                    top = com.jigar.me.data.local.data.DeviceInfo.screenTopPadding(),
+                ),
+            trailing = trailing,
+        )
+    }
 }

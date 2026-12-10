@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -83,46 +85,10 @@ internal fun GradeTestStart(
     onGo: () -> Unit,
 ) {
     val grade = GradeTestContent.grade(gradeN)
-    Box(Modifier.fillMaxSize()) {
+    GTPaletteFor(grade) { Box(Modifier.fillMaxSize()) {
         GTScene(grade, decorate = false)
         GTDesignFrame(Modifier.fillMaxSize()) {
             val u = LocalGTUnits.current
-            // header
-            AppDirection {
-                Row(
-                    Modifier.fillMaxWidth().padding(start = u.d(12f), end = u.d(12f), top = u.d(10f)),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(u.d(8f)),
-                ) {
-                    GTBackPill(onBack)
-                    GTPillRow(u, Modifier.weight(1f, fill = false), 34f) {
-                        Spacer(Modifier.width(u.d(4f)))
-                        Box(Modifier.size(u.d(27f)).background(grade.c(), RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
-                            GTGlyph(u.d(18f), u.d(18f), 24f) { worldIcon(grade.icon, Color.White) }
-                        }
-                        Spacer(Modifier.width(u.d(6f)))
-                        AbShrinkText(
-                            "${gradeLabel(gradeN)} · ${stringResource(nameRes(gradeN))}", u.text(17f), GTInk,
-                            Modifier.widthIn(max = u.d(330f)), minScale = 0.6f,
-                        )
-                        Spacer(Modifier.width(u.d(14f)))
-                    }
-                    Spacer(Modifier.weight(1f))
-                    if (GradeTestContent.isFree(gradeN)) {
-                        GTPillRow(u, Modifier, 28f) {
-                            Text(stringResource(R.string.grade_test_free), style = u.text(13f), color = GTGreenEdge, modifier = Modifier.padding(horizontal = u.d(12f)))
-                        }
-                    } else {
-                        GTPillRow(u, Modifier, 28f, color = GTGold, alpha = 1f) {
-                            Spacer(Modifier.width(u.d(12f)))
-                            GTGlyph(u.d(13f), u.d(11f), 14f) { smallCrown(Color(0xFF5A3D00)) }
-                            Spacer(Modifier.width(u.d(5f)))
-                            Text(stringResource(R.string.home_tag_premium), style = u.text(13f), color = Color(0xFF5A3D00))
-                            Spacer(Modifier.width(u.d(12f)))
-                        }
-                    }
-                }
-            }
             LtrIsland {
                 // the speech bubble over the girl, bobbing
                 val loop = rememberInfiniteTransition(label = "gtBubble")
@@ -164,18 +130,24 @@ internal fun GradeTestStart(
                 Column(
                     Modifier
                         .offset(u.d(150f), u.d(52f))
-                        .size(u.d(462f), u.d(218f))
+                        .size(u.d(462f), u.d(210f))
                         .shadow(u.d(12f), RoundedCornerShape(u.d(22f)), ambientColor = GTInk.copy(alpha = 0.4f), spotColor = GTInk.copy(alpha = 0.4f))
-                        .background(Color.White, RoundedCornerShape(u.d(22f)))
+                        .background(LocalGTPalette.current.card, RoundedCornerShape(u.d(22f)))
+                        .border(u.d(1.5f), LocalGTPalette.current.edge, RoundedCornerShape(u.d(22f)))
                         .padding(start = u.d(12f), end = u.d(12f), top = u.d(10f), bottom = u.d(10f)),
                 ) {
                     AppDirection {
-                        Row(Modifier.fillMaxWidth().height(u.d(24f)), verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.grade_test_your_test), style = u.text(18f), color = GTInk, maxLines = 1)
+                        // On baselines 19 and 18 (measured on the Xiaomi), so the middles of the two lines' letters meet (owner 2026-12-10: "text alignment
+                        // make center of Your test"; centring the font's tall line boxes left the small line 3 units high)
+                        Row(Modifier.fillMaxWidth().height(u.d(24f)), verticalAlignment = Alignment.Top) {
+                            Text(
+                                stringResource(R.string.grade_test_your_test), style = u.text(18f), color = LocalGTPalette.current.ink, maxLines = 1,
+                                modifier = Modifier.gtBaseline(u.d(19f)),
+                            )
                             Spacer(Modifier.width(u.d(8f)))
                             AbShrinkText(
-                                stringResource(R.string.grade_test_sub, partsText(grade.parts.size), grade.minutes), u.text(12f, FontWeight.Bold), GTInk2,
-                                Modifier.weight(1f), minScale = 0.6f,
+                                stringResource(R.string.grade_test_sub, partsText(grade.parts.size), grade.minutes), u.text(12f, FontWeight.Bold), LocalGTPalette.current.ink2,
+                                Modifier.weight(1f).gtBaseline(u.d(18f)), minScale = 0.6f,
                             )
                         }
                     }
@@ -186,8 +158,9 @@ internal fun GradeTestStart(
                     }
                     AppDirection {
                         Row(Modifier.fillMaxWidth().padding(top = u.d(8f)).height(u.d(18f)), horizontalArrangement = Arrangement.spacedBy(u.d(12f)), verticalAlignment = Alignment.CenterVertically) {
-                            GTRule(stringResource(if (grade.parts.size > 1) R.string.grade_test_rule_pass_all else R.string.grade_test_rule_pass_one), Modifier.weight(1.25f, fill = false)) { target(GTInk2) }
-                            GTRule(stringResource(R.string.grade_test_rule_time), Modifier.weight(1f, fill = false)) { clock(GTInk2) }
+                            val ruleInk = LocalGTPalette.current.ink2
+                            GTRule(stringResource(if (grade.parts.size > 1) R.string.grade_test_rule_pass_all else R.string.grade_test_rule_pass_one), Modifier.weight(1.25f, fill = false)) { target(ruleInk) }
+                            GTRule(stringResource(R.string.grade_test_rule_time), Modifier.weight(1f, fill = false)) { clock(ruleInk) }
                             GTRule(stringResource(R.string.grade_test_rule_stars), Modifier.weight(1f, fill = false), units = 20f) { star(Offset(10f, 10f), 10f, GTGold) }
                         }
                     }
@@ -195,13 +168,13 @@ internal fun GradeTestStart(
                     AppDirection {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(u.d(8f), Alignment.End), verticalAlignment = Alignment.Bottom) {
                             GTChunkyButton(
-                                stringResource(R.string.grade_test_practice_first), Color.White, Color(0xFFC9D2FF), GTBlue, 33f, 13f,
+                                stringResource(R.string.grade_test_practice_first), Color.White, Color(0xFFC9D2FF), GTBlue, 30f, 12f,
                                 Modifier.widthIn(max = u.d(170f)), border = Color(0xFFC9D2FF), onClick = onPractice,
                             )
                             GTChunkyButton(
-                                stringResource(R.string.grade_test_lets_go), GTGreen, GTGreenEdge, Color.White, 36f, 16f,
-                                Modifier.widthIn(max = u.d(180f)), corner = 13f, edgeHeight = 4f, shine = true, horizontalPadding = 18f,
-                                leading = { GTGlyph(u.d(13f), u.d(13f), 14f) { play(Color.White) } }, onClick = onGo,
+                                stringResource(R.string.grade_test_lets_go), GTGreen, GTGreenEdge, Color.White, 32f, 14f,
+                                Modifier.widthIn(max = u.d(170f)), corner = 12f, edgeHeight = 3.5f, shine = true, horizontalPadding = 16f,
+                                leading = { GTGlyph(u.d(11f), u.d(11f), 14f) { play(Color.White) } }, onClick = onGo,
                             )
                         }
                     }
@@ -213,7 +186,25 @@ internal fun GradeTestStart(
                 )
             }
         }
-    }
+        // header: where every screen of the app has it (outside the mockup frame)
+        GTHeader("${gradeLabel(gradeN)} · ${stringResource(nameRes(gradeN))}", onBack) {
+            val u = LocalGTUnits.current
+                    if (GradeTestContent.isFree(gradeN)) {
+                        GTPillRow(u, Modifier, 32f) {
+                            Text(stringResource(R.string.grade_test_free), style = u.text(15f), color = if (LocalGTPalette.current.night) Color(0xFF8FF5C4) else GTGreenEdge, modifier = Modifier.padding(horizontal = u.d(12f)))
+                        }
+                    } else {
+                        GTPillRow(u, Modifier, 32f, color = GTGold, alpha = 1f) {
+                            Spacer(Modifier.width(u.d(12f)))
+                            GTGlyph(u.d(13f), u.d(11f), 14f) { smallCrown(Color(0xFF5A3D00)) }
+                            Spacer(Modifier.width(u.d(5f)))
+                            Text(stringResource(R.string.home_tag_premium), style = u.text(15f), color = Color(0xFF5A3D00))
+                            Spacer(Modifier.width(u.d(12f)))
+                        }
+                    }
+                }
+
+    } }
 }
 
 @Composable
@@ -222,7 +213,7 @@ private fun GTRule(text: String, modifier: Modifier, units: Float = 14f, icon: a
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         GTGlyph(u.d(13f), u.d(13f), units, body = icon)
         Spacer(Modifier.width(u.d(4f)))
-        AbShrinkText(text, u.text(11.5f, FontWeight.Bold), GTInk2, minScale = 0.6f)
+        AbShrinkText(text, u.text(11.5f, FontWeight.Bold), LocalGTPalette.current.ink2, minScale = 0.6f)
     }
 }
 
@@ -274,7 +265,7 @@ private fun GTPartTile(grade: GTGrade, index: Int, spec: GTPartSpec, modifier: M
             .graphicsLayer { alpha = pop.value; translationY = (1f - pop.value) * 10f * u.k * density; val sc = 0.94f + 0.06f * pop.value; scaleX = sc; scaleY = sc }
             .background(style.color.copy(alpha = 0.33f), shape)
             .padding(start = u.d(2f), end = u.d(2f), top = u.d(2f), bottom = u.d(4f))
-            .background(style.tint, RoundedCornerShape(u.d(13f))),
+            .background(LocalGTPalette.current.wash(style.color, style.tint), RoundedCornerShape(u.d(13f))),
     ) {
         val example = exampleText(grade.n, index)
         if (wide) {
@@ -284,13 +275,13 @@ private fun GTPartTile(grade: GTGrade, index: Int, spec: GTPartSpec, modifier: M
                 AppDirection {
                     // Fixed line heights (owner 2026-12-10 on the Xiaomi: a big gap under the name pushed the abacus chip out of the
                     // tile; Android's font line box is taller than iOS's). One part: the chip sits beside the example (lots of room).
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(u.d(if (big) 4f else 2f), Alignment.CenterVertically)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(u.d(2f), Alignment.CenterVertically)) {
                         GTLine(if (big) 22f else 18f) {
-                            AbShrinkText(stringResource(style.name), u.text(if (big) 18f else 15f), GTInk, it, minScale = 0.6f)
+                            AbShrinkText(stringResource(style.name), u.text(if (big) 18f else 15f), LocalGTPalette.current.ink, it, minScale = 0.6f)
                         }
-                        GTLine(15f) { AbShrinkText(partDescription(spec), u.text(12f, FontWeight.Bold), GTInk2, it, minScale = 0.6f) }
+                        GTLine(15f) { AbShrinkText(partDescription(spec), u.text(12f, FontWeight.Bold), LocalGTPalette.current.ink2, it, minScale = 0.6f) }
                         if (big) {
-                            Row(Modifier.padding(top = u.d(2f)), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u.d(8f))) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u.d(8f))) {
                                 GTExamplePill(example, spec.kind, 15f, 22f)
                                 GTModeChip(spec.abacus, long = true)
                             }
@@ -309,7 +300,7 @@ private fun GTPartTile(grade: GTGrade, index: Int, spec: GTPartSpec, modifier: M
                             GTGlyph(u.d(13f), u.d(13f), 24f) { partGlyph(spec.kind) }
                         }
                         Spacer(Modifier.width(u.d(4f)))
-                        AbShrinkText(stringResource(style.short), u.text(12f), GTInk, minScale = 0.55f)
+                        AbShrinkText(stringResource(style.short), u.text(12f), LocalGTPalette.current.ink, minScale = 0.55f)
                     }
                     // two clean lines ("5 digits" over "10 rows"), a little smaller (owner 2026-12-10: text broke mid-way and
                     // "Numbers spoken" lost its last word)
@@ -320,7 +311,7 @@ private fun GTPartTile(grade: GTGrade, index: Int, spec: GTPartSpec, modifier: M
                         val baselines = if (lines.size == 1) listOf(15f) else listOf(10f, 21f)
                         lines.take(2).forEachIndexed { i, line ->
                             AbShrinkText(
-                                line, u.text(9.5f, FontWeight.Bold), GTInk2, Modifier.fillMaxWidth().gtBaseline(u.d(baselines[i])),
+                                line, u.text(9.5f, FontWeight.Bold), LocalGTPalette.current.ink2, Modifier.fillMaxWidth().gtBaseline(u.d(baselines[i])),
                                 minScale = 0.6f, textAlign = TextAlign.Center,
                             )
                         }
@@ -341,17 +332,23 @@ private fun GTPartPicture(spec: GTPartSpec, big: Boolean, modifier: Modifier) {
     if (spec.kind == GTKind.VISUAL && (spec.abacus == GTAbacus.SHOWN || spec.abacus == GTAbacus.HIDDEN)) {
         val shown = spec.abacus == GTAbacus.SHOWN
         Column(
-            modifier.background(Color(0xFFFAFBFF), RoundedCornerShape(u.d(11f))).border(u.d(1.5f), Color(0xFFE3E7FB), RoundedCornerShape(u.d(11f))),
+            modifier.background(Color(0xFFFAFBFF), RoundedCornerShape(u.d(11f))).border(u.d(1.5f), Color(0xFFE3E7FB), RoundedCornerShape(u.d(11f))).padding(vertical = u.d(3f)),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(u.d(3f), Alignment.CenterVertically),
+            verticalArrangement = Arrangement.spacedBy(u.d(2f), Alignment.CenterVertically),
         ) {
-            Text(
-                if (shown) "735" else "? ? ?", style = u.text(12f).copy(letterSpacing = androidx.compose.ui.unit.TextUnit(1f * u.k, androidx.compose.ui.unit.TextUnitType.Sp)),
-                color = Color.White, maxLines = 1,
-                modifier = Modifier.background(if (shown) GTInk else Color(0xFFC7CDEB), RoundedCornerShape(u.d(6f))).padding(horizontal = u.d(8f)),
-            )
-            val h = if (big) 58f else 52f
-            GTMiniAbacus(Modifier.size(u.d(h * 0.85f), u.d(h)))
+            // A fixed-height readout and an abacus sized to the room left (owner 2026-12-10: "abacus is cut at bottom" on
+            // Grade 3; Baloo's tall line box made the readout taller than drawn, pushing the abacus out of the box).
+            Box(
+                Modifier.height(u.d(14f)).background(if (shown) GTInk else Color(0xFFC7CDEB), RoundedCornerShape(u.d(5f))).padding(horizontal = u.d(6f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    if (shown) "735" else "? ? ?", style = u.text(10.5f).copy(letterSpacing = androidx.compose.ui.unit.TextUnit(1f * u.k, androidx.compose.ui.unit.TextUnitType.Sp)),
+                    color = Color.White, maxLines = 1, modifier = Modifier.wrapContentHeight(Alignment.CenterVertically, unbounded = true),
+                )
+            }
+            val h = if (big) 60f else 54f
+            GTMiniAbacus(Modifier.weight(1f, fill = false).heightIn(max = u.d(h)).aspectRatio(0.85f, matchHeightConstraintsFirst = true))
         }
     } else {
         Box(modifier.background(style.color, RoundedCornerShape(u.d(11f))), contentAlignment = Alignment.Center) {
@@ -363,17 +360,18 @@ private fun GTPartPicture(spec: GTPartSpec, big: Boolean, modifier: Modifier) {
 @Composable
 private fun GTExamplePill(text: String, kind: GTKind, size: Float, height: Float) {
     val u = LocalGTUnits.current
+    val accent = LocalGTPalette.current.accent(kind.style().color)
     LtrIsland {
         Row(
-            Modifier.height(u.d(height)).background(Color.White, RoundedCornerShape(u.d(8f))).padding(horizontal = u.d(8f)),
+            Modifier.height(u.d(height)).background(LocalGTPalette.current.let { if (it.night) it.track else it.paper }, RoundedCornerShape(u.d(8f))).padding(horizontal = u.d(8f)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Listen: a speaker, then sample numbers that are spoken (owner 2026-12-10: "Listen…" looked cut off)
             if (kind == GTKind.LISTEN) {
-                GTGlyph(u.d(size), u.d(size), 24f) { speaker(kind.style().color, 1f) }
+                GTGlyph(u.d(size), u.d(size), 24f) { speaker(accent, 1f) }
                 Spacer(Modifier.width(u.d(4f)))
             }
-            AbShrinkText(text, u.text(size), kind.style().color, minScale = 0.6f)
+            AbShrinkText(text, u.text(size), accent, minScale = 0.6f)
         }
     }
 }
@@ -382,12 +380,14 @@ private fun GTExamplePill(text: String, kind: GTKind, size: Float, height: Float
 @Composable
 internal fun GTModeChip(mode: GTAbacus, long: Boolean, small: Boolean = false) {
     val u = LocalGTUnits.current
-    val (ink, bg) = when (mode) {
+    val (ink0, bg0) = when (mode) {
         GTAbacus.SHOWN -> GTGreenEdge to Color(0xFFE5F8F0)
         GTAbacus.HIDDEN -> GTBlue to Color(0xFFEEF1FF)
         GTAbacus.NONE -> Color(0xFF6B6F99) to Color(0xFFF0EEF7)
         GTAbacus.HEAD -> Color(0xFFC2306A) to Color(0xFFFFE3EE)
     }
+    val ink = LocalGTPalette.current.accent(ink0)
+    val bg = LocalGTPalette.current.let { if (it.night) androidx.compose.ui.graphics.lerp(it.track, ink0, 0.3f) else bg0 }
     val text = when (mode) {
         GTAbacus.SHOWN -> stringResource(if (long) R.string.grade_test_mode_shown else R.string.grade_test_mode_shown_short)
         GTAbacus.HIDDEN -> stringResource(if (long) R.string.grade_test_mode_hidden else R.string.grade_test_mode_hidden_short)

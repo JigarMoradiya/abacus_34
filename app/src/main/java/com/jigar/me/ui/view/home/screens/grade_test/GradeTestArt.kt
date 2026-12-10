@@ -1,5 +1,6 @@
 package com.jigar.me.ui.view.home.screens.grade_test
 
+import androidx.compose.ui.draw.drawWithContent
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -43,6 +44,48 @@ import com.jigar.me.R
 /** The mockup's ink and second ink. */
 internal val GTInk = Color(0xFF1E2470)
 internal val GTInk2 = Color(0xFF5F64A0)
+
+/**
+ * Foreground colours of the Grade Test screens (owner 2026-12-10: "in dark mode we also need to change foreground colors not
+ * only background"). Day for the light worlds; night for Grade 9's space world and for every world when the app is in Dark
+ * mode: dark glass cards and pills, light text, part colours lifted so they read on the dark.
+ */
+@androidx.compose.runtime.Immutable
+internal class GTPalette(
+    val night: Boolean,
+    val ink: Color,
+    val ink2: Color,
+    /** big cards (start card, grade cards, result card) */
+    val card: Color,
+    /** pills on the sky (title, timer, progress) */
+    val glass: Color,
+    /** small boxes inside a card (example pill, answer box, rows) */
+    val paper: Color,
+    /** the empty part of a score bar */
+    val track: Color,
+    /** a thin edge around big cards at night, so they stand off the dark sky */
+    val edge: Color,
+) {
+    /** A part or grade colour used as text or a thin line: lifted at night so it reads on the dark. */
+    fun accent(c: Color): Color = if (night) androidx.compose.ui.graphics.lerp(c, Color.White, 0.4f) else c
+    /** A soft wash of [c] for chips, tiles and rows: the light tint by day; at night an indigo panel with only a hint of the
+     *  colour (strong washes turned orange and pink into brown and maroon), the colour itself stays on icons and rims. */
+    fun wash(c: Color, day: Color): Color = if (night) androidx.compose.ui.graphics.lerp(paper, c, 0.13f) else day
+}
+
+internal val GTDay = GTPalette(false, GTInk, GTInk2, Color.White, Color.White, Color.White, Color.White, Color.Transparent)
+internal val GTNight = GTPalette(
+    true, Color(0xFFF1F3FF), Color(0xFFB9C1F0),
+    card = Color(0xFF1F2566), glass = Color(0xFF4753B8), paper = Color(0xFF2F3689), track = Color(0xFF181D55), edge = Color(0xFF5B65D6),
+)
+internal val LocalGTPalette = androidx.compose.runtime.staticCompositionLocalOf { GTDay }
+
+/** Night for Grade 9's space world, and for every world when the app is in Dark mode. */
+@Composable
+internal fun GTPaletteFor(grade: GTGrade, content: @Composable () -> Unit) {
+    val night = grade.darkSky || com.jigar.me.ui.view.ab.LocalAbColors.current.isDark
+    androidx.compose.runtime.CompositionLocalProvider(LocalGTPalette provides (if (night) GTNight else GTDay), content = content)
+}
 internal val GTGold = Color(0xFFFFC53D)
 internal val GTStarOff = Color(0xFFDDD5F5)
 internal val GTGreen = Color(0xFF2FC48D)
@@ -227,7 +270,8 @@ internal fun GTScene(grade: GTGrade, modifier: Modifier = Modifier, decorate: Bo
     val cloudA by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(38_000, easing = LinearEasing)), label = "gtCloudA")
     val cloudB by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(52_000, easing = LinearEasing)), label = "gtCloudB")
     val tw by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(4_000, easing = LinearEasing)), label = "gtTwinkle")
-    Canvas(modifier.fillMaxSize()) {
+    val dusk = com.jigar.me.ui.view.ab.LocalAbColors.current.isDark && !grade.darkSky
+    Canvas(modifier.fillMaxSize().drawWithContent { drawContent(); if (dusk) drawRect(Color(0xFF0C1033).copy(alpha = 0.55f)) }) {
         val sx = size.width / 626f
         val sy = size.height / 282f
         drawRect(Brush.verticalGradient(listOf(skyTop, skyBottom)))
@@ -291,19 +335,21 @@ internal fun GTMiniAbacus(modifier: Modifier = Modifier) {
             val cx = w * (i + 0.5f) / 3f
             val bw = w / 3f * 0.78f
             drawLine(rodColors[i], Offset(cx, top), Offset(cx, bottom), w * 0.02f)
-            fun bead(y: Float) {
+            // the beads that make 735 in full colour, the others lighter (owner 2026-12-10), so the value reads at a glance
+            fun bead(y: Float, active: Boolean) {
+                val fill = if (active) beadColors[i] else androidx.compose.ui.graphics.lerp(beadColors[i], Color.White, 0.6f)
                 val hh = slot * 0.92f
                 val p = Path().apply {
                     moveTo(cx - bw / 2f, y + hh / 2f); lineTo(cx - bw / 4f, y); lineTo(cx + bw / 4f, y); lineTo(cx + bw / 2f, y + hh / 2f)
                     lineTo(cx + bw / 4f, y + hh); lineTo(cx - bw / 4f, y + hh); close()
                 }
-                drawPath(p, beadColors[i])
-                drawPath(p, beadColors[i].copy(red = beadColors[i].red * 0.8f, green = beadColors[i].green * 0.8f, blue = beadColors[i].blue * 0.8f), style = Stroke(w * 0.012f))
+                drawPath(p, fill)
+                drawPath(p, fill.copy(red = fill.red * 0.8f, green = fill.green * 0.8f, blue = fill.blue * 0.8f), style = Stroke(w * 0.012f))
             }
             val v = values[i]
-            bead(if (v >= 5) beamY - slot else top)
+            bead(if (v >= 5) beamY - slot else top, active = v >= 5)
             val up = v % 5
-            for (j in 0 until 4) bead(if (j < up) lowerTop + j * slot else bottom - (4 - j) * slot)
+            for (j in 0 until 4) bead(if (j < up) lowerTop + j * slot else bottom - (4 - j) * slot, active = j < up)
         }
     }
 }

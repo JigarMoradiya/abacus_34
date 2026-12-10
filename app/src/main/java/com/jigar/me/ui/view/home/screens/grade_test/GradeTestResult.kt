@@ -6,6 +6,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -77,7 +78,7 @@ internal fun GradeTestResult(
     val gate = rememberTapGate()
     BackHandler { gate.run(onBackToGrades) }
 
-    Box(Modifier.fillMaxSize()) {
+    GTPaletteFor(grade) { Box(Modifier.fillMaxSize()) {
         GTScene(grade, decorate = passed)
         Box(
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 16.dp * s, vertical = 12.dp * s),
@@ -91,7 +92,8 @@ internal fun GradeTestResult(
                     .fillMaxHeight()
                     .shadow(12.dp * s, shape, ambientColor = GTInk.copy(alpha = 0.4f), spotColor = GTInk.copy(alpha = 0.4f))
                     .clip(shape)
-                    .background(Color.White),
+                    .background(LocalGTPalette.current.card)
+                    .border(1.5.dp, LocalGTPalette.current.edge, shape),
             ) {
                 // grade strip
                 AppDirection {
@@ -120,7 +122,7 @@ internal fun GradeTestResult(
                                 if (passed) {
                                     GTGlyph(56.dp * s, 60.dp * s, 24f) { medal() }
                                     AbShrinkText(
-                                        stringResource(R.string.grade_test_passed, gradeLabel(gradeN)), abFixedStyle(22f * s), GTInk,
+                                        stringResource(R.string.grade_test_passed, gradeLabel(gradeN)), abFixedStyle(22f * s), LocalGTPalette.current.ink,
                                         Modifier.fillMaxWidth(), minScale = 0.6f, maxLines = 2, textAlign = TextAlign.Center,
                                     )
                                     GTStarsRow(stars, 34f * s)
@@ -129,11 +131,11 @@ internal fun GradeTestResult(
                                         GTGlyph(40.dp * s, 40.dp * s, 14f) { target(Color(0xFFF57C00)) }
                                     }
                                     AbShrinkText(
-                                        stringResource(R.string.grade_test_almost), abFixedStyle(22f * s), GTInk,
+                                        stringResource(R.string.grade_test_almost), abFixedStyle(22f * s), LocalGTPalette.current.ink,
                                         Modifier.fillMaxWidth(), minScale = 0.6f, textAlign = TextAlign.Center,
                                     )
                                     AbShrinkText(
-                                        stringResource(R.string.grade_test_not_yet), abFixedStyle(14f * s, FontWeight.Bold), GTInk2,
+                                        stringResource(R.string.grade_test_not_yet), abFixedStyle(14f * s, FontWeight.Bold), LocalGTPalette.current.ink2,
                                         Modifier.fillMaxWidth(), minScale = 0.6f, maxLines = 2, textAlign = TextAlign.Center,
                                     )
                                 }
@@ -157,7 +159,7 @@ internal fun GradeTestResult(
                         Modifier.fillMaxWidth().padding(start = 14.dp * s, end = 14.dp * s, bottom = 12.dp * s),
                         horizontalArrangement = Arrangement.spacedBy(10.dp * s, Alignment.CenterHorizontally),
                     ) {
-                        AbButton(stringResource(R.string.grade_test_back_to_grades), tone = AbTone.Ghost, size = AbSize.Medium) { gate.run(onBackToGrades) }
+                        AbButton(stringResource(R.string.grade_test_back_to_grades), tone = if (LocalGTPalette.current.night) AbTone.Secondary else AbTone.Ghost, size = AbSize.Medium) { gate.run(onBackToGrades) }
                         if (passed) {
                             AbButton(stringResource(R.string.grade_test_get_certificate), tone = AbTone.Success, size = AbSize.Medium) { gate.run(onCertificate) }
                         } else {
@@ -171,7 +173,7 @@ internal fun GradeTestResult(
             val t = rememberConfettiTime()
             Canvas(Modifier.fillMaxSize()) { drawConfetti(t, size.width, size.height) }
         }
-    }
+    } }
 }
 
 /** Three stars that pop in one after the other; [count] of them gold. */
@@ -212,7 +214,7 @@ private fun GTPartRow(
     val ok = GradeTestContent.partPassed(score)
     val barColor = if (ok) GTGreen else GTRed
     Row(
-        Modifier.fillMaxWidth().background(style.tint, RoundedCornerShape(14.dp * s)).padding(horizontal = 8.dp * s, vertical = 5.dp * s),
+        Modifier.fillMaxWidth().background(LocalGTPalette.current.wash(style.color, style.tint), RoundedCornerShape(14.dp * s)).padding(horizontal = 8.dp * s, vertical = 5.dp * s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(26.dp * s).background(style.color, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
@@ -221,13 +223,13 @@ private fun GTPartRow(
         Spacer(Modifier.width(8.dp * s))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                AbShrinkText(stringResource(style.name), abFixedStyle(14f * s), GTInk, Modifier.weight(1f), minScale = 0.6f)
+                AbShrinkText(stringResource(style.name), abFixedStyle(14f * s), LocalGTPalette.current.ink, Modifier.weight(1f), minScale = 0.6f)
                 LtrIsland {
                     Text("${score.right} / ${score.total}", style = abFixedStyle(14f * s, tabular = true), color = if (ok) GTGreenEdge else GTRed, maxLines = 1)
                 }
             }
             Spacer(Modifier.height(3.dp * s))
-            Box(Modifier.fillMaxWidth().height(7.dp * s).background(Color.White, RoundedCornerShape(50))) {
+            Box(Modifier.fillMaxWidth().height(7.dp * s).background(LocalGTPalette.current.track, RoundedCornerShape(50))) {
                 Box(
                     Modifier
                         .fillMaxWidth(if (score.total == 0) 0f else score.right.toFloat() / score.total)
