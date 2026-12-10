@@ -171,9 +171,19 @@ internal fun GradeTestPlayer(
         } else endPart()
     }
 
+    // What ✓ sends: the typed number or, with nothing typed in a part that shows the abacus number (grades 1 to 3), the number
+    // set on the abacus (owner 2026-12-10: "I set answer using abacus, how can I submit it?"). Typing overrides it. An abacus at 0
+    // gives nothing, so a stray ✓ never answers 0 (a real 0 can be typed). Parts that hide the number stay keypad only. Same as iOS.
+    fun entryNow(): String = typed.ifEmpty {
+        val v = abCalc.displayValue.toIntOrNull() ?: 0
+        if (withAbacus && part.spec.abacus == GTAbacus.SHOWN && phase == GTPhase.ANSWER && v > 0) "$v" else ""
+    }
+
     fun confirm() {
-        if (typed.isEmpty() || phase != GTPhase.ANSWER || paused || askQuit) return
-        answers[partIndex][qIndex] = typed
+        val entry = entryNow()
+        if (entry.isEmpty() || phase != GTPhase.ANSWER || paused || askQuit) return
+        typed = entry
+        answers[partIndex][qIndex] = entry
         if (practice) phase = GTPhase.FEEDBACK else advance()
     }
 
@@ -288,7 +298,7 @@ internal fun GradeTestPlayer(
                 ) {
                     val panel = @Composable { shift: Float ->
                         GTQuestionPanel(
-                            question, part.spec, phase, typed, flashText, answers[partIndex][qIndex],
+                            question, part.spec, phase, entryNow(), flashText, answers[partIndex][qIndex],
                             onNext = { advance() },
                             modifier = Modifier.offset { IntOffset(shift.roundToInt(), 0) }.width(questionW).fillMaxHeight(),
                         )
@@ -305,12 +315,12 @@ internal fun GradeTestPlayer(
                     BoxWithConstraints(Modifier.fillMaxHeight().width(keypadW)) {
                         val disabled = phase != GTPhase.ANSWER
                         L3Numpad(
-                            typedValue = if (phase == GTPhase.PRESENT) "" else typed,
+                            typedValue = if (phase == GTPhase.PRESENT) "" else entryNow(),
                             onDigit = { d -> if (!disabled && typed.length < maxDigits(question)) typed += d.toString() },
                             onDelete = { if (!disabled) typed = typed.dropLast(1) },
                             onConfirm = { confirm() },
                             modifier = Modifier.fillMaxSize().alpha(if (disabled) 0.5f else 1f),
-                            confirmEnabled = !disabled && typed.isNotEmpty(),
+                            confirmEnabled = !disabled && entryNow().isNotEmpty(),
                         )
                         if (disabled) Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { })
                     }
