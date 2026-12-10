@@ -188,7 +188,10 @@ object GradeTestContent {
             else WorksheetGen.mixedSum(rng, spec.rows, spec.digits, allowMinus = true)
             val q = GTQuestion(spec.kind, s.rows, '+', s.answer)
             if (!isValidSum(q, spec)) continue
-            if (tries < 400 && out.any { it.numbers == q.numbers }) continue
+            if (tries < 20000 && out.any { it.numbers == q.numbers }) continue
+            // one answer at most 3 times a part (owner check 2026-12-10: Grade 1 sums cluster at 9, so a child could guess it;
+            // Grade 1 can only make 3, 4, 7, 8, 9)
+            if (tries < 20000 && out.count { it.answer == q.answer } >= 3) continue
             out += q
         }
         return out

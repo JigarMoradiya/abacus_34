@@ -84,6 +84,23 @@ class GradeTestContentTest {
         assertEquals("$where $q answer", total, q.answer)
     }
 
+    // owner check 2026-12-10: Grade 1 answers were almost all 9 (a child could guess); in a sum part one answer at most 3 times (Grade 1 can only make 3, 4, 7, 8, 9)
+    @Test
+    fun sumPartsUseAnAnswerAtMostThreeTimes() {
+        for (g in GradeTestContent.grades) for (seed in seeds) {
+            for (part in GradeTestContent.generate(g.n, seed)) {
+                if (part.spec.kind == GTKind.MULDIV) continue
+                val most = part.questions.groupingBy { it.answer }.eachCount().values.maxOrNull() ?: 0
+                assertTrue("grade ${g.n} seed $seed ${part.spec.kind} answers ${part.questions.map { it.answer }}", most <= 3)
+            }
+            val practice = GradeTestContent.practice(g.n, 0, seed)
+            if (practice.spec.kind != GTKind.MULDIV) {
+                val most = practice.questions.groupingBy { it.answer }.eachCount().values.maxOrNull() ?: 0
+                assertTrue("grade ${g.n} practice seed $seed answers ${practice.questions.map { it.answer }}", most <= 3)
+            }
+        }
+    }
+
     @Test
     fun sameSeedSameQuestionsNewSeedNewQuestions() {
         assertEquals(GradeTestContent.generate(7, 42), GradeTestContent.generate(7, 42))
