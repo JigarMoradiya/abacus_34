@@ -1,0 +1,421 @@
+package com.jigar.me.ui.view.home.screens.grade_test
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.jigar.me.R
+import com.jigar.me.ui.jetpack.utils.AudioPlayerManager
+import com.jigar.me.ui.view.ab.AbShrinkText
+import com.jigar.me.ui.view.ab.AppDirection
+import com.jigar.me.ui.view.ab.LtrIsland
+import com.jigar.me.ui.view.ab.abFullScreenScrim
+import com.jigar.me.ui.view.home.screens.worksheets.WorksheetRng
+import kotlinx.coroutines.delay
+
+/**
+ * The start screen of a grade (mockups/start.html): the world, a title pill, Free / Premium, the girl peeking from the left
+ * of the white card with her speech bubble, the parts of the test, the rules, "Practice first" and "Let's go!".
+ */
+@Composable
+internal fun GradeTestStart(
+    gradeN: Int,
+    onBack: () -> Unit,
+    onPractice: () -> Unit,
+    onGo: () -> Unit,
+) {
+    val grade = GradeTestContent.grade(gradeN)
+    Box(Modifier.fillMaxSize()) {
+        GTScene(grade, decorate = false)
+        GTDesignFrame(Modifier.fillMaxSize()) {
+            val u = LocalGTUnits.current
+            // header
+            AppDirection {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = u.d(12f), end = u.d(12f), top = u.d(10f)),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(u.d(8f)),
+                ) {
+                    GTBackPill(onBack)
+                    GTPillRow(u, Modifier.weight(1f, fill = false), 34f) {
+                        Spacer(Modifier.width(u.d(4f)))
+                        Box(Modifier.size(u.d(27f)).background(grade.c(), RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+                            GTGlyph(u.d(18f), u.d(18f), 24f) { worldIcon(grade.icon, Color.White) }
+                        }
+                        Spacer(Modifier.width(u.d(6f)))
+                        AbShrinkText(
+                            "${gradeLabel(gradeN)} · ${stringResource(nameRes(gradeN))}", u.text(17f), GTInk,
+                            Modifier.widthIn(max = u.d(330f)), minScale = 0.6f,
+                        )
+                        Spacer(Modifier.width(u.d(14f)))
+                    }
+                    Spacer(Modifier.weight(1f))
+                    if (GradeTestContent.isFree(gradeN)) {
+                        GTPillRow(u, Modifier, 28f) {
+                            Text(stringResource(R.string.grade_test_free), style = u.text(13f), color = GTGreenEdge, modifier = Modifier.padding(horizontal = u.d(12f)))
+                        }
+                    } else {
+                        GTPillRow(u, Modifier, 28f, color = GTGold, alpha = 1f) {
+                            Spacer(Modifier.width(u.d(12f)))
+                            GTGlyph(u.d(13f), u.d(11f), 14f) { smallCrown(Color(0xFF5A3D00)) }
+                            Spacer(Modifier.width(u.d(5f)))
+                            Text(stringResource(R.string.home_tag_premium), style = u.text(13f), color = Color(0xFF5A3D00))
+                            Spacer(Modifier.width(u.d(12f)))
+                        }
+                    }
+                }
+            }
+            LtrIsland {
+                // the speech bubble over the girl, bobbing
+                val loop = rememberInfiniteTransition(label = "gtBubble")
+                val bob by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(1300, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "gtBob")
+                Box(
+                    Modifier
+                        .offset(u.d(22f), u.d(54f))
+                        .width(u.d(124f))
+                        .graphicsLayer { translationY = -4f * u.k * density * bob; rotationZ = -2f + 4f * bob },
+                ) {
+                    Box(Modifier.offset(u.d(58f), u.d(30f)).size(u.d(14f)).rotate(45f).background(Color.White))
+                    Column(
+                        Modifier.fillMaxWidth().shadow(u.d(4f), RoundedCornerShape(u.d(14f))).background(Color.White, RoundedCornerShape(u.d(14f)))
+                            .padding(horizontal = u.d(8f), vertical = u.d(5f)),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        AbShrinkText(stringResource(R.string.grade_test_bubble_1), u.text(12.5f), GTInk, minScale = 0.6f, textAlign = TextAlign.Center)
+                        AbShrinkText(stringResource(R.string.grade_test_bubble_2), u.text(11f, FontWeight.SemiBold), GTInk2, minScale = 0.6f, textAlign = TextAlign.Center)
+                    }
+                }
+                // the girl: her right edge on the card's left edge, her bottom above the card's round corner
+                Image(
+                    painterResource(R.drawable.ic_girl_abacus_left), null,
+                    Modifier.offset(u.d(57.33f), u.d(96f)).size(u.d(92.67f), u.d(150f)), contentScale = ContentScale.FillBounds,
+                )
+                // the white card
+                Column(
+                    Modifier
+                        .offset(u.d(150f), u.d(52f))
+                        .size(u.d(462f), u.d(218f))
+                        .shadow(u.d(12f), RoundedCornerShape(u.d(22f)), ambientColor = GTInk.copy(alpha = 0.4f), spotColor = GTInk.copy(alpha = 0.4f))
+                        .background(Color.White, RoundedCornerShape(u.d(22f)))
+                        .padding(start = u.d(12f), end = u.d(12f), top = u.d(10f), bottom = u.d(10f)),
+                ) {
+                    AppDirection {
+                        Row(Modifier.fillMaxWidth().height(u.d(24f)), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.grade_test_your_test), style = u.text(18f), color = GTInk, maxLines = 1)
+                            Spacer(Modifier.width(u.d(8f)))
+                            AbShrinkText(
+                                stringResource(R.string.grade_test_sub, partsText(grade.parts.size), grade.minutes), u.text(12f, FontWeight.Bold), GTInk2,
+                                Modifier.weight(1f), minScale = 0.6f,
+                            )
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth().padding(top = u.d(4f)).height(u.d(96f)), horizontalArrangement = Arrangement.spacedBy(u.d(6f))) {
+                        grade.parts.forEachIndexed { i, p ->
+                            GTPartTile(grade, i, p, Modifier.weight(1f).fillMaxHeight())
+                        }
+                    }
+                    AppDirection {
+                        Row(Modifier.fillMaxWidth().padding(top = u.d(8f)).height(u.d(18f)), horizontalArrangement = Arrangement.spacedBy(u.d(12f)), verticalAlignment = Alignment.CenterVertically) {
+                            GTRule(stringResource(if (grade.parts.size > 1) R.string.grade_test_rule_pass_all else R.string.grade_test_rule_pass_one), Modifier.weight(1.25f, fill = false)) { target(GTInk2) }
+                            GTRule(stringResource(R.string.grade_test_rule_time), Modifier.weight(1f, fill = false)) { clock(GTInk2) }
+                            GTRule(stringResource(R.string.grade_test_rule_stars), Modifier.weight(1f, fill = false), units = 20f) { star(Offset(10f, 10f), 10f, GTGold) }
+                        }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    AppDirection {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(u.d(8f), Alignment.End), verticalAlignment = Alignment.Bottom) {
+                            GTChunkyButton(
+                                stringResource(R.string.grade_test_practice_first), Color.White, Color(0xFFC9D2FF), GTBlue, 38f, 14f,
+                                Modifier.widthIn(max = u.d(170f)), border = Color(0xFFC9D2FF), onClick = onPractice,
+                            )
+                            GTChunkyButton(
+                                stringResource(R.string.grade_test_lets_go), GTGreen, GTGreenEdge, Color.White, 42f, 18f,
+                                Modifier.widthIn(max = u.d(200f)), corner = 14f, edgeHeight = 5f, shine = true, horizontalPadding = 24f,
+                                leading = { GTGlyph(u.d(15f), u.d(15f), 14f) { play(Color.White) } }, onClick = onGo,
+                            )
+                        }
+                    }
+                }
+                // her hand strip ON the card, so her fingers hold its edge
+                Image(
+                    painterResource(R.drawable.ic_girl_abacus_hand_left), null,
+                    Modifier.offset(u.d(150f), u.d(96f)).size(u.d(4.38f), u.d(150f)), contentScale = ContentScale.FillBounds,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GTRule(text: String, modifier: Modifier, units: Float = 14f, icon: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit) {
+    val u = LocalGTUnits.current
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        GTGlyph(u.d(13f), u.d(13f), units, body = icon)
+        Spacer(Modifier.width(u.d(4f)))
+        AbShrinkText(text, u.text(11.5f, FontWeight.Bold), GTInk2, minScale = 0.6f)
+    }
+}
+
+/** A sample of a part's questions for its tile ("4 + 3 − 2 + 1", "12345 × 67", "84 · 17 · 63"); the same for every visit. */
+internal fun exampleText(gradeN: Int, partIndex: Int): String {
+    val spec = GradeTestContent.grade(gradeN).parts[partIndex]
+    val q = GradeTestContent.questions(spec, WorksheetRng(gradeN * 101 + partIndex)).first()
+    return when (spec.kind) {
+        GTKind.MULDIV -> "${q.numbers[0]} ${q.op} ${q.numbers[1]}"
+        GTKind.FLASH -> q.numbers.take(3).joinToString(" · ") { "${kotlin.math.abs(it)}" }
+        GTKind.LISTEN -> ""
+        else -> {
+            val parts = mutableListOf<String>()
+            var len = 0
+            for ((i, v) in q.numbers.withIndex()) {
+                val t = if (i == 0) "$v" else if (v < 0) "− ${-v}" else "+ $v"
+                if (i >= 2 && len + t.length > 15) { parts += "…"; break }
+                parts += t; len += t.length + 1
+            }
+            parts.joinToString(" ")
+        }
+    }
+}
+
+@Composable
+private fun digitsText(d: Int): String = if (d == 1) stringResource(R.string.grade_test_digits_one) else stringResource(R.string.grade_test_digits_many, d)
+
+/** "1 digit · 5 rows", "2 digits · 10 numbers", "3×1 · 2÷1". */
+@Composable
+internal fun partDescription(spec: GTPartSpec): String = when (spec.kind) {
+    GTKind.VISUAL, GTKind.MENTAL -> "${digitsText(spec.digits)} · ${stringResource(R.string.grade_test_rows, spec.rows)}"
+    GTKind.FLASH -> "${digitsText(spec.digits)} · ${stringResource(R.string.grade_test_numbers, spec.rows)}"
+    GTKind.LISTEN -> "${digitsText(spec.digits)} · ${stringResource(R.string.grade_test_spoken)}"
+    GTKind.MULDIV -> spec.facts.joinToString(" · ") { "${it.a}${if (it.divide) "÷" else "×"}${it.b}" }
+}
+
+@Composable
+private fun GTPartTile(grade: GTGrade, index: Int, spec: GTPartSpec, modifier: Modifier) {
+    val u = LocalGTUnits.current
+    val style = spec.kind.style()
+    val n = grade.parts.size
+    val big = n == 1
+    val wide = n <= 2
+    // tiles pop in one after the other
+    val pop = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { delay(80L * index); pop.animateTo(1f, tween(400, easing = FastOutSlowInEasing)) }
+    val shape = RoundedCornerShape(u.d(15f))
+    Box(
+        modifier
+            .graphicsLayer { alpha = pop.value; translationY = (1f - pop.value) * 10f * u.k * density; val sc = 0.94f + 0.06f * pop.value; scaleX = sc; scaleY = sc }
+            .background(style.color.copy(alpha = 0.33f), shape)
+            .padding(start = u.d(2f), end = u.d(2f), top = u.d(2f), bottom = u.d(4f))
+            .background(style.tint, RoundedCornerShape(u.d(13f))),
+    ) {
+        val example = exampleText(grade.n, index)
+        if (wide) {
+            Row(Modifier.fillMaxSize().padding(start = u.d(4f), end = u.d(8f), top = u.d(4f), bottom = u.d(4f)), verticalAlignment = Alignment.CenterVertically) {
+                GTPartPicture(spec, big, Modifier.width(u.d(if (big) 96f else 70f)).fillMaxHeight())
+                Spacer(Modifier.width(u.d(10f)))
+                AppDirection {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(u.d(2f))) {
+                        AbShrinkText(stringResource(style.name), u.text(if (big) 18f else 15f), GTInk, Modifier.fillMaxWidth(), minScale = 0.6f)
+                        AbShrinkText(partDescription(spec), u.text(12f, FontWeight.Bold), GTInk2, Modifier.fillMaxWidth(), minScale = 0.6f)
+                        GTExamplePill(example, spec.kind, if (big) 15f else 13f, 22f)
+                        GTModeChip(spec.abacus, long = big)
+                    }
+                }
+            }
+        } else {
+            AppDirection {
+                Column(Modifier.fillMaxSize().padding(u.d(4f)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(u.d(2f), Alignment.CenterVertically)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(u.d(20f)).background(style.color, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+                            GTGlyph(u.d(13f), u.d(13f), 24f) { partGlyph(spec.kind) }
+                        }
+                        Spacer(Modifier.width(u.d(4f)))
+                        AbShrinkText(stringResource(style.short), u.text(13f), GTInk, minScale = 0.55f)
+                    }
+                    Text(
+                        partDescription(spec), style = u.text(10.5f, FontWeight.Bold), color = GTInk2, maxLines = 2, textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().height(u.d(25f)),
+                    )
+                    GTExamplePill(example, spec.kind, 11f, 16f)
+                    GTModeChip(spec.abacus, long = false)
+                }
+            }
+        }
+    }
+}
+
+/** The picture of a wide tile: our abacus with its readout ("735" shown / "? ? ?" hidden), or the part's glyph. */
+@Composable
+private fun GTPartPicture(spec: GTPartSpec, big: Boolean, modifier: Modifier) {
+    val u = LocalGTUnits.current
+    val style = spec.kind.style()
+    if (spec.kind == GTKind.VISUAL && (spec.abacus == GTAbacus.SHOWN || spec.abacus == GTAbacus.HIDDEN)) {
+        val shown = spec.abacus == GTAbacus.SHOWN
+        Column(
+            modifier.background(Color(0xFFFAFBFF), RoundedCornerShape(u.d(11f))).border(u.d(1.5f), Color(0xFFE3E7FB), RoundedCornerShape(u.d(11f))),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(u.d(3f), Alignment.CenterVertically),
+        ) {
+            Text(
+                if (shown) "735" else "? ? ?", style = u.text(12f).copy(letterSpacing = androidx.compose.ui.unit.TextUnit(1f * u.k, androidx.compose.ui.unit.TextUnitType.Sp)),
+                color = Color.White, maxLines = 1,
+                modifier = Modifier.background(if (shown) GTInk else Color(0xFFC7CDEB), RoundedCornerShape(u.d(6f))).padding(horizontal = u.d(8f)),
+            )
+            val h = if (big) 58f else 52f
+            GTMiniAbacus(Modifier.size(u.d(h * 0.85f), u.d(h)))
+        }
+    } else {
+        Box(modifier.background(style.color, RoundedCornerShape(u.d(11f))), contentAlignment = Alignment.Center) {
+            GTGlyph(u.d(34f), u.d(34f), 24f) { partGlyph(spec.kind) }
+        }
+    }
+}
+
+@Composable
+private fun GTExamplePill(text: String, kind: GTKind, size: Float, height: Float) {
+    val u = LocalGTUnits.current
+    LtrIsland {
+        Row(
+            Modifier.height(u.d(height)).background(Color.White, RoundedCornerShape(u.d(8f))).padding(horizontal = u.d(8f)),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (kind == GTKind.LISTEN) {
+                GTGlyph(u.d(size), u.d(size), 24f) { speaker(kind.style().color, 1f) }
+                Spacer(Modifier.width(u.d(4f)))
+                AbShrinkText(stringResource(R.string.grade_test_listen), u.text(size), kind.style().color, minScale = 0.6f)
+            } else {
+                AbShrinkText(text, u.text(size), kind.style().color, minScale = 0.6f)
+            }
+        }
+    }
+}
+
+/** The abacus-mode chip: number shown (eye) / hidden (crossed eye) / no abacus / in your head. */
+@Composable
+internal fun GTModeChip(mode: GTAbacus, long: Boolean) {
+    val u = LocalGTUnits.current
+    val (ink, bg) = when (mode) {
+        GTAbacus.SHOWN -> GTGreenEdge to Color(0xFFE5F8F0)
+        GTAbacus.HIDDEN -> GTBlue to Color(0xFFEEF1FF)
+        GTAbacus.NONE -> Color(0xFF6B6F99) to Color(0xFFF0EEF7)
+        GTAbacus.HEAD -> Color(0xFFC2306A) to Color(0xFFFFE3EE)
+    }
+    val text = when (mode) {
+        GTAbacus.SHOWN -> stringResource(if (long) R.string.grade_test_mode_shown else R.string.grade_test_mode_shown_short)
+        GTAbacus.HIDDEN -> stringResource(if (long) R.string.grade_test_mode_hidden else R.string.grade_test_mode_hidden_short)
+        GTAbacus.NONE -> stringResource(R.string.grade_test_mode_none)
+        GTAbacus.HEAD -> stringResource(R.string.grade_test_mode_head)
+    }
+    Row(
+        Modifier.height(u.d(17f)).background(bg, RoundedCornerShape(u.d(7f))).padding(horizontal = u.d(6f)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (mode == GTAbacus.SHOWN || mode == GTAbacus.HIDDEN) {
+            GTGlyph(u.d(11f), u.d(11f), 16f) { eye(ink, off = mode == GTAbacus.HIDDEN) }
+            Spacer(Modifier.width(u.d(3f)))
+        }
+        AbShrinkText(text, u.text(10.5f), ink, minScale = 0.6f)
+    }
+}
+
+/**
+ * The 3, 2, 1, Go! count-down over the whole screen (0.8 s each, a pop then a fade), then [onDone]. Taps are swallowed.
+ */
+@Composable
+internal fun GTCountdown(grade: GTGrade, onDone: () -> Unit) {
+    val seq = listOf("3", "2", "1", stringResource(R.string.grade_test_go))
+    var step by remember { mutableStateOf(0) }
+    val anim = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        for (i in seq.indices) {
+            step = i
+            if (i < 3) AudioPlayerManager.playSoundCountTick() else AudioPlayerManager.playSoundCountGo()
+            anim.snapTo(0f)
+            anim.animateTo(1f, tween(800, easing = LinearEasing))
+        }
+        onDone()
+    }
+    androidx.activity.compose.BackHandler { }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .abFullScreenScrim(GTInk.copy(alpha = 0.55f))
+            .clickable(remember { MutableInteractionSource() }, null) { },
+        contentAlignment = Alignment.Center,
+    ) {
+        val p = anim.value
+        // sNum: 0 -> 0.3 scale, 35% -> 1.15, 70% -> 1, 100% -> 1.6 and gone
+        val scale = when {
+            p < 0.35f -> 0.3f + (1.15f - 0.3f) * (p / 0.35f)
+            p < 0.7f -> 1.15f - 0.15f * ((p - 0.35f) / 0.35f)
+            else -> 1f + 0.6f * ((p - 0.7f) / 0.3f)
+        }
+        val alpha = when {
+            p < 0.35f -> p / 0.35f
+            p < 0.7f -> 1f
+            else -> 1f - (p - 0.7f) / 0.3f
+        }
+        val go = step == 3
+        val s = com.jigar.me.ui.view.ab.LocalAbScale.current.factor
+        Box(
+            Modifier
+                .scale(scale)
+                .alpha(alpha)
+                .size(120.dp * s)
+                .border(8.dp * s, Color.White.copy(alpha = 0.35f), RoundedCornerShape(50))
+                .padding(8.dp * s)
+                .background(if (go) GTGreen else Color.White, RoundedCornerShape(50)),
+            contentAlignment = Alignment.Center,
+        ) {
+            AbShrinkText(
+                seq[step], com.jigar.me.ui.view.ab.abFixedStyle((if (go) 40f else 60f) * s), if (go) Color.White else grade.c(),
+                Modifier.padding(horizontal = 6.dp * s), minScale = 0.5f, textAlign = TextAlign.Center,
+            )
+        }
+    }
+}

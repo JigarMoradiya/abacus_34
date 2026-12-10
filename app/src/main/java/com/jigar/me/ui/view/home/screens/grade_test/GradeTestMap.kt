@@ -1,0 +1,352 @@
+package com.jigar.me.ui.view.home.screens.grade_test
+
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import com.jigar.me.R
+import com.jigar.me.ui.view.ab.AbChevron
+import com.jigar.me.ui.view.ab.AbShrinkText
+import com.jigar.me.ui.view.ab.AbSound
+import com.jigar.me.ui.view.ab.AppDirection
+import com.jigar.me.ui.view.ab.LtrIsland
+import com.jigar.me.ui.view.ab.abSquash
+import com.jigar.me.utils.LanguageManager
+import kotlin.math.abs
+
+/**
+ * The grade map (mockups/home.html): one big grade card in the middle, its neighbours at 80% on both sides, arrows and dots,
+ * swipe between cards; the world behind changes with the selected grade. [onAction] = the card's button (Start test / Play
+ * again / Try it now), [onLockedTap] = "Pass Grade N first".
+ */
+@Composable
+internal fun GradeTestMap(
+    progress: GTProgress,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    onBack: () -> Unit,
+    onCertificates: () -> Unit,
+    onAction: (Int) -> Unit,
+    onLockedTap: (Int) -> Unit,
+) {
+    val grade = GradeTestContent.grade(selected)
+    Box(Modifier.fillMaxSize()) {
+        GTScene(grade)
+        GTDesignFrame(Modifier.fillMaxSize()) {
+            val u = LocalGTUnits.current
+            LtrIsland {
+                // the cards (swipe left / right anywhere over them)
+                var drag by remember { mutableFloatStateOf(0f) }
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .pointerInput(selected) {
+                            detectHorizontalDragGestures(
+                                onDragStart = { drag = 0f },
+                                onDragEnd = {
+                                    val limit = 40.dp.toPx()
+                                    if (drag < -limit && selected < GradeTestContent.GRADES) onSelect(selected + 1)
+                                    if (drag > limit && selected > 1) onSelect(selected - 1)
+                                    drag = 0f
+                                },
+                            ) { change, amount -> change.consume(); drag += amount }
+                        },
+                ) {
+                    GradeTestContent.grades.forEach { g ->
+                        GTGradeCard(
+                            grade = g, selected = selected, progress = progress,
+                            onTapSide = { onSelect(g.n) }, onAction = { onAction(g.n) }, onLockedTap = { onLockedTap(g.n) },
+                        )
+                    }
+                }
+                // arrows
+                if (selected > 1) GTArrow(left = true, Modifier.offset(u.d(12f), u.d(132f))) { onSelect(selected - 1) }
+                if (selected < GradeTestContent.GRADES) GTArrow(left = false, Modifier.offset(u.d(626f - 12f - 36f), u.d(132f))) { onSelect(selected + 1) }
+                // dots
+                Row(
+                    Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(bottom = u.d(9f)),
+                    horizontalArrangement = Arrangement.spacedBy(u.d(6f), Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    GradeTestContent.grades.forEach { g ->
+                        val on = g.n == selected
+                        val w by animateDpAsState(if (on) u.d(22f) else u.d(9f), tween(300), label = "gtDot")
+                        val status = GradeTestContent.status(g.n, progress.highestPassed)
+                        val face = when (status) { GTStatus.PASSED -> GTGold; GTStatus.NEXT -> GTGreen; else -> Color.White.copy(alpha = 0.9f) }
+                        Box(
+                            Modifier
+                                .size(w, u.d(9f))
+                                .border(u.d(1.5f), if (on) GTInk else GTInk.copy(alpha = 0.18f), RoundedCornerShape(50))
+                                .background(face, RoundedCornerShape(50))
+                                .clickable(remember { MutableInteractionSource() }, null) { onSelect(g.n) },
+                        )
+                    }
+                }
+            }
+            // header: follows the app language (back on the right in Arabic)
+            AppDirection {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = u.d(12f), end = u.d(12f), top = u.d(10f)),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(u.d(8f)),
+                ) {
+                    GTBackPill(onBack)
+                    GTPillRow(u, Modifier, 34f) {
+                        Spacer(Modifier.width(u.d(10f)))
+                        GTGlyph(u.d(20f), u.d(22f), 24f) { medal() }
+                        Spacer(Modifier.width(u.d(6f)))
+                        AbShrinkText(stringResource(R.string.grade_test_title), u.text(19f), GTInk, Modifier.widthIn(max = u.d(220f)), minScale = 0.6f)
+                        Spacer(Modifier.width(u.d(14f)))
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Box {
+                        GTPillRow(u, Modifier.abSquash(cornerRadius = 50.dp, edgeHeight = 0.dp, onClick = onCertificates), 34f) {
+                            Spacer(Modifier.width(u.d(12f)))
+                            GTGlyph(u.d(18f), u.d(16f), 18f) { certIcon() }
+                            Spacer(Modifier.width(u.d(6f)))
+                            AbShrinkText(stringResource(R.string.grade_test_my_certificates), u.text(13f), GTInk, Modifier.widthIn(max = u.d(150f)), minScale = 0.6f)
+                            Spacer(Modifier.width(u.d(12f)))
+                        }
+                        val count = progress.certificates.size
+                        if (count > 0) GTBadge("$count", u, Modifier.align(Alignment.TopEnd).offset(u.d(6f), u.d(-7f)))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The round back pill of the mockups (white, ink chevron). */
+@Composable
+internal fun GTBackPill(onBack: () -> Unit) {
+    val u = LocalGTUnits.current
+    Box(
+        Modifier
+            .size(u.d(34f))
+            .gtPill(u)
+            .abSquash(cornerRadius = u.d(17f), edgeHeight = 0.dp, sound = AbSound.Back, onClick = onBack),
+        contentAlignment = Alignment.Center,
+    ) {
+        // the chevron points to where "back" is: left, or right in Arabic
+        val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+        AbChevron(GTInk, Modifier.size(u.d(16f)), pointingLeft = !rtl)
+    }
+}
+
+@Composable
+private fun GTArrow(left: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val u = LocalGTUnits.current
+    Box(
+        modifier
+            .size(u.d(36f))
+            .gtPill(u)
+            .abSquash(cornerRadius = u.d(18f), edgeHeight = 0.dp, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { AbChevron(GTInk, Modifier.size(u.d(16f)), pointingLeft = left) }
+}
+
+/** The "Grade" word and the number from `grade_test_grade_n` ("Grade %d" -> "Grade" over 3; "%d級" -> 8 then 級). */
+@Composable
+internal fun gradeParts(n: Int): Triple<String, String, String> {
+    val format = stringResource(R.string.grade_test_grade_n)
+    val number = GradeTestContent.labelNumber(n, LanguageManager.currentTag())
+    val at = format.indexOf("%d")
+    return if (at < 0) Triple(format, "$number", "") else Triple(format.substring(0, at).trim(), "$number", format.substring(at + 2).trim())
+}
+
+@Composable
+private fun GTGradeCard(
+    grade: GTGrade,
+    selected: Int,
+    progress: GTProgress,
+    onTapSide: () -> Unit,
+    onAction: () -> Unit,
+    onLockedTap: () -> Unit,
+) {
+    val u = LocalGTUnits.current
+    val target = (grade.n - selected).toFloat()
+    val o by animateFloatAsState(target, spring(dampingRatio = 0.8f, stiffness = 300f), label = "gtCardPos")
+    val ao = abs(o)
+    if (ao > 1.98f) return
+    val on = grade.n == selected
+    val scale = 1f - 0.2f * ao.coerceAtMost(1f)
+    val alpha = if (ao <= 1f) 1f - 0.15f * ao else (0.85f * (2f - ao)).coerceIn(0f, 0.85f)
+    val status = GradeTestContent.status(grade.n, progress.highestPassed)
+    val record = progress.records[grade.n]
+    val shape = RoundedCornerShape(u.d(22f))
+    Box(
+        Modifier
+            .offset(u.d(313f + o * 196f - 103f), u.d(50f))
+            .zIndex(3f - ao)
+            .graphicsLayer { scaleX = scale; scaleY = scale; this.alpha = alpha }
+            .size(u.d(206f), u.d(200f))
+            .shadow(if (on) u.d(12f) else u.d(5f), shape, ambientColor = GTInk.copy(alpha = 0.4f), spotColor = GTInk.copy(alpha = 0.4f))
+            .clip(shape)
+            .background(Color.White)
+            .then(if (!on) Modifier.clickable(remember { MutableInteractionSource() }, null, onClick = onTapSide) else Modifier),
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            // coloured header
+            Box(Modifier.fillMaxWidth().height(u.d(80f)).background(grade.c())) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val k = size.width / 206f
+                    drawCircle(Color.White.copy(alpha = 0.12f), 56f * k, Offset(170f * k, 90f * k))
+                    drawCircle(Color.White.copy(alpha = 0.10f), 40f * k, Offset(20f * k, -10f * k))
+                    inBox(122f * k, 12f * k, 24f * 2.4f * k) { worldIcon(grade.icon, Color.White.copy(alpha = 0.95f)) }
+                }
+                val (word, number, suffix) = gradeParts(grade.n)
+                Column(Modifier.padding(start = u.d(12f), top = u.d(8f))) {
+                    if (word.isNotEmpty()) Text(word, style = u.text(13f, FontWeight.Bold), color = Color.White.copy(alpha = 0.95f), maxLines = 1)
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(number, style = u.text(if (word.isEmpty()) 44f else 40f), color = Color.White, maxLines = 1)
+                        if (suffix.isNotEmpty()) Text(suffix, style = u.text(18f), color = Color.White, maxLines = 1, modifier = Modifier.padding(bottom = u.d(6f)))
+                    }
+                }
+                AppDirection {
+                    Box(Modifier.fillMaxSize()) {
+                        Text(
+                            stringResource(worldRes(grade.n)), style = u.text(12f, FontWeight.Bold), color = Color.White.copy(alpha = 0.95f),
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.align(Alignment.BottomStart).padding(start = u.d(12f), bottom = u.d(5f)).widthIn(max = u.d(110f)),
+                        )
+                    }
+                }
+                // status pill
+                Row(
+                    Modifier.align(Alignment.TopEnd).padding(top = u.d(8f), end = u.d(8f)).height(u.d(22f)).gtPill(u).padding(horizontal = u.d(8f)),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(u.d(2f)),
+                ) {
+                    when (status) {
+                        GTStatus.PASSED -> if (record != null) {
+                            repeat(3) { i -> GTGlyph(u.d(13f), u.d(13f), 20f) { star(Offset(10f, 10f), 10f, if (record.stars > i) GTGold else GTStarOff) } }
+                        } else {
+                            // passed by passing a higher grade: no stars of its own, a tick
+                            Text("✓", style = u.text(14f), color = GTGreenEdge)
+                        }
+                        GTStatus.NEXT -> AbShrinkText(stringResource(R.string.grade_test_next), u.text(12f), GTGreenEdge, Modifier.widthIn(max = u.d(100f)), minScale = 0.6f)
+                        GTStatus.LOCKED -> {
+                            GTGlyph(u.d(12f), u.d(12f), 16f) { lock(GTPurple) }
+                            Spacer(Modifier.width(u.d(2f)))
+                            AbShrinkText(stringResource(R.string.grade_test_locked), u.text(12f), GTPurple, Modifier.widthIn(max = u.d(90f)), minScale = 0.6f)
+                        }
+                    }
+                }
+            }
+            // body
+            AppDirection {
+                Column(Modifier.fillMaxWidth().weight(1f).padding(start = u.d(12f), end = u.d(12f), top = u.d(6f), bottom = u.d(8f))) {
+                    AbShrinkText(stringResource(nameRes(grade.n)), u.text(19f), GTInk, Modifier.fillMaxWidth(), minScale = 0.7f)
+                    AbShrinkText(stringResource(goalRes(grade.n)), u.text(12f, FontWeight.SemiBold), GTInk2, Modifier.fillMaxWidth(), minScale = 0.75f)
+                    Row(Modifier.padding(top = u.d(4f)), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u.d(3f))) {
+                        grade.parts.forEach { p ->
+                            Box(Modifier.size(u.d(19f)).background(p.kind.style().color, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+                                GTGlyph(u.d(13f), u.d(13f), 24f) { partGlyph(p.kind) }
+                            }
+                        }
+                        Spacer(Modifier.width(u.d(3f)))
+                        val minutes = stringResource(R.string.grade_test_minutes, grade.minutes)
+                        val text = if (grade.parts.size > 3) minutes else "${partsText(grade.parts.size)} · $minutes"
+                        AbShrinkText(text, u.text(11f, FontWeight.Bold), GTInk2, Modifier.weight(1f), minScale = 0.7f)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    when (status) {
+                        GTStatus.PASSED -> GTChunkyButton(
+                            stringResource(R.string.grade_test_play_again), GTBlue, GTBlueEdge, Color.White, 36f, 15f,
+                            Modifier.fillMaxWidth(), enabled = on, onClick = onAction,
+                        )
+                        GTStatus.NEXT -> GTChunkyButton(
+                            stringResource(R.string.grade_test_start), GTGreen, GTGreenEdge, Color.White, 36f, 16f,
+                            Modifier.fillMaxWidth(), shine = on, enabled = on, onClick = onAction,
+                        )
+                        GTStatus.LOCKED -> Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(u.d(26f))
+                                    .background(Color(0xFFEFEAFB), RoundedCornerShape(u.d(13f)))
+                                    .abSquash(cornerRadius = u.d(13f), edgeHeight = 0.dp, enabled = on, onClick = onLockedTap)
+                                    .padding(horizontal = u.d(8f)),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                GTGlyph(u.d(12f), u.d(12f), 16f) { lock(GTPurple) }
+                                Spacer(Modifier.width(u.d(5f)))
+                                AbShrinkText(stringResource(R.string.grade_test_pass_first, gradeLabel(grade.n - 1)), u.text(13f), GTPurple, minScale = 0.6f)
+                            }
+                            Text(
+                                stringResource(R.string.grade_test_try_now),
+                                style = u.text(13f).copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline),
+                                color = GTBlue, maxLines = 1,
+                                modifier = Modifier
+                                    .padding(top = u.d(1f))
+                                    .clip(RoundedCornerShape(u.d(6f)))
+                                    .then(if (on) Modifier.clickable(onClick = onAction) else Modifier)
+                                    .padding(horizontal = u.d(8f)),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun partsText(n: Int): String =
+    if (n == 1) stringResource(R.string.grade_test_parts_one) else stringResource(R.string.grade_test_parts_many, n)
+
+internal fun nameRes(n: Int): Int = listOf(
+    R.string.grade_test_name_1, R.string.grade_test_name_2, R.string.grade_test_name_3, R.string.grade_test_name_4, R.string.grade_test_name_5,
+    R.string.grade_test_name_6, R.string.grade_test_name_7, R.string.grade_test_name_8, R.string.grade_test_name_9, R.string.grade_test_name_10,
+)[(n - 1).coerceIn(0, 9)]
+
+internal fun worldRes(n: Int): Int = listOf(
+    R.string.grade_test_world_1, R.string.grade_test_world_2, R.string.grade_test_world_3, R.string.grade_test_world_4, R.string.grade_test_world_5,
+    R.string.grade_test_world_6, R.string.grade_test_world_7, R.string.grade_test_world_8, R.string.grade_test_world_9, R.string.grade_test_world_10,
+)[(n - 1).coerceIn(0, 9)]
+
+internal fun goalRes(n: Int): Int = listOf(
+    R.string.grade_test_goal_1, R.string.grade_test_goal_2, R.string.grade_test_goal_3, R.string.grade_test_goal_4, R.string.grade_test_goal_5,
+    R.string.grade_test_goal_6, R.string.grade_test_goal_7, R.string.grade_test_goal_8, R.string.grade_test_goal_9, R.string.grade_test_goal_10,
+)[(n - 1).coerceIn(0, 9)]

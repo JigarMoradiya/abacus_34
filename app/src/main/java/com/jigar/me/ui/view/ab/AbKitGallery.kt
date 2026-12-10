@@ -90,6 +90,8 @@ object AbDebugScreens {
                 else -> when {
                     name.startsWith("onboarding") -> AbOnboardingPreview(name.removePrefix("onboarding").toIntOrNull() ?: 1)
                     com.jigar.me.ui.view.home.screens.worksheets.WorksheetPreviews.handles(name) -> com.jigar.me.ui.view.home.screens.worksheets.WorksheetPreviews.Render(name)
+                    // Grade Test: `gradetest`, `gradetest-start:N`, `gradetest-play:N`, `gradetest-result:N:pass|fail`, `gradetest-cert:N`, `gradetest-certs`
+                    com.jigar.me.ui.view.home.screens.grade_test.GradeTestPreviews.handles(name) -> com.jigar.me.ui.view.home.screens.grade_test.GradeTestPreviews.Render(name)
                     else -> AbKitGallery()
                 }
             }

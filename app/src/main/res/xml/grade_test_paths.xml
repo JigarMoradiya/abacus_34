@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grade Test: the certificate picture to share (cacheDir/GradeTest, only the newest is kept). Used by GradeTestFileProvider. -->
+<paths>
+    <cache-path name="gradetest" path="GradeTest/" />
+</paths>

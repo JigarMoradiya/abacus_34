@@ -103,4 +103,9 @@ object FreemiumManager {
     fun gameGate(isSubscribed: Boolean): GateResult {
         return if (isSubscribed) GateResult.ALLOW else GateResult.REQUIRE_PAYWALL
     }
+
+    // Grade Test: Grades 1 and 2 free forever (also after the free week); Grade 3 and up Premium (the paywall sheet asks for
+    // a login itself when a parent buys, as for Custom Challenge).
+    fun gradeTestGate(grade: Int, isSubscribed: Boolean): GateResult =
+        if (grade <= 2) GateResult.ALLOW else gameGate(isSubscribed)
 }

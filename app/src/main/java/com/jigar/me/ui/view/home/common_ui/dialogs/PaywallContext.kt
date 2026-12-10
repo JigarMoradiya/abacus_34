@@ -14,6 +14,8 @@ enum class PaywallContext(@StringRes val headlineRes: Int, @StringRes val subtit
     CCM(R.string.paywall_headline_ccm, R.string.paywall_subtitle_ccm),
     /** A free user printing or sharing a 2nd worksheet on the same day, or asking for more than 1 page. */
     WORKSHEETS(R.string.ws_paywall_headline, R.string.ws_paywall_subtitle),
+    /** Grade Test: Start / Try it now / Play again on Grade 3 and up (Grades 1 and 2 are free forever). */
+    GRADE_TEST(R.string.grade_test_paywall_title, R.string.grade_test_paywall_sub),
     GAMES(R.string.paywall_headline_games, R.string.paywall_subtitle_games),
     REPORTS(R.string.paywall_headline_reports, R.string.paywall_subtitle_reports),
     GENERIC(R.string.paywall_headline_generic, R.string.paywall_subtitle_generic),

@@ -64,6 +64,15 @@ object AppAnalytics {
     const val WORKSHEET_PRINT = "worksheet_print"
     const val WORKSHEET_SHARE = "worksheet_share"
     const val WORKSHEET_LIMIT = "worksheet_limit"
+    // Grade Test (params: grade; finish adds pass, right, total; practice adds part)
+    const val GRADE_TEST_OPEN = "grade_test_open"
+    const val GRADE_TEST_START = "grade_test_start"
+    const val GRADE_TEST_FINISH = "grade_test_finish"
+    const val GRADE_TEST_PRACTICE = "grade_test_practice"
+    const val GRADE_TEST_LOCKED_TAP = "grade_test_locked_tap"
+    const val GRADE_TEST_CERTIFICATE_SHARE = "grade_test_certificate_share"
+    const val GRADE_TEST_CERTIFICATE_SAVE = "grade_test_certificate_save"
+    const val GRADE_TEST_NAME_SET = "grade_test_name_set"
 
     /** A user property (for example the freemium group), so results can be compared per group in Firebase. */
     fun setUserProperty(name: String, value: String) {

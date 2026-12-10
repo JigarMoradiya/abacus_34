@@ -92,6 +92,16 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/worksheet_paths" />
         </provider>
+        <!-- Grade Test: the certificate picture to share. Its own class, like the worksheets one -->
+        <provider
+            android:name="com.jigar.me.ui.view.home.screens.grade_test.GradeTestFileProvider"
+            android:authorities="${applicationId}.gradetest"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/grade_test_paths" />
+        </provider>
         <!-- Notification -->
         <service
             android:name=".utils.fcm.AppFirebaseMessagingService"

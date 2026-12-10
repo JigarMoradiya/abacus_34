@@ -1,0 +1,550 @@
+package com.jigar.me.ui.view.home.screens.grade_test
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import com.jigar.me.R
+import com.jigar.me.ui.view.ab.AbBackButton
+import com.jigar.me.ui.view.ab.AbButton
+import com.jigar.me.ui.view.ab.AbFitToSpace
+import com.jigar.me.ui.view.ab.AbIconButton
+import com.jigar.me.ui.view.ab.AbShrinkText
+import com.jigar.me.ui.view.ab.AbSize
+import com.jigar.me.ui.view.ab.AbTone
+import com.jigar.me.ui.view.ab.AbacusFrameStyle
+import com.jigar.me.ui.view.ab.AppDirection
+import com.jigar.me.ui.view.ab.LocalAbScale
+import com.jigar.me.ui.view.ab.LtrIsland
+import com.jigar.me.ui.view.ab.abFixedStyle
+import com.jigar.me.ui.view.ab.abFullScreenScrim
+import com.jigar.me.ui.view.base.abacus_base.AbacusCalculations
+import com.jigar.me.ui.view.base.abacus_base.AbacusTheme
+import com.jigar.me.ui.view.base.abacus_base.components.abacus_canvas.AbacusWithDecimalCanvas
+import com.jigar.me.ui.view.home.common_ui.LocalPreferencesHelper
+import com.jigar.me.ui.view.home.common_ui.LocalTextToSpeechManager
+import com.jigar.me.ui.view.home.screens.levels.level3.components.L3Numpad
+import com.jigar.me.utils.AppConstants
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.resume
+import kotlin.math.abs
+
+private enum class GTPhase { INTRO, PRESENT, ANSWER, FEEDBACK, TIMES_UP }
+
+/**
+ * The test player: part by part, one question at a time, a keypad for the answer. A real test has a 3-minute clock per part
+ * (running while the child answers; a flash or spoken sum is shown first), a pause button, and no right / wrong until the
+ * end. Practice ([practice] true, one part) has no clock and shows right (green) or the right answer (red tile) after each.
+ * [onFinished] gets what was typed for each question ("" = not answered) and the seconds used.
+ */
+@Composable
+internal fun GradeTestPlayer(
+    gradeN: Int,
+    parts: List<GTPart>,
+    practice: Boolean,
+    onQuit: () -> Unit,
+    onFinished: (answers: List<List<String>>, seconds: Int) -> Unit,
+) {
+    val grade = GradeTestContent.grade(gradeN)
+    val prefs = LocalPreferencesHelper.current
+    val tts = LocalTextToSpeechManager.current
+    val s = LocalAbScale.current.factor
+
+    val answers = remember { parts.map { p -> MutableList(p.questions.size) { "" } } }
+    var partIndex by remember { mutableIntStateOf(0) }
+    var qIndex by remember { mutableIntStateOf(0) }
+    var typed by remember { mutableStateOf("") }
+    var phase by remember { mutableStateOf(GTPhase.ANSWER) }
+    var paused by remember { mutableStateOf(false) }
+    var askQuit by remember { mutableStateOf(false) }
+    var remaining by remember { mutableIntStateOf(GradeTestContent.SECONDS_PER_PART) }
+    var seconds by remember { mutableIntStateOf(0) }
+    var flashText by remember { mutableStateOf<String?>(null) }
+    var finished by remember { mutableStateOf(false) }
+
+    val part = parts[partIndex]
+    val question = part.questions[qIndex]
+    val kind = part.spec.kind
+    val withAbacus = kind == GTKind.VISUAL && (part.spec.abacus == GTAbacus.SHOWN || part.spec.abacus == GTAbacus.HIDDEN)
+    val rods = remember(partIndex) { GradeTestContent.abacusRods(part) }
+    val abCalc = remember { AbacusCalculations(rods) }
+
+    fun startQuestion() {
+        typed = ""
+        flashText = null
+        abCalc.resetAbacusData()
+        phase = if (kind == GTKind.FLASH || kind == GTKind.LISTEN) GTPhase.PRESENT else GTPhase.ANSWER
+    }
+
+    // the first question of the first part
+    LaunchedEffect(Unit) { startQuestion() }
+    LaunchedEffect(partIndex) { abCalc.resizeColumns(rods); abCalc.resetAbacusData() }
+
+    fun finish() {
+        if (finished) return
+        finished = true
+        tts.stop()
+        onFinished(answers.map { it.toList() }, seconds)
+    }
+
+    fun endPart() {
+        if (partIndex < parts.lastIndex) {
+            partIndex += 1
+            qIndex = 0
+            remaining = GradeTestContent.SECONDS_PER_PART
+            typed = ""
+            phase = GTPhase.INTRO
+        } else finish()
+    }
+
+    fun advance() {
+        if (qIndex < part.questions.lastIndex) {
+            qIndex += 1
+            startQuestion()
+        } else endPart()
+    }
+
+    fun confirm() {
+        if (typed.isEmpty() || phase != GTPhase.ANSWER || paused || askQuit) return
+        answers[partIndex][qIndex] = typed
+        if (practice) phase = GTPhase.FEEDBACK else advance()
+    }
+
+    // the part clock: only in a real test, only while the child answers
+    val clockRuns = !practice && !paused && !askQuit && !finished && phase == GTPhase.ANSWER
+    LaunchedEffect(clockRuns, partIndex) {
+        while (clockRuns) {
+            delay(1000)
+            seconds += 1
+            remaining -= 1
+            if (remaining <= 0) {
+                remaining = 0
+                tts.stop()
+                phase = GTPhase.TIMES_UP
+                break
+            }
+        }
+    }
+    LaunchedEffect(phase) {
+        if (phase == GTPhase.TIMES_UP) { delay(1600); endPart() }
+    }
+
+    // flash: "Watch the numbers", then each number on its own; listen: each number spoken. Restarts after a pause.
+    LaunchedEffect(phase, partIndex, qIndex, paused, askQuit) {
+        if (phase != GTPhase.PRESENT || paused || askQuit) return@LaunchedEffect
+        flashText = null
+        delay(900)
+        if (kind == GTKind.FLASH) {
+            for ((i, v) in question.numbers.withIndex()) {
+                flashText = if (v < 0) "−${-v}" else "$v"
+                delay(part.spec.flashMs.toLong())
+                flashText = null
+                if (i < question.numbers.lastIndex) delay(250)
+            }
+        } else {
+            for ((i, v) in question.numbers.withIndex()) {
+                val words = (if (v < 0) tts.phrase(R.string.minus) + " " else "") + tts.words(abs(v))
+                speakAndWait(tts, words, "gt_${partIndex}_${qIndex}_$i")
+                delay(350)
+            }
+        }
+        phase = GTPhase.ANSWER
+    }
+
+    // leaving the app pauses (the clock and any flash / speech stop)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, e ->
+            if (e == Lifecycle.Event.ON_STOP && !finished) { tts.stop(); if (!practice) paused = true }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer); tts.stop() }
+    }
+
+    BackHandler(enabled = !finished) {
+        if (practice) { tts.stop(); onQuit() } else if (!askQuit) askQuit = true
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        GTScene(grade, decorate = false)
+        Column(
+            Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(start = 12.dp * s, end = 12.dp * s, top = 8.dp * s, bottom = 10.dp * s),
+        ) {
+            // ── top bar ──
+            AppDirection {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp * s)) {
+                    if (practice) AbBackButton { tts.stop(); onQuit() }
+                    else AbIconButton(Icons.Rounded.Pause, tone = AbTone.Secondary) { if (!finished) paused = true }
+                    GTPartChip(part.spec.kind, partIndex, parts.size, practice, Modifier.weight(1f, fill = false))
+                    Spacer(Modifier.weight(1f))
+                    GTProgressDots(answers[partIndex], qIndex, part.spec.kind.style().color, practice, part, phase == GTPhase.FEEDBACK)
+                    GTSmallPill("${qIndex + 1} / ${part.questions.size}")
+                    if (!practice) GTTimerPill(remaining)
+                }
+            }
+            Spacer(Modifier.height(8.dp * s))
+            // ── abacus | question | keypad ──
+            LtrIsland {
+                Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
+                    if (withAbacus) {
+                        GTAbacusPanel(abCalc, rods, part.spec.abacus == GTAbacus.SHOWN, prefs, Modifier.weight(0.92f).fillMaxHeight())
+                    }
+                    GTQuestionPanel(
+                        question, part.spec, phase, typed, flashText, answers[partIndex][qIndex],
+                        onNext = { advance() },
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                    BoxWithConstraints(Modifier.fillMaxHeight().widthIn(max = 300.dp * s).weight(0.62f)) {
+                        val disabled = phase != GTPhase.ANSWER
+                        L3Numpad(
+                            typedValue = if (phase == GTPhase.PRESENT) "" else typed,
+                            onDigit = { d -> if (!disabled && typed.length < maxDigits(question)) typed += d.toString() },
+                            onDelete = { if (!disabled) typed = typed.dropLast(1) },
+                            onConfirm = { confirm() },
+                            modifier = Modifier.fillMaxSize().alpha(if (disabled) 0.5f else 1f),
+                            confirmEnabled = !disabled && typed.isNotEmpty(),
+                        )
+                        if (disabled) Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { })
+                    }
+                }
+            }
+        }
+
+        // ── overlays ──
+        if (phase == GTPhase.INTRO) {
+            GTPopup(tone = part.spec.kind.style().color, onDismiss = null, widthFraction = 0.42f) { guard ->
+                Box(Modifier.size(56.dp * s).background(part.spec.kind.style().color, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+                    GTGlyph(34.dp * s, 34.dp * s, 24f) { partGlyph(part.spec.kind) }
+                }
+                AbShrinkText(stringResource(R.string.grade_test_part_of, partIndex + 1, parts.size), abFixedStyle(15f * s, FontWeight.Bold), GTInk2, minScale = 0.7f)
+                AbShrinkText(stringResource(part.spec.kind.style().name), abFixedStyle(26f * s), GTInk, minScale = 0.6f, textAlign = TextAlign.Center)
+                AbButton(stringResource(R.string.grade_test_lets_go), tone = AbTone.Success, size = AbSize.Medium, fillWidth = true) {
+                    guard.run { startQuestion() }
+                }
+            }
+        }
+        if (phase == GTPhase.TIMES_UP) {
+            Box(Modifier.fillMaxSize().abFullScreenScrim(GTInk.copy(alpha = 0.45f)).clickable(remember { MutableInteractionSource() }, null) { }, contentAlignment = Alignment.Center) {
+                Row(
+                    Modifier.background(GTRed, RoundedCornerShape(50)).padding(horizontal = 28.dp * s, vertical = 12.dp * s),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    GTGlyph(30.dp * s, 30.dp * s, 14f) { clock(Color.White) }
+                    Spacer(Modifier.width(10.dp * s))
+                    Text(stringResource(R.string.grade_test_times_up), style = abFixedStyle(30f * s), color = Color.White)
+                }
+            }
+        }
+        if (paused && !askQuit) {
+            GTPopup(tone = GTBlue, onDismiss = { paused = false }, widthFraction = 0.4f) { guard ->
+                Text(stringResource(R.string.grade_test_paused), style = abFixedStyle(26f * s), color = GTInk)
+                AbButton(stringResource(R.string.grade_test_resume), tone = AbTone.Success, size = AbSize.Medium, fillWidth = true) { guard.run { paused = false } }
+                AbButton(stringResource(R.string.grade_test_quit), tone = AbTone.Ghost, size = AbSize.Medium, fillWidth = true) { guard.run { askQuit = true } }
+            }
+        }
+        if (askQuit) {
+            GTPopup(tone = GTRed, onDismiss = { askQuit = false; paused = false }, widthFraction = 0.46f) { guard ->
+                AbShrinkText(
+                    stringResource(R.string.grade_test_quit_ask), abFixedStyle(19f * s), GTInk, Modifier.fillMaxWidth(),
+                    minScale = 0.7f, maxLines = 3, textAlign = TextAlign.Center,
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
+                    AbButton(stringResource(R.string.grade_test_resume), Modifier.weight(1f), tone = AbTone.Ghost, size = AbSize.Medium, fillWidth = true) {
+                        guard.run { askQuit = false; paused = false }
+                    }
+                    AbButton(stringResource(R.string.grade_test_quit), Modifier.weight(1f), tone = AbTone.Danger, size = AbSize.Medium, fillWidth = true) {
+                        guard.run { finished = true; tts.stop(); onQuit() }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun maxDigits(q: GTQuestion): Int = (abs(q.answer).toString().length + 2).coerceIn(3, 8)
+
+/** Speaks [text] and returns when it is said (at most a few seconds, so a silent phone never hangs the test). */
+private suspend fun speakAndWait(tts: com.jigar.me.ui.jetpack.utils.TextToSpeechManager, text: String, id: String) {
+    val limit = 1500L + text.length * 120L
+    withTimeoutOrNull(limit) {
+        suspendCancellableCoroutine { cont ->
+            tts.speak(text, id) { if (cont.isActive) cont.resume(Unit) }
+            cont.invokeOnCancellation { }
+        }
+    }
+}
+
+@Composable
+private fun GTPartChip(kind: GTKind, index: Int, count: Int, practice: Boolean, modifier: Modifier) {
+    val s = LocalAbScale.current.factor
+    val style = kind.style()
+    val name = stringResource(style.name)
+    val text = if (practice) stringResource(R.string.grade_test_practice_title, name)
+    else "${stringResource(R.string.grade_test_part_of, index + 1, count)} · $name"
+    Row(
+        modifier.height(40.dp * s).background(Color.White.copy(alpha = 0.95f), RoundedCornerShape(50)).padding(start = 6.dp * s, end = 14.dp * s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(28.dp * s).background(style.color, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+            GTGlyph(18.dp * s, 18.dp * s, 24f) { partGlyph(kind) }
+        }
+        Spacer(Modifier.width(8.dp * s))
+        AbShrinkText(text, abFixedStyle(16f * s), GTInk, minScale = 0.6f)
+    }
+}
+
+@Composable
+private fun GTSmallPill(text: String) {
+    val s = LocalAbScale.current.factor
+    Box(Modifier.height(36.dp * s).background(Color.White.copy(alpha = 0.95f), RoundedCornerShape(50)).padding(horizontal = 12.dp * s), contentAlignment = Alignment.Center) {
+        Text(text, style = abFixedStyle(16f * s, tabular = true), color = GTInk, maxLines = 1)
+    }
+}
+
+/** mm:ss, red and pulsing in the last 15 s. */
+@Composable
+private fun GTTimerPill(remaining: Int) {
+    val s = LocalAbScale.current.factor
+    val hurry = remaining <= 15
+    val pulse = if (hurry) {
+        val loop = rememberInfiniteTransition(label = "gtTimer")
+        val v by loop.animateFloat(1f, 1.1f, infiniteRepeatable(tween(450), RepeatMode.Reverse), label = "gtTimerPulse")
+        v
+    } else 1f
+    Row(
+        Modifier.scale(pulse).height(36.dp * s).background(if (hurry) GTRed else Color.White.copy(alpha = 0.95f), RoundedCornerShape(50)).padding(horizontal = 12.dp * s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        GTGlyph(16.dp * s, 16.dp * s, 14f) { clock(if (hurry) Color.White else GTInk) }
+        Spacer(Modifier.width(6.dp * s))
+        Text("%d:%02d".format(remaining / 60, remaining % 60), style = abFixedStyle(16f * s, tabular = true), color = if (hurry) Color.White else GTInk, maxLines = 1)
+    }
+}
+
+/** 10 small dots for the part: answered (part colour), the current one (ringed), the rest white. Practice: green / red. */
+@Composable
+private fun GTProgressDots(answers: List<String>, current: Int, color: Color, practice: Boolean, part: GTPart, feedback: Boolean) {
+    val s = LocalAbScale.current.factor
+    Row(
+        Modifier.height(36.dp * s).background(Color.White.copy(alpha = 0.75f), RoundedCornerShape(50)).padding(horizontal = 10.dp * s),
+        horizontalArrangement = Arrangement.spacedBy(4.dp * s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        answers.forEachIndexed { i, a ->
+            val done = i < current || (i == current && feedback)
+            val face = when {
+                !done -> Color.White
+                practice -> if (GradeTestStore.isRight(part.questions[i], a)) GTGreen else GTRed
+                else -> color
+            }
+            Box(
+                Modifier
+                    .size(10.dp * s)
+                    .background(face, RoundedCornerShape(50))
+                    .border(if (i == current) 2.dp * s else 1.dp, if (i == current) GTInk else GTInk.copy(alpha = 0.2f), RoundedCornerShape(50)),
+            )
+        }
+    }
+}
+
+/** The abacus for a visual part: a readout ("735" while the number is shown, "? ? ?" while hidden), Reset, the abacus. */
+@Composable
+private fun GTAbacusPanel(abCalc: AbacusCalculations, rods: Int, shown: Boolean, prefs: com.jigar.me.data.pref.AppPreferencesHelper, modifier: Modifier) {
+    val s = LocalAbScale.current.factor
+    Column(
+        modifier.background(Color.White.copy(alpha = 0.92f), RoundedCornerShape(20.dp * s)).padding(8.dp * s),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp * s)) {
+            Box(
+                Modifier.height(32.dp * s).widthIn(min = 72.dp * s).background(if (shown) GTInk else Color(0xFFC7CDEB), RoundedCornerShape(8.dp * s)).padding(horizontal = 12.dp * s),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(if (shown) abCalc.displayValue else "? ? ?", style = abFixedStyle(18f * s, tabular = true), color = Color.White, maxLines = 1)
+            }
+            Box(
+                Modifier.size(32.dp * s).background(GTBlue, RoundedCornerShape(50))
+                    .clickable { abCalc.resetAbacusData(); com.jigar.me.ui.jetpack.utils.AudioPlayerManager.playAbacusReset() },
+                contentAlignment = Alignment.Center,
+            ) {
+                androidx.compose.material3.Icon(Icons.Rounded.Refresh, null, Modifier.size(20.dp * s), tint = Color.White)
+            }
+        }
+        Spacer(Modifier.height(6.dp * s))
+        AbFitToSpace(Modifier.fillMaxWidth().weight(1f)) {
+            AbacusWithDecimalCanvas(
+                selectedTheme = AbacusTheme.active(prefs),
+                screenType = AppConstants.AbacusScreen.screenTypeLevel3,
+                isBeadSoundOn = prefs.getCustomParamBoolean(AppConstants.Settings.Setting_sound, true),
+                isDisplayCurrentAbacusInput = false,
+                abacusData = abCalc,
+                numberOfColumns = rods,
+                rodMovement = emptyList(),
+                showDirectionHint = false,
+                frameStyle = AbacusFrameStyle.Toy,
+                onRodMovementChange = {},
+                onShowDirectionHintsChange = {},
+                onShowHighlighterChange = {},
+                onReset = {},
+                onNext = {},
+            )
+        }
+    }
+}
+
+/** The question: a column sum, "47 × 6 =", a flashed number, or the speaker; with the answer line under it. */
+@Composable
+private fun GTQuestionPanel(
+    q: GTQuestion,
+    spec: GTPartSpec,
+    phase: GTPhase,
+    typed: String,
+    flashText: String?,
+    given: String,
+    onNext: () -> Unit,
+    modifier: Modifier,
+) {
+    val s = LocalAbScale.current.factor
+    val feedback = phase == GTPhase.FEEDBACK
+    val right = GradeTestStore.isRight(q, given)
+    Column(
+        modifier.background(Color.White.copy(alpha = 0.95f), RoundedCornerShape(20.dp * s)).padding(horizontal = 12.dp * s, vertical = 10.dp * s),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            val h = maxHeight
+            when {
+                spec.kind == GTKind.FLASH && phase == GTPhase.PRESENT -> AnimatedContent(
+                    flashText, transitionSpec = { fadeIn(tween(120)) togetherWith fadeOut(tween(120)) }, label = "gtFlash",
+                ) { t ->
+                    if (t == null) {
+                        Text(stringResource(R.string.grade_test_watch), style = abFixedStyle(22f * s, FontWeight.Bold), color = GTInk2, textAlign = TextAlign.Center)
+                    } else {
+                        Text(t, style = abFixedStyle(minOf(110f * s, h.value * 0.6f), tabular = true), color = GTInk, maxLines = 1)
+                    }
+                }
+                spec.kind == GTKind.LISTEN && phase == GTPhase.PRESENT -> {
+                    val loop = rememberInfiniteTransition(label = "gtSpeaker")
+                    val wave by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(900)), label = "gtWave")
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        GTGlyph(minOf(96.dp * s, h * 0.5f), minOf(96.dp * s, h * 0.5f), 24f) { speaker(GTGreenEdge, wave) }
+                        Text(stringResource(R.string.grade_test_listen), style = abFixedStyle(22f * s, FontWeight.Bold), color = GTInk2)
+                    }
+                }
+                spec.kind == GTKind.VISUAL || spec.kind == GTKind.MENTAL -> GTSumColumn(q.numbers, typed, feedback, right, given, h)
+                spec.kind == GTKind.MULDIV -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
+                    Text("${q.numbers[0]} ${q.op} ${q.numbers[1]} =", style = abFixedStyle(minOf(46f * s, h.value * 0.28f), tabular = true), color = GTInk, maxLines = 1)
+                    GTAnswerBox(typed, feedback, right, given, minOf(44f * s, h.value * 0.26f))
+                }
+                else -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
+                    Text("?", style = abFixedStyle(minOf(40f * s, h.value * 0.25f)), color = GTInk2)
+                    GTAnswerBox(typed, feedback, right, given, minOf(44f * s, h.value * 0.26f))
+                }
+            }
+        }
+        if (feedback) {
+            if (!right) Text(
+                stringResource(R.string.grade_test_answer_is, "${q.answer}"), style = abFixedStyle(18f * s), color = GTInk, maxLines = 1,
+                modifier = Modifier.padding(top = 4.dp * s),
+            )
+            AbButton(stringResource(R.string.grade_test_next_q), Modifier.padding(top = 6.dp * s), tone = AbTone.Primary, size = AbSize.Small) { onNext() }
+        }
+    }
+}
+
+/** The answer under a question: what is typed (or "?"); after a practice answer green (right) or a solid red tile (wrong). */
+@Composable
+private fun GTAnswerBox(typed: String, feedback: Boolean, right: Boolean, given: String, size: Float) {
+    val s = LocalAbScale.current.factor
+    val face = when { !feedback -> Color(0xFFF3F4FF); right -> GTGreen; else -> GTRed }
+    val ink = if (feedback) Color.White else if (typed.isEmpty()) GTInk2.copy(alpha = 0.5f) else GTInk
+    Box(
+        Modifier.heightIn(min = (size * 1.35f).dp).widthIn(min = (size * 2.4f).dp).background(face, RoundedCornerShape(14.dp * s))
+            .border(2.dp, if (feedback) face else Color(0xFFC9D2FF), RoundedCornerShape(14.dp * s)).padding(horizontal = 14.dp * s),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            if (feedback) (if (right) "$given ✓" else given) else typed.ifEmpty { "?" },
+            style = abFixedStyle(size, tabular = true), color = ink, maxLines = 1,
+        )
+    }
+}
+
+/** The numbers one under the other, right-aligned, a minus sign on its own row; a line; the answer. Sized to the room. */
+@Composable
+private fun GTSumColumn(numbers: List<Int>, typed: String, feedback: Boolean, right: Boolean, given: String, room: Dp) {
+    val s = LocalAbScale.current.factor
+    val lines = numbers.size + 1.8f
+    val lineH = minOf(room.value / lines, 46f * s)
+    val font = lineH * 0.84f
+    Column(horizontalAlignment = Alignment.End) {
+        numbers.forEachIndexed { i, v ->
+            val t = if (i > 0 && v < 0) "−${-v}" else "$v"
+            Box(Modifier.height(lineH.dp), contentAlignment = Alignment.CenterEnd) {
+                Text(t, style = abFixedStyle(font, tabular = true), color = GTInk, maxLines = 1, modifier = Modifier.padding(horizontal = 6.dp))
+            }
+        }
+        Box(Modifier.padding(vertical = (lineH * 0.12f).dp).height(3.dp).width((font * 0.62f * (maxOf(numbers.maxOf { "$it".length }, 2) + 1)).dp).background(GTInk, RoundedCornerShape(2.dp)))
+        GTAnswerBox(typed, feedback, right, given, font * 0.92f)
+    }
+}
