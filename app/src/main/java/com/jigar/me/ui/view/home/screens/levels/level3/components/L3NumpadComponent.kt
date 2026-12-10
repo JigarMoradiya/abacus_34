@@ -42,6 +42,8 @@ fun L3Numpad(
     onConfirm:      () -> Unit,
     modifier:       Modifier = Modifier,
     confirmEnabled: Boolean  = typedValue.isNotEmpty(),
+    /** Shown in the empty answer display instead of "?" (Grade Test: "Use the keypad or the abacus…"); null keeps "?". */
+    hint:           (@Composable () -> Unit)? = null,
 ) {
     val colors = LocalAbColors.current
     Column(
@@ -51,6 +53,7 @@ fun L3Numpad(
         // Answer display. The text is sized from the room it gets, so the pad never outgrows its panel.
         AbGlassPanel(Modifier.fillMaxWidth().weight(1f)) {
             BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                if (typedValue.isEmpty() && hint != null) hint() else
                 AbShrinkText(
                     text      = typedValue.ifEmpty { "?" },
                     style     = abFixedStyle(maxOf(1f, min(abResponsive(44f), maxHeight.value * 0.6f)), FontWeight.ExtraBold),

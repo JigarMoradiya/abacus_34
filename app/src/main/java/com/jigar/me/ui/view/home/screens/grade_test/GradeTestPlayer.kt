@@ -63,6 +63,14 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Brush
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.snapshotFlow
+import com.jigar.me.ui.view.home.screens.levels.level3.components.abResponsive
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -121,6 +129,8 @@ internal fun GradeTestPlayer(
     var partIndex by remember { mutableIntStateOf(0) }
     var qIndex by remember { mutableIntStateOf(0) }
     var typed by remember { mutableStateOf("") }
+    // the number the keypad last put on the abacus (null once the child moves beads), see pushToAbacus
+    var abacusInput by remember { mutableStateOf<Int?>(null) }
     var phase by remember { mutableStateOf(GTPhase.ANSWER) }
     var paused by remember { mutableStateOf(false) }
     var askQuit by remember { mutableStateOf(false) }
@@ -138,6 +148,7 @@ internal fun GradeTestPlayer(
 
     fun startQuestion() {
         typed = ""
+        abacusInput = null
         flashText = null
         abCalc.resetAbacusData()
         phase = if (kind == GTKind.FLASH || kind == GTKind.LISTEN) GTPhase.PRESENT else GTPhase.ANSWER
@@ -171,19 +182,37 @@ internal fun GradeTestPlayer(
         } else endPart()
     }
 
-    // What ✓ sends: the typed number or, with nothing typed in a part that shows the abacus number (grades 1 to 3), the number
-    // set on the abacus (owner 2026-12-10: "I set answer using abacus, how can I submit it?"). Typing overrides it. An abacus at 0
-    // gives nothing, so a stray ✓ never answers 0 (a real 0 can be typed). Parts that hide the number stay keypad only. Same as iOS.
-    fun entryNow(): String = typed.ifEmpty {
-        val v = abCalc.displayValue.toIntOrNull() ?: 0
-        if (withAbacus && part.spec.abacus == GTAbacus.SHOWN && phase == GTPhase.ANSWER && v > 0) "$v" else ""
+    // One answer on the abacus and the keypad (grades 1 to 3), as Exercise and Custom Challenge (owner 2026-12-10: "same as our
+    // exercise and CCM mode"): moving beads writes the abacus number as the answer, typing sets the beads to the typed number, ✓
+    // sends it. Parts that hide the number stay keypad only (the answer would show the hidden number). Same as iOS.
+    fun syncAbacus(): Boolean {
+        val p = parts[partIndex].spec
+        return p.kind == GTKind.VISUAL && p.abacus == GTAbacus.SHOWN
+    }
+
+    // typed number -> beads (Custom Challenge's way). The bead change this makes is not the child's, so it is not written back.
+    fun pushToAbacus() {
+        if (!syncAbacus()) return
+        val v = typed.toIntOrNull() ?: 0
+        if (v.toString().length > abCalc.numberOfColumns) return   // more digits than rods: the beads stay as they are
+        abacusInput = v
+        if (v == 0) abCalc.resetAbacusData() else abCalc.setAbacusValueFromString(v.toString())
+    }
+
+    // beads moved by the child -> the answer; the keypad's last number is forgotten, so typing it again moves the beads again
+    LaunchedEffect(abCalc) {
+        snapshotFlow { abCalc.displayValue }.collect { shown ->
+            if (!syncAbacus() || phase != GTPhase.ANSWER) return@collect
+            val v = shown.toIntOrNull() ?: 0
+            if (v == abacusInput) return@collect
+            typed = if (v > 0) "$v" else ""
+            abacusInput = null
+        }
     }
 
     fun confirm() {
-        val entry = entryNow()
-        if (entry.isEmpty() || phase != GTPhase.ANSWER || paused || askQuit) return
-        typed = entry
-        answers[partIndex][qIndex] = entry
+        if (typed.isEmpty() || phase != GTPhase.ANSWER || paused || askQuit) return
+        answers[partIndex][qIndex] = typed
         if (practice) phase = GTPhase.FEEDBACK else advance()
     }
 
@@ -298,7 +327,7 @@ internal fun GradeTestPlayer(
                 ) {
                     val panel = @Composable { shift: Float ->
                         GTQuestionPanel(
-                            question, part.spec, phase, entryNow(), flashText, answers[partIndex][qIndex],
+                            question, part.spec, phase, typed, flashText, answers[partIndex][qIndex],
                             onNext = { advance() },
                             modifier = Modifier.offset { IntOffset(shift.roundToInt(), 0) }.width(questionW).fillMaxHeight(),
                         )
@@ -315,12 +344,15 @@ internal fun GradeTestPlayer(
                     BoxWithConstraints(Modifier.fillMaxHeight().width(keypadW)) {
                         val disabled = phase != GTPhase.ANSWER
                         L3Numpad(
-                            typedValue = if (phase == GTPhase.PRESENT) "" else entryNow(),
-                            onDigit = { d -> if (!disabled && typed.length < maxDigits(question)) typed += d.toString() },
-                            onDelete = { if (!disabled) typed = typed.dropLast(1) },
+                            typedValue = if (phase == GTPhase.PRESENT) "" else typed,
+                            onDigit = { d -> if (!disabled && typed.length < maxDigits(question)) { typed += d.toString(); pushToAbacus() } },
+                            onDelete = { if (!disabled && typed.isNotEmpty()) { typed = typed.dropLast(1); pushToAbacus() } },
                             onConfirm = { confirm() },
                             modifier = Modifier.fillMaxSize().alpha(if (disabled) 0.5f else 1f),
-                            confirmEnabled = !disabled && entryNow().isNotEmpty(),
+                            confirmEnabled = !disabled && typed.isNotEmpty(),
+                            hint = if (syncAbacus() && phase == GTPhase.ANSWER) {
+                                { GTTightHint(stringResource(R.string.exercise_use_keypad_or_abacus), abResponsive(14f)) }
+                            } else null,
                         )
                         if (disabled) Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { })
                     }
@@ -663,5 +695,43 @@ private fun GTSumColumn(numbers: List<Int>, typed: String, feedback: Boolean, ri
         }
         Box(Modifier.padding(vertical = (lineH * 0.12f).dp).height(3.dp).width((font * 0.62f * (maxOf(numbers.maxOf { "$it".length }, 2) + 1)).dp).background(accent, RoundedCornerShape(2.dp)))
         GTAnswerBox(typed, feedback, right, given, font * 0.92f, accent)
+    }
+}
+
+/**
+ * A short hint of a few lines in the empty answer display, lines close together (owner 2026-12-10: "decrease space gap between
+ * line", "I didn't tell increase text size"). The size is found as on iOS: start at [maxSize] or 26% of the box height and
+ * shrink (to 60%) until the text fits with Baloo's own 1.6x lines, so it wraps the same; it is drawn with 1.2x lines.
+ * `<b>…</b>` runs are heavier and blue.
+ */
+@Composable
+private fun GTTightHint(markup: String, maxSize: Float) {
+    val gp = LocalGTPalette.current
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+        val text = remember(markup, gp) {
+            buildAnnotatedString {
+                var rest = markup
+                while (true) {
+                    val open = rest.indexOf("<b>"); val close = rest.indexOf("</b>")
+                    if (open < 0 || close < open) { append(rest); break }
+                    append(rest.substring(0, open))
+                    withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold, color = gp.accent(GTBlue))) { append(rest.substring(open + 3, close)) }
+                    rest = rest.substring(close + 4)
+                }
+            }
+        }
+        val start = minOf(maxSize, maxHeight.value * 0.26f)
+        val wPx = with(density) { maxWidth.roundToPx() }
+        val hPx = with(density) { maxHeight.toPx() }
+        var size = start
+        while (size > start * 0.6f) {
+            val st = abFixedStyle(size, FontWeight.Bold).let { it.copy(lineHeight = (it.fontSize.value * 1.6f).sp) }
+            if (measurer.measure(text, st, constraints = Constraints(maxWidth = maxOf(1, wPx))).size.height <= hPx) break
+            size -= 0.25f
+        }
+        val style = abFixedStyle(size, FontWeight.Bold).let { it.copy(lineHeight = (it.fontSize.value * 1.2f).sp) }
+        Text(text, style = style, color = gp.ink2, textAlign = TextAlign.Center)
     }
 }
