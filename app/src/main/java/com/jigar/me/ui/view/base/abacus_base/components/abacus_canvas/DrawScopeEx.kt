@@ -330,15 +330,17 @@ fun DrawScope.drawAbacusColumns(
                         drawIntoCanvas { canvas ->
                             // Dark mode brings its own gradient for counted and for resting beads of a solid colour
                             val darkTint = if (beadIsActive) preset.activeBeadColors else preset.inactiveBeadColors
+                            // Grade Test's wooden abacus keeps a clear colour on resting beads (the pale rest was nearly white
+                            // there: owner 2026-12-10 "abacus not clear visible"); the other themes are unchanged
                             val topColor = darkTint?.first() ?: if (beadIsActive)
                                 beadColor.mixWith(Color.White, 0.40f)
                             else
-                                beadColor.mixWith(Color.White, 0.8f)
+                                beadColor.mixWith(Color.White, if (isGTWood) 0.4f else 0.8f)
 
                             val bottomColor = darkTint?.last() ?: if (beadIsActive)
                                 beadColor.mixWith(Color.White,0.10f)
                             else
-                                beadColor.mixWith(Color.White, 0.7f)
+                                beadColor.mixWith(Color.White, if (isGTWood) 0.25f else 0.7f)
 
                             drawBeadWithGradientMask(
                                 image = beadPolygonGray,      // or faceOpen / faceClose
