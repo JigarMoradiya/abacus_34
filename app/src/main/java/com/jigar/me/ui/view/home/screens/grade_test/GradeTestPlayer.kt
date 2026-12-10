@@ -205,7 +205,8 @@ internal fun GradeTestPlayer(
             for ((i, v) in question.numbers.withIndex()) {
                 flashText = if (v < 0) "−${-v}" else "$v"
                 delay(part.spec.flashMs.toLong())
-                flashText = null
+                // a blank gap ("", not null: null is the "Watch the numbers" intro, which must not come back between numbers)
+                flashText = ""
                 if (i < question.numbers.lastIndex) delay(250)
             }
         } else {
@@ -546,12 +547,17 @@ private fun GTQuestionPanel(
             val h = maxHeight
             when {
                 spec.kind == GTKind.FLASH && phase == GTPhase.PRESENT -> AnimatedContent(
-                    flashText, transitionSpec = { fadeIn(tween(120)) togetherWith fadeOut(tween(120)) }, label = "gtFlash",
+                    // fills the card, so its size never animates (a shrinking box cut "Watch the numbers" while it faded)
+                    flashText, Modifier.fillMaxSize(), contentAlignment = Alignment.Center,
+                    transitionSpec = { fadeIn(tween(120)) togetherWith fadeOut(tween(120)) }, label = "gtFlash",
                 ) { t ->
-                    if (t == null) {
-                        Text(stringResource(R.string.grade_test_watch), style = abFixedStyle(22f * s, FontWeight.Bold), color = gp.ink2, textAlign = TextAlign.Center)
-                    } else {
-                        Text(t, style = abFixedStyle(minOf(110f * s, h.value * 0.6f), tabular = true), color = gp.ink, maxLines = 1)
+                    // every frame fills the card and centres its text (AnimatedContent alone left-aligns children of different sizes)
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        if (t == null) {
+                            Text(stringResource(R.string.grade_test_watch), style = abFixedStyle(22f * s, FontWeight.Bold), color = gp.ink2, textAlign = TextAlign.Center)
+                        } else if (t.isNotEmpty()) {
+                            Text(t, style = abFixedStyle(minOf(110f * s, h.value * 0.6f), tabular = true), color = gp.ink, maxLines = 1)
+                        }
                     }
                 }
                 spec.kind == GTKind.LISTEN && phase == GTPhase.PRESENT -> {
