@@ -89,7 +89,9 @@ internal fun GradeTestStart(
         GTScene(grade, decorate = false)
         GTDesignFrame(Modifier.fillMaxSize()) {
             val u = LocalGTUnits.current
-            LtrIsland {
+            // the girl, bubble and card in their own left-to-right box: as direct children of the frame they were placed from its
+            // right edge in Arabic and their offsets then pushed them off screen (2026-12-10, Xiaomi)
+            LtrIsland { Box(Modifier.fillMaxSize()) {
                 // the speech bubble over the girl, bobbing
                 val loop = rememberInfiniteTransition(label = "gtBubble")
                 val bob by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(1300, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "gtBob")
@@ -151,9 +153,11 @@ internal fun GradeTestStart(
                             )
                         }
                     }
+                    // Arabic: part 1 on the right, like the rules and buttons; each tile's own inside (its sum) stays left to right
+                    val rtl = androidx.compose.ui.platform.LocalConfiguration.current.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
                     Row(Modifier.fillMaxWidth().padding(top = u.d(4f)).height(u.d(96f)), horizontalArrangement = Arrangement.spacedBy(u.d(6f))) {
-                        grade.parts.forEachIndexed { i, p ->
-                            GTPartTile(grade, i, p, Modifier.weight(1f).fillMaxHeight())
+                        for (i in if (rtl) grade.parts.indices.reversed() else grade.parts.indices) {
+                            GTPartTile(grade, i, grade.parts[i], Modifier.weight(1f).fillMaxHeight())
                         }
                     }
                     AppDirection {
@@ -184,7 +188,7 @@ internal fun GradeTestStart(
                     painterResource(R.drawable.ic_girl_abacus_hand_left), null,
                     Modifier.offset(u.d(150f), u.d(96f)).size(u.d(4.38f), u.d(150f)), contentScale = ContentScale.FillBounds,
                 )
-            }
+            } }
         }
         // header: where every screen of the app has it (outside the mockup frame)
         GTHeader("${gradeLabel(gradeN)} · ${stringResource(nameRes(gradeN))}", onBack) {
@@ -260,7 +264,8 @@ private fun GTPartTile(grade: GTGrade, index: Int, spec: GTPartSpec, modifier: M
     val pop = remember { Animatable(0f) }
     LaunchedEffect(Unit) { delay(80L * index); pop.animateTo(1f, tween(400, easing = FastOutSlowInEasing)) }
     val shape = RoundedCornerShape(u.d(15f))
-    Box(
+    // Arabic: the tile reads right to left like iOS (picture on the right); its sample sum stays left to right (GTExamplePill)
+    AppDirection { Box(
         modifier
             .graphicsLayer { alpha = pop.value; translationY = (1f - pop.value) * 10f * u.k * density; val sc = 0.94f + 0.06f * pop.value; scaleX = sc; scaleY = sc }
             .background(style.color.copy(alpha = 0.33f), shape)
@@ -321,7 +326,7 @@ private fun GTPartTile(grade: GTGrade, index: Int, spec: GTPartSpec, modifier: M
                 }
             }
         }
-    }
+    } }
 }
 
 /** The picture of a wide tile: our abacus with its readout ("735" shown / "? ? ?" hidden), or the part's glyph. */
