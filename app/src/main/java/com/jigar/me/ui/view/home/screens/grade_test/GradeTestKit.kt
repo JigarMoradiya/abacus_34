@@ -175,8 +175,14 @@ internal fun rememberTapGate(): GTTapGate = remember { GTTapGate() }
 /** A popup's own guard: taps in its first 0.6 s are ignored (PopupTapGuard). */
 @Stable
 internal class GTPopupGuard(private val shownAt: Long) {
+    private var lastRun = 0L
     fun run(action: () -> Unit) {
-        if (PopupTapGuard.allows(shownAt, SystemClock.uptimeMillis())) action()
+        val now = SystemClock.uptimeMillis()
+        if (!PopupTapGuard.allows(shownAt, now)) return
+        // one action per tap: a quick second tap is ignored (a double tap on Share opened two share sheets on the Xiaomi)
+        if (now - lastRun < 900) return
+        lastRun = now
+        action()
     }
 }
 
