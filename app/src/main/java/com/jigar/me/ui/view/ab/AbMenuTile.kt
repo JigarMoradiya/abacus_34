@@ -120,29 +120,35 @@ fun AbMenuTile(
     }
 }
 
-/** The badge: 3D edge, radial-gradient face, confetti, white ring and a soft gloss on the upper left. Fills a d x d box. */
+/**
+ * The badge: 3D edge, radial-gradient face, confetti, white ring and a soft gloss on the upper left. Fills a d x d box.
+ * Dark mode (owner 2026-12-11: "home page module menu colors not look good for dark mode"): a deeper face, a soft rim in the
+ * badge's own colour instead of the white ring, and less gloss and confetti, so it does not glare on the dark gray page.
+ */
 private fun DrawScope.drawBadge(tone: AbMenuTones, isDark: Boolean, edgePx: Float, ringPx: Float) {
     val dPx = size.minDimension
     val r = dPx / 2f
     val centre = Offset(r, r)
     val disc = Path().apply { addOval(Rect(0f, 0f, dPx, dPx)) }
+    val faceLight = if (isDark) tone.light.abDarkened(0.28f) else tone.light
+    val faceDeep = if (isDark) tone.deep.abDarkened(0.38f) else tone.deep
 
     // 3D edge under the badge
-    drawCircle(color = tone.deep.abDarkened(0.34f), radius = r, center = Offset(r, r + edgePx))
+    drawCircle(color = faceDeep.abDarkened(0.34f), radius = r, center = Offset(r, r + edgePx))
     // face
     drawCircle(
         brush = Brush.radialGradient(
-            colors = listOf(tone.light, tone.deep),
+            colors = listOf(faceLight, faceDeep),
             center = Offset(0.36f * dPx, 0.2f * dPx),
             radius = dPx * 0.95f,
         ),
         radius = r,
         center = centre,
     )
-    clipPath(disc) { drawBadgeConfetti() }
-    // white ring, drawn inside the badge (SwiftUI strokeBorder)
+    clipPath(disc) { drawBadgeConfetti(if (isDark) 0.5f else 1f) }
+    // white ring (a rim of the badge's own colour in Dark mode), drawn inside the badge (SwiftUI strokeBorder)
     drawCircle(
-        color = Color.White.copy(alpha = if (isDark) 0.75f else 0.95f),
+        color = if (isDark) tone.light.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.95f),
         radius = r - ringPx / 2f,
         center = centre,
         style = Stroke(width = ringPx),
@@ -155,7 +161,7 @@ private fun DrawScope.drawBadge(tone: AbMenuTones, isDark: Boolean, edgePx: Floa
     clipPath(disc) {
         drawOval(
             brush = Brush.verticalGradient(
-                colors = listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0f)),
+                colors = listOf(Color.White.copy(alpha = if (isDark) 0.16f else 0.42f), Color.White.copy(alpha = 0f)),
                 startY = gcy - gh / 2f,
                 endY = gcy + gh / 2f,
             ),
@@ -166,7 +172,7 @@ private fun DrawScope.drawBadge(tone: AbMenuTones, isDark: Boolean, edgePx: Floa
 }
 
 /** Tiny shapes scattered across a badge so the colour is not a flat disc: dots (kind 0) and little pluses (kind 1). */
-private fun DrawScope.drawBadgeConfetti() {
+private fun DrawScope.drawBadgeConfetti(fade: Float = 1f) {
     val w = size.width
     val h = size.height
     class Piece(val x: Float, val y: Float, val r: Float, val kind: Int)
@@ -179,7 +185,7 @@ private fun DrawScope.drawBadgeConfetti() {
         val cx = p.x * w
         val cy = p.y * h
         if (p.kind == 0) {
-            drawCircle(color = Color.White.copy(alpha = 0.35f), radius = r, center = Offset(cx, cy))
+            drawCircle(color = Color.White.copy(alpha = 0.35f * fade), radius = r, center = Offset(cx, cy))
         } else {
             val corner = CornerRadius(r * 0.3f)
             // one path with both bars, filled once, so the crossing is not drawn twice
@@ -187,7 +193,7 @@ private fun DrawScope.drawBadgeConfetti() {
                 addRoundRect(RoundRect(Rect(cx - r * 0.3f, cy - r, cx + r * 0.3f, cy + r), corner))
                 addRoundRect(RoundRect(Rect(cx - r, cy - r * 0.3f, cx + r, cy + r * 0.3f), corner))
             }
-            drawPath(plus, Color.White.copy(alpha = 0.4f))
+            drawPath(plus, Color.White.copy(alpha = 0.4f * fade))
         }
     }
 }
@@ -213,6 +219,10 @@ private fun MenuRibbon(
     val borderPx = with(density) { max(2f, sv * 0.014f).dp.toPx() }
     val textMaxPx = with(density) { (w - size * 0.10f).toPx() }
     val titleShadow = Shadow(Color.Black.copy(alpha = 0.3f), Offset(0f, 1.5f * density.density), 0f)
+    val isDark = LocalAbColors.current.isDark
+    // Dark mode: a deeper plate with a soft rim of its own colour (the bright plate and white border glared)
+    val plate = if (isDark) tone.deep.abDarkened(0.3f) else tone.deep
+    val rim = if (isDark) tone.light.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.9f)
 
     Box(
         modifier
@@ -220,10 +230,10 @@ private fun MenuRibbon(
             .drawBehind {
                 val radius = CornerRadius(corner)
                 // 3D edge, face gradient, white border (inside the plate, like SwiftUI strokeBorder)
-                drawRoundRect(tone.deep.abDarkened(0.38f), topLeft = Offset(0f, edgeDy), size = this.size, cornerRadius = radius)
+                drawRoundRect(plate.abDarkened(0.38f), topLeft = Offset(0f, edgeDy), size = this.size, cornerRadius = radius)
                 drawRoundRect(
                     brush = Brush.verticalGradient(
-                        listOf(tone.deep.abBlended(Color.White, 0.12f), tone.deep.abDarkened(0.1f)),
+                        listOf(plate.abBlended(Color.White, 0.12f), plate.abDarkened(0.1f)),
                         startY = 0f,
                         endY = this.size.height,
                     ),
@@ -231,7 +241,7 @@ private fun MenuRibbon(
                     cornerRadius = radius,
                 )
                 drawRoundRect(
-                    color = Color.White.copy(alpha = 0.9f),
+                    color = rim,
                     topLeft = Offset(borderPx / 2f, borderPx / 2f),
                     size = Size(this.size.width - borderPx, this.size.height - borderPx),
                     cornerRadius = CornerRadius(max(0f, corner - borderPx / 2f)),
