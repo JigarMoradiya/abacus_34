@@ -44,8 +44,8 @@ fun L3Numpad(
     confirmEnabled: Boolean  = typedValue.isNotEmpty(),
     /** Shown in the empty answer display instead of "?" (Grade Test: "Use the keypad or the abacus…"); null keeps "?". */
     hint:           (@Composable () -> Unit)? = null,
-    /** Grade Test: the digit keys turn dark gray in the app's Dark mode (owner 2026-12-11). Off (as before) for Level 3. */
-    followsDark:    Boolean  = false,
+    /** The digit keys turn dark gray in the app's Dark mode (owner 2026-12-11: Grade Test, then Level 3 too). false = always white. */
+    followsDark:    Boolean  = true,
 ) {
     val colors = LocalAbColors.current
     Column(
