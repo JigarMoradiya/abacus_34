@@ -47,8 +47,8 @@ internal val GTInk2 = Color(0xFF5F64A0)
 
 /**
  * Foreground colours of the Grade Test screens (owner 2026-12-10: "in dark mode we also need to change foreground colors not
- * only background"). Day for the light worlds; night for Grade 9's space world and for every world when the app is in Dark
- * mode: dark glass cards and pills, light text, part colours lifted so they read on the dark.
+ * only background"). Day for every world; night when the app is in Dark mode: dark glass cards and pills, light text, part
+ * colours lifted so they read on the dark. (Grade 9's space world is light like the others, owner 2026-12-11.)
  */
 @androidx.compose.runtime.Immutable
 internal class GTPalette(
@@ -80,10 +80,10 @@ internal val GTNight = GTPalette(
 )
 internal val LocalGTPalette = androidx.compose.runtime.staticCompositionLocalOf { GTDay }
 
-/** Night for Grade 9's space world, and for every world when the app is in Dark mode. */
+/** Night for every world when the app is in Dark mode, day otherwise. */
 @Composable
-internal fun GTPaletteFor(grade: GTGrade, content: @Composable () -> Unit) {
-    val night = grade.darkSky || com.jigar.me.ui.view.ab.LocalAbColors.current.isDark
+internal fun GTPaletteFor(@Suppress("UNUSED_PARAMETER") grade: GTGrade, content: @Composable () -> Unit) {
+    val night = com.jigar.me.ui.view.ab.LocalAbColors.current.isDark
     androidx.compose.runtime.CompositionLocalProvider(LocalGTPalette provides (if (night) GTNight else GTDay), content = content)
 }
 internal val GTGold = Color(0xFFFFC53D)
@@ -254,8 +254,7 @@ private val nearHill = "M0 238 Q110 205 230 228 T470 222 T626 215 V282 H0Z"
 private val spots = listOf(Triple(262f, 16f, .4f), Triple(452f, 20f, .4f), Triple(22f, 232f, .45f), Triple(586f, 236f, .45f), Triple(70f, 190f, .3f), Triple(548f, 180f, .3f))
 
 /**
- * The world of [grade]: sky gradient, two drifting clouds, a far and a near hill and six twinkling world icons (white dots
- * in space). The mockup's 626 x 282 frame is stretched over the whole screen; colours glide to the next world (0.7 s).
+ * The world of [grade]: sky gradient, two drifting clouds, a far and a near hill and six twinkling world icons. The mockup's 626 x 282 frame is stretched over the whole screen; colours glide to the next world (0.7 s).
  * [decorate] false = no twinkling icons (the start screen).
  */
 @Composable
@@ -270,26 +269,24 @@ internal fun GTScene(grade: GTGrade, modifier: Modifier = Modifier, decorate: Bo
     val cloudA by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(38_000, easing = LinearEasing)), label = "gtCloudA")
     val cloudB by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(52_000, easing = LinearEasing)), label = "gtCloudB")
     val tw by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(4_000, easing = LinearEasing)), label = "gtTwinkle")
-    val dusk = com.jigar.me.ui.view.ab.LocalAbColors.current.isDark && !grade.darkSky
+    val dusk = com.jigar.me.ui.view.ab.LocalAbColors.current.isDark
     Canvas(modifier.fillMaxSize().drawWithContent { drawContent(); if (dusk) drawRect(Color(0xFF0C1033).copy(alpha = 0.55f)) }) {
         val sx = size.width / 626f
         val sy = size.height / 282f
         drawRect(Brush.verticalGradient(listOf(skyTop, skyBottom)))
         if (decorate) {
-            val dark = grade.darkSky
             spots.forEachIndexed { k, (x, y, a) ->
                 // each icon breathes on its own beat (2 s + 0.4 s per icon in the mockup)
                 val period = 2f + k * 0.4f
                 val phase = ((tw * 4f) % period) / period
                 val wave = (kotlin.math.cos(phase * 2 * Math.PI).toFloat() + 1f) / 2f   // 1 -> 0 -> 1
-                val alpha = (0.3f + 0.6f * wave) / 0.9f * (if (dark) 0.9f else a)
+                val alpha = (0.3f + 0.6f * wave) / 0.9f * a
                 val sc = 0.6f + 0.4f * wave
-                val side = 24f * (if (dark) 0.5f else 0.9f) * minOf(sx, sy)
-                val cx = (x + 12f * (if (dark) 0.5f else 0.9f)) * sx
-                val cy = (y + 12f * (if (dark) 0.5f else 0.9f)) * sy
+                val side = 24f * 0.9f * minOf(sx, sy)
+                val cx = (x + 12f * 0.9f) * sx
+                val cy = (y + 12f * 0.9f) * sy
                 withTransform({ scale(sc, sc, Offset(cx, cy)) }) {
-                    if (dark) drawCircle(Color.White.copy(alpha = alpha), side * 3f / 24f, Offset(cx, cy))
-                    else inBox(cx - side / 2f, cy - side / 2f, side) { worldIcon(grade.icon, iconColor.copy(alpha = alpha)) }
+                    inBox(cx - side / 2f, cy - side / 2f, side) { worldIcon(grade.icon, iconColor.copy(alpha = alpha)) }
                 }
             }
         }

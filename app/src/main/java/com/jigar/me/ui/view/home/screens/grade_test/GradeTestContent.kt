@@ -68,8 +68,6 @@ data class GTGrade(
     val parts: List<GTPartSpec>,
 ) {
     val minutes: Int get() = parts.size * GradeTestContent.SECONDS_PER_PART / 60
-    /** Grade 9's space world is dark: stars instead of world icons, white text on the sky. */
-    val darkSky: Boolean get() = n == 9
 }
 
 /** One question: a sum ([numbers] signed, op '+'), or a fact ([numbers] = a, b; op '×' / '÷'). */
@@ -133,7 +131,7 @@ object GradeTestContent {
             listOf(visual(3, 5, GTAbacus.NONE), mental(2, 5), muldiv(mul(3, 1, 5), div(2, 1, 5)), flash(1, 5, 900))),
         GTGrade(8, 0xFF7E5CF0, 0xFF5E45B4, 0xFFE6DDFF, 0xFFF8F4FF, 0xFFFFFFFF, 0xFFD8CCFF, GTIcon.CLOUD,
             listOf(visual(3, 7, GTAbacus.NONE), mental(2, 7), muldiv(mul(3, 2, 5), div(3, 1, 5)), flash(2, 5, 800))),
-        GTGrade(9, 0xFF303F9F, 0xFF242F77, 0xFF2B2F7A, 0xFF5A4FC0, 0xFF4A3FA8, 0xFF352C88, GTIcon.PLANET,
+        GTGrade(9, 0xFF303F9F, 0xFF242F77, 0xFFD3D9FF, 0xFFF2F4FF, 0xFFAEB8F2, 0xFF8794E2, GTIcon.PLANET,
             listOf(visual(4, 7, GTAbacus.NONE), mental(3, 5), muldiv(mul(4, 2, 5), div(4, 2, 5)), flash(2, 7, 700), listen(2, 5))),
         GTGrade(10, 0xFFE0A800, 0xFFA87C00, 0xFFFFF1C4, 0xFFFFFBEA, 0xFFFFD966, 0xFFF2B92C, GTIcon.CROWN,
             listOf(visual(5, 10, GTAbacus.NONE), mental(3, 7), muldiv(mul(5, 2, 5), div(5, 2, 5)), flash(2, 10, 600), listen(2, 7))),
