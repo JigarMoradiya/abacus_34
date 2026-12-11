@@ -731,9 +731,9 @@ private fun GTCertSlot(n: Int, modifier: Modifier) {
             .background(Brush.verticalGradient(listOf(top, bottom)))
             .drawBehind {
                 // the grade's world picture, big and faint (the whole picture, fixed-colour parts too), tucked into the bottom corner
-                val side = size.height * 0.48f
-                val cx = size.width - side * 0.36f
-                val cy = size.height - side * 0.34f
+                val side = minOf(size.width, size.height) * 0.38f   // from the card's size (owner 2026-12-11: "slight smaller")
+                val cx = size.width - side * 0.44f
+                val cy = size.height - side * 0.42f
                 drawContext.canvas.saveLayer(
                     androidx.compose.ui.geometry.Rect(Offset.Zero, size),
                     androidx.compose.ui.graphics.Paint().apply { alpha = if (pal.night) 0.30f else 0.24f },
