@@ -43,7 +43,13 @@ fun AbHeroPanel(
     val tone = accent.abReadable() // a very light accent would not hold white text
     val edgeH = 6.dp * s
     val shape = RoundedCornerShape(AbShapes.lg * s)
-    val edgeColor = tone.abDarkened(0.32f)
+    // Dark mode (owner 2026-12-11: "make those question cards deeper too in dark mode"): the same colour, deeper, with less
+    // gloss and a soft rim of its own colour, as the level cards
+    val dark = colors.isDark
+    val top = if (dark) tone.abDarkened(0.16f) else tone.abBlended(Color.White, 0.2f)
+    val face = if (dark) tone.abDarkened(0.3f) else tone
+    val deep = if (dark) tone.abDarkened(0.42f) else tone.abDarkened(0.12f)
+    val edgeColor = tone.abDarkened(if (dark) 0.55f else 0.32f)
     Box(
         modifier
             .padding(bottom = edgeH)
@@ -55,7 +61,7 @@ fun AbHeroPanel(
         // face: gradient, faint rods and beads, glossy highlight
         Box(Modifier.matchParentSize().clip(shape)) {
             Canvas(Modifier.matchParentSize()) {
-                drawRect(Brush.verticalGradient(listOf(tone.abBlended(Color.White, 0.2f), tone, tone.abDarkened(0.12f))))
+                drawRect(Brush.verticalGradient(listOf(top, face, deep)))
             }
             AbRodBackdrop(Modifier.matchParentSize().alpha(0.7f))
             Canvas(Modifier.matchParentSize()) {
@@ -65,14 +71,14 @@ fun AbHeroPanel(
                 val cy = size.height * 0.5f - size.height * 0.32f
                 drawOval(
                     Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0f)),
+                        listOf(Color.White.copy(alpha = if (dark) 0.12f else 0.30f), Color.White.copy(alpha = 0f)),
                         startY = cy - eh / 2f, endY = cy + eh / 2f,
                     ),
                     topLeft = Offset(cx - ew / 2f, cy - eh / 2f), size = Size(ew, eh),
                 )
             }
         }
-        Box(Modifier.matchParentSize().border(2.dp, Color.White.copy(alpha = if (colors.isDark) 0.2f else 0.45f), shape))
+        Box(Modifier.matchParentSize().border(2.dp, if (dark) tone.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.45f), shape))
         Box(Modifier.padding(padding * s), content = content)
     }
 }
