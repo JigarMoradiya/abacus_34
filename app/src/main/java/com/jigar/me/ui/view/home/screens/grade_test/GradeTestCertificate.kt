@@ -39,11 +39,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
@@ -571,22 +574,29 @@ internal fun GTFallingConfetti() {
 internal fun GTNamePopup(initial: String, onSave: (String) -> Unit, onClose: () -> Unit) {
     val s = LocalAbScale.current.factor
     var name by remember { mutableStateOf(initial) }
-    GTPopup(tone = GTPurple, onDismiss = onClose, widthFraction = 0.46f) { guard ->
-        AbShrinkText(
-            stringResource(R.string.grade_test_name_title), abFixedStyle(19f * s), com.jigar.me.ui.view.ab.LocalAbColors.current.textPrimary, Modifier.fillMaxWidth(),
-            minScale = 0.65f, maxLines = 2, textAlign = TextAlign.Center,
-        )
-        AbTextField(
-            placeholder = stringResource(R.string.grade_test_name_hint),
-            text = name,
-            onTextChange = { name = it.take(GTName.MAX) },
-            modifier = Modifier.fillMaxWidth(),
-            keyboardType = KeyboardType.Text,
-        )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
-            AbButton(stringResource(R.string.cancel), Modifier.weight(1f), tone = AbTone.Ghost, size = AbSize.Medium, fillWidth = true) { guard.run(onClose) }
+    // compact like the iPhone's (title + X, then the name and Save side by side), so it fits above a landscape keyboard; it sits in
+    // the room above the keyboard and slides with it, the screen behind stays full size (owner 2026-12-11)
+    GTPopup(tone = GTPurple, onDismiss = onClose, widthFraction = 0.56f, aboveKeyboard = true, padding = 14.dp, spacing = 10.dp) { guard ->
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
+            Box(Modifier.size(32.dp * s).background(GTPurple, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Edit, null, Modifier.size(17.dp * s), tint = Color.White)
+            }
+            AbShrinkText(
+                stringResource(R.string.grade_test_name_title), abFixedStyle(17f * s), com.jigar.me.ui.view.ab.LocalAbColors.current.textPrimary,
+                Modifier.weight(1f), minScale = 0.65f, maxLines = 2,
+            )
+            AbIconButton(Icons.Rounded.Close, tone = AbTone.Ghost, sound = AbSound.Back) { guard.run(onClose) }
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
+            AbTextField(
+                placeholder = stringResource(R.string.grade_test_name_hint),
+                text = name,
+                onTextChange = { name = it.take(GTName.MAX) },
+                modifier = Modifier.weight(1f),
+                keyboardType = KeyboardType.Text,
+            )
             AbButton(
-                stringResource(R.string.grade_test_save), Modifier.weight(1f), tone = AbTone.Success, size = AbSize.Medium, fillWidth = true,
+                stringResource(R.string.grade_test_save), tone = AbTone.Success, size = AbSize.Medium,
                 enabled = GTName.clean(name).isNotEmpty(),
             ) { guard.run { onSave(GTName.clean(name)) } }
         }
@@ -609,7 +619,7 @@ internal fun GradeTestCertificates(
     val top = GradeTestContent.grade(maxOf(1, progress.highestPassed))
     GTPaletteFor(top) { Box(Modifier.fillMaxSize()) {
         GTScene(top, decorate = false)
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(top = com.jigar.me.data.local.data.DeviceInfo.screenTopPadding(), bottom = 10.dp * s)) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime)).padding(top = com.jigar.me.data.local.data.DeviceInfo.screenTopPadding(), bottom = 10.dp * s)) {
             GTDesignFrameHeader(onBack, onEditName)
             Spacer(Modifier.height(10.dp * s))
             if (certs.isEmpty()) {

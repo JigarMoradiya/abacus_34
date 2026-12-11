@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -81,7 +83,7 @@ internal fun GradeTestResult(
     GTPaletteFor(grade) { Box(Modifier.fillMaxSize()) {
         GTScene(grade, decorate = passed)
         Box(
-            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 16.dp * s, vertical = 12.dp * s),
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime)).padding(horizontal = 16.dp * s, vertical = 12.dp * s),
             contentAlignment = Alignment.Center,
         ) {
             val shape = RoundedCornerShape(24.dp * s)

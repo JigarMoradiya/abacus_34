@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -51,6 +53,7 @@ import com.jigar.me.ui.view.ab.AbPopupCard
 import com.jigar.me.ui.view.ab.AbPopupLayer
 import com.jigar.me.ui.view.ab.AbShrinkText
 import com.jigar.me.ui.view.ab.AbSound
+import com.jigar.me.utils.extensions.findActivity
 import com.jigar.me.ui.view.ab.LocalAbScale
 import com.jigar.me.ui.view.ab.abFixedStyle
 import com.jigar.me.ui.view.ab.abSquash
@@ -83,7 +86,7 @@ internal fun GTDesignFrame(modifier: Modifier = Modifier, content: @Composable B
     val cap = 1.42f * LocalAbScale.current.factor
     // inside the camera cut-out (the world behind is drawn edge to edge by the caller)
     BoxWithConstraints(
-        modifier.fillMaxSize().windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing),
+        modifier.fillMaxSize().windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing.exclude(androidx.compose.foundation.layout.WindowInsets.ime)),
         contentAlignment = Alignment.Center,
     ) {
         val k = minOf(maxWidth.value / 626f, maxHeight.value / 282f, cap)
@@ -196,22 +199,49 @@ internal fun GTPopup(
     onDismiss: (() -> Unit)?,
     widthFraction: Float = 0.5f,
     maxWidth: Dp = 460.dp,
+    aboveKeyboard: Boolean = false,
+    padding: Dp = 16.dp,
+    spacing: Dp = 12.dp,
     content: @Composable ColumnScope.(GTPopupGuard) -> Unit,
 ) {
     val s = LocalAbScale.current.factor
     val guard = remember { GTPopupGuard(SystemClock.uptimeMillis()) }
+    if (aboveKeyboard) {
+        // While this popup is open the window must not slide up for the keyboard (the app's default "pan" moved the whole screen
+        // and, with the card's own lift, threw the card off the top; owner 2026-12-11 on the Xiaomi). "Resize" with the app's
+        // edge-to-edge window only reports the keyboard, frame by frame, so the card alone moves, smoothly. Restored on close.
+        val view = androidx.compose.ui.platform.LocalView.current
+        androidx.compose.runtime.DisposableEffect(view) {
+            val window = view.context.findActivity()?.window
+            val old = window?.attributes?.softInputMode
+            if (window != null && old != null) {
+                window.setSoftInputMode(
+                    (old and android.view.WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST.inv()) or
+                        android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE,
+                )
+            }
+            onDispose { if (window != null && old != null) window.setSoftInputMode(old) }
+        }
+    }
     AbPopupLayer(onScrimTap = onDismiss?.let { d -> { guard.run(d) } }, dismissOnScrimTap = onDismiss != null) { layerW, layerH, shown ->
-        Box(Modifier.heightIn(max = layerH * 0.68f)) {
-            com.jigar.me.ui.view.ab.AbFitToSpace(alignment = Alignment.Center) {
-                AbPopupCard(
-                    width = minOf(layerW * widthFraction, maxWidth * s),
-                    shown = shown,
-                    tone = tone,
-                    lightBorderAlpha = 0.55f,
-                    padding = 16.dp * s,
-                    verticalArrangement = Arrangement.spacedBy(12.dp * s),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) { content(guard) }
+        // [aboveKeyboard]: the card is centred in the room above the keyboard and slides with it, frame by frame; the screen
+        // and the scrim behind stay full size (owner 2026-12-11: "keypad open should be overlay to screen", "not smooth")
+        Box(
+            if (aboveKeyboard) Modifier.fillMaxSize().windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.ime) else Modifier,
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.heightIn(max = layerH * 0.68f)) {
+                com.jigar.me.ui.view.ab.AbFitToSpace(alignment = Alignment.Center) {
+                    AbPopupCard(
+                        width = minOf(layerW * widthFraction, maxWidth * s),
+                        shown = shown,
+                        tone = tone,
+                        lightBorderAlpha = 0.55f,
+                        padding = padding * s,
+                        verticalArrangement = Arrangement.spacedBy(spacing * s),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) { content(guard) }
+                }
             }
         }
     }
@@ -261,7 +291,7 @@ internal fun GTHeader(title: String, onBack: () -> Unit, trailing: @Composable R
             title = title,
             onBack = onBack,
             modifier = Modifier
-                .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing)
+                .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing.exclude(androidx.compose.foundation.layout.WindowInsets.ime))
                 .padding(
                     start = com.jigar.me.data.local.data.DeviceInfo.screenHorizontalPadding(),
                     end = com.jigar.me.ui.view.home.theme.AppDimens.Dimens16,

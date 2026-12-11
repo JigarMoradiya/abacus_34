@@ -295,7 +295,7 @@ private fun GradeTestFlowContent(
 /**
  * Debug previews (`--es ab_screen <name>`): `gradetest` (the map), `gradetest-start:N`, `gradetest-play:N`,
  * `gradetest-result:N:pass|fail`, `gradetest-cert:N` (the certificate popup with a sample name when none is set),
- * `gradetest-certs` (My certificates).
+ * `gradetest-certs` (My certificates), `gradetest-name` (the child's-name popup over My certificates, as iOS).
  */
 object GradeTestPreviews {
     fun handles(name: String): Boolean = name == "gradetest" || name.startsWith("gradetest-")
@@ -327,6 +327,10 @@ object GradeTestPreviews {
                     state.overlay = GTOverlay.Certificate(record, previewName = "Aarav Patel")
                 }
                 "gradetest-certs" -> state.screen = GTScreen.Certificates
+                "gradetest-name" -> {
+                    state.screen = GTScreen.Certificates
+                    state.overlay = GTOverlay.Name(null)
+                }
             }
             0
         }
