@@ -339,15 +339,18 @@ private fun GTPartPicture(spec: GTPartSpec, big: Boolean, modifier: Modifier) {
     val style = spec.kind.style()
     if (spec.kind == GTKind.VISUAL && (spec.abacus == GTAbacus.SHOWN || spec.abacus == GTAbacus.HIDDEN)) {
         val shown = spec.abacus == GTAbacus.SHOWN
+        val pal = LocalGTPalette.current
+        // Dark: a dark tile, the abacus has no board there (owner 2026-12-11 "abacus color not look good")
         Column(
-            modifier.background(Color(0xFFFAFBFF), RoundedCornerShape(u.d(11f))).border(u.d(1.5f), Color(0xFFE3E7FB), RoundedCornerShape(u.d(11f))).padding(vertical = u.d(3f)),
+            modifier.background(if (pal.night) pal.track else Color(0xFFFAFBFF), RoundedCornerShape(u.d(11f)))
+                .border(u.d(1.5f), if (pal.night) pal.edge else Color(0xFFE3E7FB), RoundedCornerShape(u.d(11f))).padding(vertical = u.d(3f)),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(u.d(2f), Alignment.CenterVertically),
         ) {
             // A fixed-height readout and an abacus sized to the room left (owner 2026-12-10: "abacus is cut at bottom" on
             // Grade 3; Baloo's tall line box made the readout taller than drawn, pushing the abacus out of the box).
             Box(
-                Modifier.height(u.d(14f)).background(if (shown) GTInk else Color(0xFFC7CDEB), RoundedCornerShape(u.d(5f))).padding(horizontal = u.d(6f)),
+                Modifier.height(u.d(14f)).background(if (pal.night) Color(0xFF48484A) else if (shown) GTInk else Color(0xFFC7CDEB), RoundedCornerShape(u.d(5f))).padding(horizontal = u.d(6f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

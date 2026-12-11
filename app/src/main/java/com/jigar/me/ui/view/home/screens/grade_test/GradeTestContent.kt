@@ -397,4 +397,34 @@ data class GTProgress(val highestPassed: Int = 0, val records: Map<Int, GTRecord
 object GTName {
     const val MAX = 20
     fun clean(text: String): String = text.replace(Regex("\\s+"), " ").trim().take(MAX).trim()
+
+    /** App languages not written in A-Z letters: the name popup opens with the phone's own keyboard there, because a child's
+     *  name is usually written in that script. Everywhere else the app's small keyboard comes first (globe key = the phone's). */
+    fun startsOnPhoneKeyboard(languageTag: String): Boolean = languageTag in setOf("ru", "ja", "th", "ar", "zh", "ko", "hi")
+
+    /** One key typed at the end of the child's name: a capital at the start of each word (also after - and '), the rest small;
+     *  no space or symbol first or twice in a row; [MAX] characters at most; delete takes the last one. Same rules as iOS. */
+    fun type(text: String, key: GTNameKey): String {
+        val last = text.lastOrNull()
+        val wordStart = last == null || last == ' ' || last == '-' || last == '\''
+        return when (key) {
+            GTNameKey.Delete -> text.dropLast(1)
+            GTNameKey.Globe -> text
+            is GTNameKey.Letter -> if (text.length >= MAX) text else text + (if (wordStart) key.c.uppercaseChar() else key.c.lowercaseChar())
+            GTNameKey.Space, GTNameKey.Hyphen, GTNameKey.Apostrophe ->
+                if (text.length >= MAX || wordStart) text
+                else text + when (key) { GTNameKey.Space -> ' '; GTNameKey.Hyphen -> '-'; else -> '\'' }
+        }
+    }
+}
+
+/** A key of the app's own small name keyboard (the Grade Test child's-name popup; owner 2026-12-11: the phone's keyboard took
+ *  over 60% of a landscape screen). [Globe] hands over to the phone's keyboard and types nothing. */
+sealed class GTNameKey {
+    data class Letter(val c: Char) : GTNameKey()
+    object Space : GTNameKey()
+    object Hyphen : GTNameKey()
+    object Apostrophe : GTNameKey()
+    object Delete : GTNameKey()
+    object Globe : GTNameKey()
 }

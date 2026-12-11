@@ -313,6 +313,7 @@ internal fun GTScene(grade: GTGrade, modifier: Modifier = Modifier, decorate: Bo
 /** Three rods with hexagon beads set to 7, 3, 5 (the mockup's "735"), drawn to fill the canvas. */
 @Composable
 internal fun GTMiniAbacus(modifier: Modifier = Modifier) {
+    val night = LocalGTPalette.current.night
     Canvas(modifier) {
         val w = size.width
         val h = size.height
@@ -320,7 +321,7 @@ internal fun GTMiniAbacus(modifier: Modifier = Modifier) {
         val beadColors = listOf(Color(0xFFFFC107), Color(0xFFFB8C00), Color(0xFFF48FB1))
         val values = listOf(7, 3, 5)
         val frame = h * 0.05f
-        drawRoundRect(Color(0xFFFFF6E0), Offset.Zero, size, CornerRadius(h * 0.08f))
+        // no board inside the frame, the tile shows through, like the test's abacus (owner 2026-12-11 "remove background of abacus")
         // the rods run the full height under the frame, so they meet its inner side at top and bottom (owner 2026-12-11)
         for (i in 0 until 3) {
             val cx = w * (i + 0.5f) / 3f
@@ -337,7 +338,8 @@ internal fun GTMiniAbacus(modifier: Modifier = Modifier) {
             val bw = w / 3f * 0.78f
             // the beads that make 735 in full colour, the others lighter (owner 2026-12-10), so the value reads at a glance
             fun bead(y: Float, active: Boolean) {
-                val fill = if (active) beadColors[i] else androidx.compose.ui.graphics.lerp(beadColors[i], Color.White, 0.6f)
+                // resting: paler by day, a clean light gray in Dark (the darkened colour looked muddy, owner 2026-12-11)
+                val fill = if (active) beadColors[i] else if (night) Color(0xFF9A9AA0) else androidx.compose.ui.graphics.lerp(beadColors[i], Color.White, 0.6f)
                 val hh = slot * 0.92f
                 val p = Path().apply {
                     moveTo(cx - bw / 2f, y + hh / 2f); lineTo(cx - bw / 4f, y); lineTo(cx + bw / 4f, y); lineTo(cx + bw / 2f, y + hh / 2f)

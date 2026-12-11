@@ -334,17 +334,19 @@ fun DrawScope.drawAbacusColumns(
                             // than a counted one (owner 2026-12-10 "abacus not clear visible" with the near-white rest; 2026-12-11
                             // "why bead value and non bead value colour same?"); the other themes are unchanged
                             val gtDark = isGTWood && com.jigar.me.ui.view.ab.AbThemeController.mode == com.jigar.me.ui.view.ab.AbThemeMode.Dark
+                            // In Dark a resting bead is a clean light gray: the colour darkened with black looked muddy brown / maroon
+                            // and ran into the rods (owner 2026-12-11 "bead dark color ... rods color, bead color mixing")
                             val topColor = darkTint?.first() ?: if (beadIsActive)
                                 beadColor.mixWith(Color.White, 0.40f)
                             else if (gtDark)
-                                beadColor.mixWith(Color.Black, 0.55f)
+                                Color(0xFF9A9AA0)
                             else
                                 beadColor.mixWith(Color.White, if (isGTWood) 0.6f else 0.8f)
 
                             val bottomColor = darkTint?.last() ?: if (beadIsActive)
                                 beadColor.mixWith(Color.White,0.10f)
                             else if (gtDark)
-                                beadColor.mixWith(Color.Black, 0.62f)
+                                Color(0xFF84848A)
                             else
                                 beadColor.mixWith(Color.White, if (isGTWood) 0.5f else 0.7f)
 

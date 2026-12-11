@@ -32,8 +32,10 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -158,6 +160,9 @@ fun AbacusToyFrameBack(
     modifier: Modifier = Modifier,
     /** False while the tour points at the frame itself: the rods, beam and beam markers are left out so the frame stands alone. */
     showInterior: Boolean = true,
+    /** True: no board inside the frame, the page shows through (Grade Test's wooden abacus, owner 2026-12-11: "remove
+     *  background of abacus", Light and Dark). Off by default: every other abacus keeps its board. */
+    clearPanel: Boolean = false,
 ) {
     com.jigar.me.ui.view.ab.LtrIsland {
     val colors = LocalAbColors.current
@@ -168,14 +173,21 @@ fun AbacusToyFrameBack(
         val t = g.lineWidth.toPx()
         val r = g.frameCorner.toPx()
         val frameRect = Rect(0f, 0f, w, h)
+        // the window inside the frame (here, so a clear board can be cut out of the frame body)
+        val inset = t
+        val panelRect = Rect(inset, inset, w - inset, h - inset)
+        val panel = roundRectPath(panelRect, g.panelCorner.toPx())
 
-        // drop shadow behind the body: one shape only, so no second rounded rectangle can show as a crescent at the corners
-        softShadow(frameRect, r, blur = t * 0.2f, dy = t * 0.16f, alpha = 0.28f)
+        // drop shadow behind the body: one shape only, so no second rounded rectangle can show as a crescent at the corners;
+        // with a clear board it stays outside the window
+        if (clearPanel) clipPath(panel, ClipOp.Difference) { softShadow(frameRect, r, blur = t * 0.2f, dy = t * 0.16f, alpha = 0.28f) }
+        else softShadow(frameRect, r, blur = t * 0.2f, dy = t * 0.16f, alpha = 0.28f)
 
         // frame body: one clean gradient, a soft sheen along the top bar and a single outline
         val outer = roundRectPath(frameRect, r)
-        drawPath(outer, Brush.verticalGradient(listOf(top.abBlended(Color.White, 0.2f), base, base.abDarkened(0.18f)), startY = 0f, endY = h))
-        clipPath(outer) {
+        val body = if (!clearPanel) outer else Path().apply { addPath(outer); addPath(panel); fillType = PathFillType.EvenOdd }
+        drawPath(body, Brush.verticalGradient(listOf(top.abBlended(Color.White, 0.2f), base, base.abDarkened(0.18f)), startY = 0f, endY = h))
+        clipPath(body) {
             drawRect(
                 Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0f)), startY = 0f, endY = t * 1.4f),
                 size = Size(w, t * 1.4f),
@@ -190,15 +202,14 @@ fun AbacusToyFrameBack(
         )
 
         // panel
-        val inset = t
-        val panelRect = Rect(inset, inset, w - inset, h - inset)
-        val panel = roundRectPath(panelRect, g.panelCorner.toPx())
-        val tint = AbacusToyPalette.panel(base, isDark)
-        drawPath(panel, Brush.verticalGradient(listOf(tint.first, tint.second), startY = inset, endY = h - inset))
-        // inner shadow: dark along the top / left, like a window cut into the frame
-        clipPath(panel) {
-            translate(t * 0.05f, t * 0.09f) {
-                drawPath(panel, base.abDarkened(0.5f).copy(alpha = 0.38f), style = Stroke(width = t * 0.2f))
+        if (!clearPanel) {
+            val tint = AbacusToyPalette.panel(base, isDark)
+            drawPath(panel, Brush.verticalGradient(listOf(tint.first, tint.second), startY = inset, endY = h - inset))
+            // inner shadow: dark along the top / left, like a window cut into the frame
+            clipPath(panel) {
+                translate(t * 0.05f, t * 0.09f) {
+                    drawPath(panel, base.abDarkened(0.5f).copy(alpha = 0.38f), style = Stroke(width = t * 0.2f))
+                }
             }
         }
         if (showInterior) {
@@ -220,7 +231,7 @@ fun AbacusToyFrameBack(
                         topLeft = Offset(rect.left + rw * 0.18f, rect.top), size = Size(rw * 0.2f, rect.height),
                     )
                     // the frame's inner shadow falls on the rod too where it enters the frame
-                    drawRect(
+                    if (!clearPanel) drawRect(
                         Brush.verticalGradient(listOf(base.abDarkened(0.5f).copy(alpha = 0.35f), Color.Transparent), startY = rect.top, endY = rect.top + t * 0.18f),
                         topLeft = rect.topLeft, size = Size(rect.width, t * 0.18f),
                     )

@@ -310,7 +310,11 @@ fun AbacusWithDecimalCanvas(
         // The toy frame (body, panel, rods, beam, markers) sits behind the beads.
         if (toy) {
             // while the tour shows the frame (step 1) the rods and the beam are left out, so only the frame stands out
-            AbacusToyFrameBack(toyGeometry, toyTop, toyBase, toyBottom, Modifier.align(Alignment.Center), showInterior = !(showHighlighter && currentSpot == 0))
+            AbacusToyFrameBack(
+                toyGeometry, toyTop, toyBase, toyBottom, Modifier.align(Alignment.Center), showInterior = !(showHighlighter && currentSpot == 0),
+                // Grade Test's wooden abacus: no board, the page shows through, Light and Dark (owner 2026-12-11)
+                clearPanel = selectedTheme == com.jigar.me.ui.view.base.abacus_base.AbacusTheme.GRADE_TEST_WOOD,
+            )
         }
 
         // --- Inner rods & beads on Canvas ---

@@ -574,9 +574,22 @@ internal fun GTFallingConfetti() {
 internal fun GTNamePopup(initial: String, onSave: (String) -> Unit, onClose: () -> Unit) {
     val s = LocalAbScale.current.factor
     var name by remember { mutableStateOf(initial) }
-    // compact like the iPhone's (title + X, then the name and Save side by side), so it fits above a landscape keyboard; it sits in
-    // the room above the keyboard and slides with it, the screen behind stays full size (owner 2026-12-11)
-    GTPopup(tone = GTPurple, onDismiss = onClose, widthFraction = 0.56f, aboveKeyboard = true, padding = 14.dp, spacing = 10.dp) { guard ->
+    // false: the app's own small keyboard (GTLetterKeyboard, inside the card) types the name. true: the globe key handed over to
+    // the phone's keyboard (other languages and scripts); when that keyboard closes, the app's keyboard comes back. Languages not
+    // written in A-Z start with the phone's keyboard (owner 2026-12-11, same as iOS).
+    var phoneKeyboard by remember { mutableStateOf(GTName.startsOnPhoneKeyboard(LanguageManager.currentTag())) }
+    val imeOpen = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+    var imeSeen by remember { mutableStateOf(false) }
+    LaunchedEffect(imeOpen, phoneKeyboard) {
+        if (phoneKeyboard && imeOpen) imeSeen = true
+        if (phoneKeyboard && !imeOpen && imeSeen) { imeSeen = false; phoneKeyboard = false }
+    }
+    // the keys' row height: the whole card stays about two thirds of the screen height
+    val screenH = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.toFloat()
+    val rowH = minOf(36f * s, maxOf(26f, (screenH * 0.68f - 162f * s) / 4f)).dp
+    // compact like the iPhone's (title + X, then the name and Save side by side, then the keys); with the phone's keyboard it sits
+    // in the room above it and slides with it, the screen behind stays full size (owner 2026-12-11)
+    GTPopup(tone = GTPurple, onDismiss = onClose, widthFraction = 0.70f, maxWidth = 580.dp, aboveKeyboard = true, padding = 14.dp, spacing = 10.dp) { guard ->
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
             Box(Modifier.size(32.dp * s).background(GTPurple, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.Edit, null, Modifier.size(17.dp * s), tint = Color.White)
@@ -588,17 +601,26 @@ internal fun GTNamePopup(initial: String, onSave: (String) -> Unit, onClose: () 
             AbIconButton(Icons.Rounded.Close, tone = AbTone.Ghost, sound = AbSound.Back) { guard.run(onClose) }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
-            AbTextField(
-                placeholder = stringResource(R.string.grade_test_name_hint),
-                text = name,
-                onTextChange = { name = it.take(GTName.MAX) },
-                modifier = Modifier.weight(1f),
-                keyboardType = KeyboardType.Text,
-            )
+            if (phoneKeyboard) {
+                AbTextField(
+                    placeholder = stringResource(R.string.grade_test_name_hint),
+                    text = name,
+                    onTextChange = { name = it.take(GTName.MAX) },
+                    modifier = Modifier.weight(1f),
+                    keyboardType = KeyboardType.Text,
+                    autoFocus = true,
+                )
+            } else {
+                GTNameField(name, stringResource(R.string.grade_test_name_hint), Modifier.weight(1f))
+            }
             AbButton(
                 stringResource(R.string.grade_test_save), tone = AbTone.Success, size = AbSize.Medium,
                 enabled = GTName.clean(name).isNotEmpty(),
             ) { guard.run { onSave(GTName.clean(name)) } }
+        }
+        if (!phoneKeyboard) {
+            // the globe hands over to the phone's keyboard, the other keys type (GTName.type)
+            GTLetterKeyboard(rowH) { key -> if (key == GTNameKey.Globe) phoneKeyboard = true else name = GTName.type(name, key) }
         }
     }
 }

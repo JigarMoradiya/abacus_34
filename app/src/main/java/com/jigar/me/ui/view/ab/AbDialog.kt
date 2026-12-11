@@ -305,12 +305,20 @@ fun AbTextField(
     modifier: Modifier = Modifier,
     keyboardType: KeyboardType = KeyboardType.Number,
     isSecure: Boolean = false,
+    /** true: takes focus (the phone's keyboard opens) as soon as it shows. Off by default. */
+    autoFocus: Boolean = false,
 ) {
     val colors = LocalAbColors.current
     val s = LocalAbScale.current.factor
     val shape = RoundedCornerShape(AbShapes.md * s)
     var focused by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    if (autoFocus) androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(50)
+        focusRequester.requestFocus()
+        keyboard?.show()
+    }
     val ring by animateColorAsState(
         if (focused) colors.brandPrimary else colors.outline,
         tween(AbMotion.FAST, easing = AbEaseOut), label = "abTextFieldRing",
@@ -330,27 +338,50 @@ fun AbTextField(
             .padding(horizontal = 14.dp * s),
         contentAlignment = Alignment.CenterStart,
     ) {
-        BasicTextField(
-            value = text,
-            onValueChange = onTextChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusRequester(focusRequester)
-                .onFocusChanged { focused = it.isFocused },
-            textStyle = textStyle,
-            singleLine = true,
-            cursorBrush = SolidColor(colors.brandPrimary),
-            keyboardOptions = KeyboardOptions(keyboardType = if (isSecure) KeyboardType.Password else keyboardType),
-            visualTransformation = if (isSecure) PasswordVisualTransformation() else VisualTransformation.None,
-            decorationBox = { inner ->
-                Box(contentAlignment = Alignment.CenterStart) {
-                    if (text.isEmpty()) {
-                        Text(placeholder, style = textStyle, color = colors.textSecondary.copy(alpha = 0.7f), maxLines = 1)
-                    }
-                    inner()
+        val fieldModifier = Modifier
+            .fillMaxWidth()
+            .focusRequester(focusRequester)
+            .onFocusChanged { focused = it.isFocused }
+        val options = KeyboardOptions(keyboardType = if (isSecure) KeyboardType.Password else keyboardType)
+        val visual = if (isSecure) PasswordVisualTransformation() else VisualTransformation.None
+        val decoration: @Composable (@Composable () -> Unit) -> Unit = { inner ->
+            Box(contentAlignment = Alignment.CenterStart) {
+                if (text.isEmpty()) {
+                    Text(placeholder, style = textStyle, color = colors.textSecondary.copy(alpha = 0.7f), maxLines = 1)
                 }
-            },
-        )
+                inner()
+            }
+        }
+        if (autoFocus) {
+            // focused by the app, not by a tap: the cursor starts at the END of the text (the plain String form puts it at the
+            // start, so a name typed after it went in front). Other fields keep the String form below, unchanged.
+            var field by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(text, androidx.compose.ui.text.TextRange(text.length))) }
+            val shown = if (field.text == text) field
+                else androidx.compose.ui.text.input.TextFieldValue(text, androidx.compose.ui.text.TextRange(text.length))
+            BasicTextField(
+                value = shown,
+                onValueChange = { field = it; if (it.text != text) onTextChange(it.text) },
+                modifier = fieldModifier,
+                textStyle = textStyle,
+                singleLine = true,
+                cursorBrush = SolidColor(colors.brandPrimary),
+                keyboardOptions = options,
+                visualTransformation = visual,
+                decorationBox = decoration,
+            )
+        } else {
+            BasicTextField(
+                value = text,
+                onValueChange = onTextChange,
+                modifier = fieldModifier,
+                textStyle = textStyle,
+                singleLine = true,
+                cursorBrush = SolidColor(colors.brandPrimary),
+                keyboardOptions = options,
+                visualTransformation = visual,
+                decorationBox = decoration,
+            )
+        }
     }
 }
 
