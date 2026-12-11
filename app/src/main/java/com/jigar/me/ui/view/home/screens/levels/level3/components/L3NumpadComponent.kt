@@ -44,6 +44,8 @@ fun L3Numpad(
     confirmEnabled: Boolean  = typedValue.isNotEmpty(),
     /** Shown in the empty answer display instead of "?" (Grade Test: "Use the keypad or the abacus…"); null keeps "?". */
     hint:           (@Composable () -> Unit)? = null,
+    /** Grade Test: the digit keys turn dark gray in the app's Dark mode (owner 2026-12-11). Off (as before) for Level 3. */
+    followsDark:    Boolean  = false,
 ) {
     val colors = LocalAbColors.current
     Column(
@@ -72,7 +74,7 @@ fun L3Numpad(
                 horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens6)
             ) {
                 row.forEach { digit ->
-                    L3Key("$digit", L3KeyKind.Digit, Modifier.weight(1f).fillMaxHeight()) { onDigit(digit) }
+                    L3Key("$digit", L3KeyKind.Digit, Modifier.weight(1f).fillMaxHeight(), grayInDark = followsDark) { onDigit(digit) }
                 }
             }
         }
@@ -83,7 +85,7 @@ fun L3Numpad(
             horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens6)
         ) {
             L3Key("⌫", L3KeyKind.Delete, Modifier.weight(1f).fillMaxHeight()) { onDelete() }
-            L3Key("0", L3KeyKind.Digit, Modifier.weight(1f).fillMaxHeight()) { onDigit(0) }
+            L3Key("0", L3KeyKind.Digit, Modifier.weight(1f).fillMaxHeight(), grayInDark = followsDark) { onDigit(0) }
             L3Key("✓", L3KeyKind.Confirm, Modifier.weight(1f).fillMaxHeight(), enabled = confirmEnabled) { onConfirm() }
         }
     }
@@ -97,25 +99,28 @@ private fun L3Key(
     kind:     L3KeyKind,
     modifier: Modifier = Modifier,
     enabled:  Boolean  = true,
+    /** A digit key in the app's Dark mode: the dark gray of the Grade Test buttons with light numbers. */
+    grayInDark: Boolean = false,
     onClick:  () -> Unit,
 ) {
     val colors = LocalAbColors.current
     val s      = LocalAbScale.current.factor
+    val gray = grayInDark && colors.isDark && kind == L3KeyKind.Digit
     val face = when (kind) {
-        L3KeyKind.Digit   -> Color.White
+        L3KeyKind.Digit   -> if (gray) Color(0xFF3A3A3C) else Color.White
         L3KeyKind.Delete  -> colors.danger
         L3KeyKind.Confirm -> if (enabled) colors.accentGreen else colors.surfaceTint
     }
     val edge = when (kind) {
-        L3KeyKind.Digit   -> Color(0xFFC9CEE6)
+        L3KeyKind.Digit   -> if (gray) Color(0xFF1C1C1E) else Color(0xFFC9CEE6)
         L3KeyKind.Delete  -> colors.danger.abDarkened(0.3f)
         L3KeyKind.Confirm -> if (enabled) colors.accentGreen.abDarkened(0.3f) else colors.outline
     }
-    val ink = if (kind == L3KeyKind.Digit) Color(0xFF1E2470) else if (enabled) Color.White else colors.textSecondary
+    val ink = if (kind == L3KeyKind.Digit) (if (gray) Color(0xFFF2F2F7) else Color(0xFF1E2470)) else if (enabled) Color.White else colors.textSecondary
 
     BoxWithConstraints(
         modifier = modifier.abSquash(
-            face = face, edge = edge, stroke = null,
+            face = face, edge = edge, stroke = if (gray) Color(0xFF5C5C61) else null,
             cornerRadius = (14f * s).dp, edgeHeight = (4f * s).dp,
             enabled = enabled, sound = AbSound.Button, onClick = onClick,
         ),

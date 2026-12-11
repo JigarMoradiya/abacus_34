@@ -355,6 +355,7 @@ internal fun GradeTestPlayer(
                             hint = if (syncAbacus() && phase == GTPhase.ANSWER) {
                                 { GTTightHint(stringResource(R.string.exercise_use_keypad_or_abacus), abResponsive(14f)) }
                             } else null,
+                            followsDark = true,
                         )
                         if (disabled) Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { })
                     }

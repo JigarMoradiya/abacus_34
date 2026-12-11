@@ -171,9 +171,12 @@ internal fun GradeTestStart(
                     Spacer(Modifier.weight(1f))
                     AppDirection {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(u.d(8f), Alignment.End), verticalAlignment = Alignment.Bottom) {
+                            // white by day; the raised dark gray in the app's Dark mode, like the other plain Grade Test buttons (owner 2026-12-11)
+                            val pal = LocalGTPalette.current
                             GTChunkyButton(
-                                stringResource(R.string.grade_test_practice_first), Color.White, Color(0xFFC9D2FF), GTBlue, 30f, 12f,
-                                Modifier.widthIn(max = u.d(170f)), border = Color(0xFFC9D2FF), onClick = onPractice,
+                                stringResource(R.string.grade_test_practice_first), if (pal.night) pal.paper else Color.White,
+                                if (pal.night) pal.track else Color(0xFFC9D2FF), pal.accent(GTBlue), 30f, 12f,
+                                Modifier.widthIn(max = u.d(170f)), border = if (pal.night) pal.edge else Color(0xFFC9D2FF), onClick = onPractice,
                             )
                             GTChunkyButton(
                                 stringResource(R.string.grade_test_lets_go), GTGreen, GTGreenEdge, Color.White, 32f, 14f,
