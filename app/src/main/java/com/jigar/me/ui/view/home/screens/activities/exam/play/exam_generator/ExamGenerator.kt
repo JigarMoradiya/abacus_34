@@ -242,6 +242,14 @@ object ExamGenerator {
                 }
             }
 
+        } else if (questionType == ExamQuestionType.Number.name) {
+
+            // One number only: read it on the abacus. As a "missing number" it showed just "? = N" (nothing to work it out from),
+            // and a blank on a second number that does not exist made 0 the answer.
+            queType = MainQuestionType.abacus
+
+            index = 0
+
         } else {
 
             val choiceType = (0..1).random()
