@@ -708,18 +708,40 @@ private fun GTCertCard(r: GTRecord, modifier: Modifier, onClick: () -> Unit) {
     }
 }
 
-/** A grade not passed yet on My certificates: the card's shape faded, a dashed edge, the grade ribbon, its name and three
- *  empty stars. Not a button. */
+/** A grade not passed yet on My certificates: a soft wash of the grade's colour (never plain white, owner 2026-12-11 "card
+ *  background look plain"), its world picture big and faint in the corner, a dashed edge in its colour, the grade ribbon,
+ *  its name and three clear empty stars. Not a button. */
 @Composable
 private fun GTCertSlot(n: Int, modifier: Modifier) {
     val k = LocalAbScale.current.factor
     val pal = LocalGTPalette.current
+    val grade = GradeTestContent.grade(n)
+    val tone = grade.c()
     val corner = 14.dp * k
-    val dash = pal.ink2.copy(alpha = 0.45f)
+    val shape = RoundedCornerShape(corner)
+    val base = if (pal.night) pal.card else Color.White
+    val top = androidx.compose.ui.graphics.lerp(base, tone, if (pal.night) 0.10f else 0.10f)
+    val bottom = androidx.compose.ui.graphics.lerp(base, tone, if (pal.night) 0.22f else 0.26f)
+    val dash = tone.copy(alpha = if (pal.night) 0.6f else 0.55f)
+    // empty stars: solid, so they read on the wash (owner 2026-12-11 "star gray color not visible clear on disable card")
+    val starOff = if (pal.night) Color(0xFF6E6E73) else Color(0xFFC4C2D6)
     Box(
         modifier
-            .background(if (pal.night) pal.card.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.55f), RoundedCornerShape(corner))
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(top, bottom)))
             .drawBehind {
+                // the grade's world picture, big and faint (the whole picture, fixed-colour parts too), tucked into the bottom corner
+                val side = size.height * 0.48f
+                val cx = size.width - side * 0.36f
+                val cy = size.height - side * 0.34f
+                drawContext.canvas.saveLayer(
+                    androidx.compose.ui.geometry.Rect(Offset.Zero, size),
+                    androidx.compose.ui.graphics.Paint().apply { alpha = if (pal.night) 0.30f else 0.24f },
+                )
+                rotate(-12f, Offset(cx, cy)) {
+                    inBox(cx - side / 2f, cy - side / 2f, side) { worldIcon(grade.icon, tone) }
+                }
+                drawContext.canvas.restore()
                 val w = 1.5.dp.toPx() * k
                 drawRoundRect(
                     dash, Offset(w / 2f, w / 2f), Size(size.width - w, size.height - w), CornerRadius(corner.toPx() - w / 2f),
@@ -732,17 +754,17 @@ private fun GTCertSlot(n: Int, modifier: Modifier) {
             val u = maxWidth.value / 150f
             Column(Modifier.fillMaxSize().padding(horizontal = (6 * u).dp, vertical = (5 * u).dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(
-                    Modifier.fillMaxWidth().height((20 * u).dp).background(GradeTestContent.grade(n).c().copy(alpha = if (pal.night) 0.45f else 0.62f), RoundedCornerShape((5 * u).dp)),
+                    Modifier.fillMaxWidth().height((20 * u).dp).background(tone.copy(alpha = if (pal.night) 0.6f else 0.8f), RoundedCornerShape((5 * u).dp)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AbShrinkText(gradeLabel(n), abFixedStyle(12f * u), Color.White.copy(alpha = 0.9f), Modifier.padding(horizontal = (4 * u).dp), minScale = 0.6f)
+                    AbShrinkText(gradeLabel(n), abFixedStyle(12f * u), Color.White, Modifier.padding(horizontal = (4 * u).dp), minScale = 0.6f)
                 }
                 Spacer(Modifier.weight(1f))
                 AppDirection {
                     AbShrinkText(stringResource(nameRes(n)), abFixedStyle(12f * u), pal.ink2, Modifier.fillMaxWidth(), minScale = 0.6f, textAlign = TextAlign.Center)
                 }
-                Row(Modifier.alpha(0.7f), horizontalArrangement = Arrangement.spacedBy((2 * u).dp), verticalAlignment = Alignment.CenterVertically) {
-                    repeat(3) { GTGlyph((15 * u).dp, (15 * u).dp, 20f) { star(Offset(10f, 10f), 10f, GTStarOff) } }
+                Row(horizontalArrangement = Arrangement.spacedBy((2 * u).dp), verticalAlignment = Alignment.CenterVertically) {
+                    repeat(3) { GTGlyph((15 * u).dp, (15 * u).dp, 20f) { star(Offset(10f, 10f), 10f, starOff) } }
                 }
                 Spacer(Modifier.weight(1.4f))
             }
