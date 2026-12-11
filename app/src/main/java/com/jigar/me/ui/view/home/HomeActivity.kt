@@ -14,6 +14,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -232,11 +233,16 @@ class HomeActivity : AppCompatActivity() {   // AppCompat so the chosen app lang
                         LocalTextToSpeechManager provides ttsManager,
                         LocalConfiguration provides (uiConfiguration ?: LocalConfiguration.current),
                     ) {
+                        // Behind the screens: the window is the light Material theme, so the screen-change cross-fade showed it
+                        // through as a bright blink in Dark (owner 2026-12-11 "screen blinking ... in dark mode"). In Dark it is
+                        // the app's dark page colour; Light keeps the window as before.
+                        val behindScreens = if (com.jigar.me.ui.view.ab.AbThemeController.mode == com.jigar.me.ui.view.ab.AbThemeMode.Dark)
+                            androidx.compose.ui.graphics.Color(0xFF1C1C1E) else androidx.compose.ui.graphics.Color.Transparent
                         // The app is full screen: if the status or navigation bar is showing (it can come back after a dialog,
                         // the shade, or on a tablet), the screens must not move down to make room for it. Their windowInsetsPadding
                         // keeps only the camera-cutout part of the insets.
                         androidx.compose.foundation.layout.Box(
-                            Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.systemBars)
+                            Modifier.fillMaxSize().background(behindScreens).consumeWindowInsets(WindowInsets.systemBars)
                         ) {
                             HomeNavGraph(
                                 homeActivityViewModel = homeActivityViewModel,
