@@ -68,7 +68,8 @@ fun AbCard(
 fun AbSwitch(isOn: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val colors = LocalAbColors.current
     val s = LocalAbScale.current.factor
-    val track = if (isOn) colors.accentGreen else colors.surfaceTint
+    // the off track in Dark mode is a lighter gray (owner 2026-12-11: the tint gray did not show clearly on the dark cards)
+    val track = if (isOn) colors.accentGreen else if (colors.isDark) Color(0xFF636366) else colors.surfaceTint
     val knobX by animateDpAsState(
         if (isOn) 52.dp * s - 24.dp * s - 3.dp * s else 3.dp * s,
         spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium), label = "abSwitch",

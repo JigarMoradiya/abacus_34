@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.levels.level3
 
 import androidx.compose.ui.graphics.Color
+import com.jigar.me.ui.view.ab.abDarkened
 import kotlin.random.Random
 import androidx.annotation.StringRes
 import com.jigar.me.R
@@ -20,6 +21,11 @@ enum class L3Mode(
     FULL_ANZAN("🧠", R.string.l3_mode_full_title, R.string.l3_mode_full_sub, Color(0xFFE65100), Color(0xFFFF6F00)),
     SPEED_DRILL("⚡", R.string.l3_mode_speed_title, R.string.l3_mode_speed_sub, Color(0xFFB71C1C), Color(0xFFE53935)),
     FLASH("🔥", R.string.l3_mode_flash_title, R.string.l3_mode_flash_sub, Color(0xFF1565C0), Color(0xFF1976D2)),
+    ;
+
+    /** The colour of this mode's big panels. Dark mode (owner 2026-12-11: "make the Guided Series purple deeper too"): the vivid
+     *  Guided purple one step deeper than the shared panel alone makes it. */
+    fun panelColor(dark: Boolean): Color = if (dark && this == GUIDED) endColor.abDarkened(0.3f) else endColor
 }
 
 data class L3Config(

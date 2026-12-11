@@ -20,7 +20,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import com.jigar.me.ui.view.ab.AbBackground
-import com.jigar.me.ui.view.ab.abDarkened
 import com.jigar.me.ui.view.ab.LocalAbColors
 import com.jigar.me.ui.view.ab.AbCountPill
 import com.jigar.me.ui.view.ab.AbGlassPanel
@@ -152,7 +151,7 @@ fun Level3GuidedScreen(
 
                 // ── RIGHT: card with sticky header + content ──────────────────────
                 L3ModeCard(
-                    accent   = guidedPanelAccent(mode.endColor),
+                    accent   = mode.panelColor(LocalAbColors.current.isDark),
                     emoji    = mode.emoji,
                     title    = stringResource(mode.titleRes),
                     subtitle = stringResource(mode.subtitleRes),
@@ -223,7 +222,7 @@ fun Level3GuidedScreen(
             // ── Result popup ──────────────────────────────────────────────────────
             (phase as? L3GuidedPhase.Result)?.let { rp ->
                 L3ResultPopup(
-                    accent     = guidedPanelAccent(mode.endColor),
+                    accent     = mode.panelColor(LocalAbColors.current.isDark),
                     correct    = rp.correct,
                     emoji      = if (rp.correct) "🌟🌟🌟" else "💪",
                     message    = if (rp.correct) stringResource(R.string.l3_guided_win)
@@ -318,8 +317,3 @@ private fun GuidedStepPanel(
     }
     }
 }
-
-// Dark mode (owner 2026-12-11: "make the Guided Series purple deeper too"): its vivid purple one step deeper than the shared
-// panel alone makes it
-@Composable
-private fun guidedPanelAccent(c: Color): Color = if (LocalAbColors.current.isDark) c.abDarkened(0.3f) else c

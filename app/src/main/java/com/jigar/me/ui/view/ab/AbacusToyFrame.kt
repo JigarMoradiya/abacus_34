@@ -201,28 +201,35 @@ fun AbacusToyFrameBack(
                 drawPath(panel, base.abDarkened(0.5f).copy(alpha = 0.38f), style = Stroke(width = t * 0.2f))
             }
         }
+        if (showInterior) {
+            // rods: the full height of the window, flat ends cut by the window's own shape, under its edge line, so each rod goes
+            // into the frame (owner 2026-12-11: "rod should touch the abacus frame inside"; they stopped 2 dp short with round ends)
+            val rw = max(4.dp.toPx(), g.beamHeight.toPx() * 0.62f)
+            clipPath(panel) {
+                for (i in 0 until g.numberOfColumns) {
+                    val x = g.rodX(i).toPx()
+                    val place = g.place(i)
+                    val rodColor = place?.let { toyHex(AbacusPlaceValue.colors[it]) } ?: base.abBlended(toyHex(0x9AA3C7), 0.5f)
+                    val rect = Rect(x - rw / 2, inset, x + rw / 2, h - inset)
+                    drawRect(
+                        Brush.horizontalGradient(listOf(rodColor.abBlended(Color.White, 0.35f), rodColor, rodColor.abDarkened(0.2f)), startX = rect.left, endX = rect.right),
+                        topLeft = rect.topLeft, size = rect.size,
+                    )
+                    drawRect(
+                        Color.White.copy(alpha = if (place == null) 0.15f else 0.32f),
+                        topLeft = Offset(rect.left + rw * 0.18f, rect.top), size = Size(rw * 0.2f, rect.height),
+                    )
+                    // the frame's inner shadow falls on the rod too where it enters the frame
+                    drawRect(
+                        Brush.verticalGradient(listOf(base.abDarkened(0.5f).copy(alpha = 0.35f), Color.Transparent), startY = rect.top, endY = rect.top + t * 0.18f),
+                        topLeft = rect.topLeft, size = Size(rect.width, t * 0.18f),
+                    )
+                }
+            }
+        }
         drawPath(panel, base.abDarkened(0.5f).copy(alpha = 0.6f), style = Stroke(width = max(1.5f.dp.toPx(), t * 0.05f)))
 
         if (showInterior) {
-            // rods
-            val rw = max(4.dp.toPx(), g.beamHeight.toPx() * 0.62f)
-            val rodTop = inset + 2.dp.toPx()
-            val rodBottom = h - inset - 2.dp.toPx()
-            for (i in 0 until g.numberOfColumns) {
-                val x = g.rodX(i).toPx()
-                val place = g.place(i)
-                val rodColor = place?.let { toyHex(AbacusPlaceValue.colors[it]) } ?: base.abBlended(toyHex(0x9AA3C7), 0.5f)
-                val rect = Rect(x - rw / 2, rodTop, x + rw / 2, rodBottom)
-                drawPath(
-                    roundRectPath(rect, rw / 2),
-                    Brush.horizontalGradient(listOf(rodColor.abBlended(Color.White, 0.35f), rodColor, rodColor.abDarkened(0.2f)), startX = rect.left, endX = rect.right),
-                )
-                drawPath(
-                    roundRectPath(Rect(rect.left + rw * 0.18f, rect.top + 2.dp.toPx(), rect.left + rw * 0.38f, rect.bottom - 2.dp.toPx()), rw * 0.1f),
-                    Color.White.copy(alpha = if (place == null) 0.15f else 0.32f),
-                )
-            }
-
             // beam
             val beamH = g.beamHeight.toPx()
             val beamInset = inset - t * 0.25f

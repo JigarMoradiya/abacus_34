@@ -92,7 +92,7 @@ fun Level3ConfigScreen(
                             .fillMaxWidth()
                             .padding(start = AppDimens.Dimens12)
                     ) {
-                        AbHeroPanel(mode.endColor, Modifier.matchParentSize(), padding = 0.dp)
+                        AbHeroPanel(mode.panelColor(colors.isDark), Modifier.matchParentSize(), padding = 0.dp)
                         Column(
                             modifier            = Modifier.fillMaxSize().padding(AppDimens.Dimens20),
                             horizontalAlignment = Alignment.CenterHorizontally,
