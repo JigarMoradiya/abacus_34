@@ -337,14 +337,14 @@ fun DrawScope.drawAbacusColumns(
                             val topColor = darkTint?.first() ?: if (beadIsActive)
                                 beadColor.mixWith(Color.White, 0.40f)
                             else if (gtDark)
-                                beadColor.mixWith(Color.Black, 0.45f)
+                                beadColor.mixWith(Color.Black, 0.55f)
                             else
                                 beadColor.mixWith(Color.White, if (isGTWood) 0.6f else 0.8f)
 
                             val bottomColor = darkTint?.last() ?: if (beadIsActive)
                                 beadColor.mixWith(Color.White,0.10f)
                             else if (gtDark)
-                                beadColor.mixWith(Color.Black, 0.55f)
+                                beadColor.mixWith(Color.Black, 0.62f)
                             else
                                 beadColor.mixWith(Color.White, if (isGTWood) 0.5f else 0.7f)
 

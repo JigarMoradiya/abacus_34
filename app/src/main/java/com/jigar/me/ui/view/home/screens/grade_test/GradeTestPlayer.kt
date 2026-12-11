@@ -367,8 +367,8 @@ internal fun GradeTestPlayer(
                 Box(Modifier.size(56.dp * s).background(part.spec.kind.style().color, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
                     GTGlyph(34.dp * s, 34.dp * s, 24f) { partGlyph(part.spec.kind) }
                 }
-                AbShrinkText(stringResource(R.string.grade_test_part_of, partIndex + 1, parts.size), abFixedStyle(15f * s, FontWeight.Bold), GTInk2, minScale = 0.7f)
-                AbShrinkText(stringResource(part.spec.kind.style().name), abFixedStyle(26f * s), GTInk, minScale = 0.6f, textAlign = TextAlign.Center)
+                AbShrinkText(stringResource(R.string.grade_test_part_of, partIndex + 1, parts.size), abFixedStyle(15f * s, FontWeight.Bold), com.jigar.me.ui.view.ab.LocalAbColors.current.textSecondary, minScale = 0.7f)
+                AbShrinkText(stringResource(part.spec.kind.style().name), abFixedStyle(26f * s), com.jigar.me.ui.view.ab.LocalAbColors.current.textPrimary, minScale = 0.6f, textAlign = TextAlign.Center)
                 AbButton(stringResource(R.string.grade_test_lets_go), tone = AbTone.Success, size = AbSize.Medium, fillWidth = true) {
                     guard.run { startQuestion() }
                 }
@@ -388,7 +388,7 @@ internal fun GradeTestPlayer(
         }
         if (paused && !askQuit) {
             GTPopup(tone = GTBlue, onDismiss = { paused = false }, widthFraction = 0.4f) { guard ->
-                Text(stringResource(R.string.grade_test_paused), style = abFixedStyle(26f * s), color = GTInk)
+                Text(stringResource(R.string.grade_test_paused), style = abFixedStyle(26f * s), color = com.jigar.me.ui.view.ab.LocalAbColors.current.textPrimary)
                 AbButton(stringResource(R.string.grade_test_resume), tone = AbTone.Success, size = AbSize.Medium, fillWidth = true) { guard.run { paused = false } }
                 AbButton(stringResource(R.string.grade_test_quit), tone = AbTone.Ghost, size = AbSize.Medium, fillWidth = true) { guard.run { askQuit = true } }
             }
@@ -396,7 +396,7 @@ internal fun GradeTestPlayer(
         if (askQuit) {
             GTPopup(tone = GTRed, onDismiss = { askQuit = false; paused = false }, widthFraction = 0.46f) { guard ->
                 AbShrinkText(
-                    stringResource(R.string.grade_test_quit_ask), abFixedStyle(19f * s), GTInk, Modifier.fillMaxWidth(),
+                    stringResource(R.string.grade_test_quit_ask), abFixedStyle(19f * s), com.jigar.me.ui.view.ab.LocalAbColors.current.textPrimary, Modifier.fillMaxWidth(),
                     minScale = 0.7f, maxLines = 3, textAlign = TextAlign.Center,
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {

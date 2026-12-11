@@ -3,6 +3,7 @@ package com.jigar.me.ui.view.home.screens.grade_test
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.runtime.CompositionLocalProvider
 import android.app.Activity
 import android.content.ClipData
@@ -572,7 +573,7 @@ internal fun GTNamePopup(initial: String, onSave: (String) -> Unit, onClose: () 
     var name by remember { mutableStateOf(initial) }
     GTPopup(tone = GTPurple, onDismiss = onClose, widthFraction = 0.46f) { guard ->
         AbShrinkText(
-            stringResource(R.string.grade_test_name_title), abFixedStyle(19f * s), GTInk, Modifier.fillMaxWidth(),
+            stringResource(R.string.grade_test_name_title), abFixedStyle(19f * s), com.jigar.me.ui.view.ab.LocalAbColors.current.textPrimary, Modifier.fillMaxWidth(),
             minScale = 0.65f, maxLines = 2, textAlign = TextAlign.Center,
         )
         AbTextField(
@@ -625,18 +626,21 @@ internal fun GradeTestCertificates(
                     }
                 }
             } else {
-                // up to 10 cards: 5 a row, two rows, sized to the room (never scrolls)
+                // all 10 grades, 5 a row: a certificate for each grade passed, a faded slot for the rest, so the page is never one
+                // lonely card and the next goals show (owner 2026-12-11 "this page look like empty"). Sized to the room, never scrolls.
                 BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 14.dp * s)) {
-                    val cols = minOf(5, certs.size).coerceAtLeast(3)
-                    val rows = (certs.size + cols - 1) / cols
                     val gap = 10.dp * s
-                    val cardW = minOf((maxWidth - gap * (cols - 1)) / cols, (maxHeight - gap * (rows - 1)) / rows * 1.3f)
+                    val cardW = minOf((maxWidth - gap * 4) / 5, (maxHeight - gap) / 2 * 1.3f, 190.dp * s)
                     val cardH = cardW / 1.3f
                     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(gap, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally) {
-                        certs.chunked(cols).forEach { line ->
+                        (1..10).chunked(5).forEach { line ->
                             LtrIsland {
                                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                                    line.forEach { r -> GTCertCard(r, Modifier.size(cardW, cardH)) { onOpen(r) } }
+                                    line.forEach { n ->
+                                        val r = certs.firstOrNull { it.grade == n }
+                                        if (r != null) GTCertCard(r, Modifier.size(cardW, cardH)) { onOpen(r) }
+                                        else GTCertSlot(n, Modifier.size(cardW, cardH))
+                                    }
                                 }
                             }
                         }
@@ -672,13 +676,16 @@ private fun GTCertCard(r: GTRecord, modifier: Modifier, onClick: () -> Unit) {
     val locale = LocalizedNumberFormat.latinDigits(Locale.forLanguageTag(LanguageManager.localeTag(tag)))
     val date = remember(r.playedAt, tag) { DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(Date(r.playedAt)) }
     val shape = RoundedCornerShape(14.dp * k)
+    // cream paper with an ink frame by day; the dark gray card with a gold frame in the app's Dark mode
+    // (owner 2026-12-11 "card color not proper for dark mode")
+    val pal = LocalGTPalette.current
     Box(
         modifier
             .shadow(6.dp * k, shape)
-            .abSquash(face = Color(0xFFFFFBEF), edge = null, cornerRadius = 14.dp * k, edgeHeight = 0.dp, onClick = onClick)
-            .border(3.dp * k, GTInk, shape)
+            .abSquash(face = if (pal.night) pal.card else Color(0xFFFFFBEF), edge = null, cornerRadius = 14.dp * k, edgeHeight = 0.dp, onClick = onClick)
+            .border(3.dp * k, if (pal.night) GTGold.copy(alpha = 0.8f) else GTInk, shape)
             .padding(5.dp * k)
-            .border(1.dp, GTGold, RoundedCornerShape(10.dp * k)),
+            .border(1.dp, if (pal.night) GTGold.copy(alpha = 0.4f) else GTGold, RoundedCornerShape(10.dp * k)),
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val u = maxWidth.value / 150f
@@ -688,14 +695,56 @@ private fun GTCertCard(r: GTRecord, modifier: Modifier, onClick: () -> Unit) {
                 }
                 Spacer(Modifier.weight(1f))
                 AppDirection {
-                    AbShrinkText(stringResource(nameRes(r.grade)), abFixedStyle(12f * u), GTInk, Modifier.fillMaxWidth(), minScale = 0.6f, textAlign = TextAlign.Center)
+                    AbShrinkText(stringResource(nameRes(r.grade)), abFixedStyle(12f * u), pal.ink, Modifier.fillMaxWidth(), minScale = 0.6f, textAlign = TextAlign.Center)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy((2 * u).dp), verticalAlignment = Alignment.CenterVertically) {
-                    repeat(3) { i -> GTGlyph((15 * u).dp, (15 * u).dp, 20f) { star(Offset(10f, 10f), 10f, if (r.stars > i) GTGold else Color(0xFFEFE7CF)) } }
+                    repeat(3) { i -> GTGlyph((15 * u).dp, (15 * u).dp, 20f) { star(Offset(10f, 10f), 10f, if (r.stars > i) GTGold else if (pal.night) GTStarOff else Color(0xFFEFE7CF)) } }
                 }
-                Text("${r.right} / ${r.total}", style = abFixedStyle(12f * u, tabular = true), color = GTInk, maxLines = 1)
+                Text("${r.right} / ${r.total}", style = abFixedStyle(12f * u, tabular = true), color = pal.ink, maxLines = 1)
                 Spacer(Modifier.weight(1f))
-                AbShrinkText(date, abFixedStyle(10f * u, FontWeight.SemiBold), GTInk2, minScale = 0.6f)
+                AbShrinkText(date, abFixedStyle(10f * u, FontWeight.SemiBold), pal.ink2, minScale = 0.6f)
+            }
+        }
+    }
+}
+
+/** A grade not passed yet on My certificates: the card's shape faded, a dashed edge, the grade ribbon, its name and three
+ *  empty stars. Not a button. */
+@Composable
+private fun GTCertSlot(n: Int, modifier: Modifier) {
+    val k = LocalAbScale.current.factor
+    val pal = LocalGTPalette.current
+    val corner = 14.dp * k
+    val dash = pal.ink2.copy(alpha = 0.45f)
+    Box(
+        modifier
+            .background(if (pal.night) pal.card.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.55f), RoundedCornerShape(corner))
+            .drawBehind {
+                val w = 1.5.dp.toPx() * k
+                drawRoundRect(
+                    dash, Offset(w / 2f, w / 2f), Size(size.width - w, size.height - w), CornerRadius(corner.toPx() - w / 2f),
+                    style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx() * k, 4.dp.toPx() * k))),
+                )
+            }
+            .padding(5.dp * k),
+    ) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val u = maxWidth.value / 150f
+            Column(Modifier.fillMaxSize().padding(horizontal = (6 * u).dp, vertical = (5 * u).dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(
+                    Modifier.fillMaxWidth().height((20 * u).dp).background(GradeTestContent.grade(n).c().copy(alpha = if (pal.night) 0.45f else 0.62f), RoundedCornerShape((5 * u).dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AbShrinkText(gradeLabel(n), abFixedStyle(12f * u), Color.White.copy(alpha = 0.9f), Modifier.padding(horizontal = (4 * u).dp), minScale = 0.6f)
+                }
+                Spacer(Modifier.weight(1f))
+                AppDirection {
+                    AbShrinkText(stringResource(nameRes(n)), abFixedStyle(12f * u), pal.ink2, Modifier.fillMaxWidth(), minScale = 0.6f, textAlign = TextAlign.Center)
+                }
+                Row(Modifier.alpha(0.7f), horizontalArrangement = Arrangement.spacedBy((2 * u).dp), verticalAlignment = Alignment.CenterVertically) {
+                    repeat(3) { GTGlyph((15 * u).dp, (15 * u).dp, 20f) { star(Offset(10f, 10f), 10f, GTStarOff) } }
+                }
+                Spacer(Modifier.weight(1.4f))
             }
         }
     }

@@ -321,6 +321,11 @@ internal fun GTMiniAbacus(modifier: Modifier = Modifier) {
         val values = listOf(7, 3, 5)
         val frame = h * 0.05f
         drawRoundRect(Color(0xFFFFF6E0), Offset.Zero, size, CornerRadius(h * 0.08f))
+        // the rods run the full height under the frame, so they meet its inner side at top and bottom (owner 2026-12-11)
+        for (i in 0 until 3) {
+            val cx = w * (i + 0.5f) / 3f
+            drawLine(rodColors[i], Offset(cx, 0f), Offset(cx, h), w * 0.02f)
+        }
         drawRoundRect(Color(0xFFB8702E), Offset.Zero, size, CornerRadius(h * 0.08f), style = Stroke(frame))
         val top = frame
         val bottom = h - frame
@@ -330,7 +335,6 @@ internal fun GTMiniAbacus(modifier: Modifier = Modifier) {
         for (i in 0 until 3) {
             val cx = w * (i + 0.5f) / 3f
             val bw = w / 3f * 0.78f
-            drawLine(rodColors[i], Offset(cx, top), Offset(cx, bottom), w * 0.02f)
             // the beads that make 735 in full colour, the others lighter (owner 2026-12-10), so the value reads at a glance
             fun bead(y: Float, active: Boolean) {
                 val fill = if (active) beadColors[i] else androidx.compose.ui.graphics.lerp(beadColors[i], Color.White, 0.6f)

@@ -282,7 +282,7 @@ private fun GradeTestFlowContent(
                 GTPopup(tone = GTBlue, onDismiss = { state.overlay = null }, widthFraction = 0.42f) { guard ->
                     GTStarsRow(GradeTestContent.stars(o.right, o.total, GradeTestContent.partPassed(GTScore(o.right, o.total))), 30f * s)
                     AbShrinkText(
-                        stringResource(R.string.grade_test_practice_done, o.right, o.total), abFixedStyle(20f * s), GTInk,
+                        stringResource(R.string.grade_test_practice_done, o.right, o.total), abFixedStyle(20f * s), com.jigar.me.ui.view.ab.LocalAbColors.current.textPrimary,
                         Modifier.fillMaxWidth(), minScale = 0.6f, maxLines = 2, textAlign = TextAlign.Center,
                     )
                     AbButton(stringResource(R.string.close), tone = AbTone.Success, size = AbSize.Medium, fillWidth = true) { guard.run { state.overlay = null } }

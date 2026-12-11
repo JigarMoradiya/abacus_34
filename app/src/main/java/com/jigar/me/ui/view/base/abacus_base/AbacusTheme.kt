@@ -42,8 +42,9 @@ object AbacusTheme {
             displayBGColor = c.mixWith(Color.Black, 0.30f),
             displayBorderColor = c,
             arrowColor = Color.White,
-            // Resting beads are the same colour, dimmed; a counted bead is the full, glowing colour.
-            inactiveBeadColors = listOf(c.mixWith(Color.Black, 0.26f), c.mixWith(Color.Black, 0.34f)),
+            // Resting beads are the same colour, clearly dimmed (at 26-34% they looked like the counted ones, owner 2026-12-11);
+            // a counted bead is the full, glowing colour.
+            inactiveBeadColors = listOf(c.mixWith(Color.Black, 0.55f), c.mixWith(Color.Black, 0.62f)),
             activeBeadColors = listOf(c, c.mixWith(Color.Black, 0.10f)),
         )
     }
