@@ -345,7 +345,7 @@ internal fun GradeTestPlayer(
                         val disabled = phase != GTPhase.ANSWER
                         L3Numpad(
                             typedValue = if (phase == GTPhase.PRESENT) "" else typed,
-                            onDigit = { d -> if (!disabled && typed.length < maxDigits(question)) { typed += d.toString(); pushToAbacus() } },
+                            onDigit = { d -> if (!disabled && typed.length < GradeTestContent.maxTypedDigits(part)) { typed += d.toString(); pushToAbacus() } },
                             onDelete = { if (!disabled && typed.isNotEmpty()) { typed = typed.dropLast(1); pushToAbacus() } },
                             onConfirm = { confirm() },
                             modifier = Modifier.fillMaxSize().alpha(if (disabled) 0.5f else 1f),
@@ -411,8 +411,6 @@ internal fun GradeTestPlayer(
         }
     } }
 }
-
-private fun maxDigits(q: GTQuestion): Int = (abs(q.answer).toString().length + 2).coerceIn(3, 8)
 
 /** Speaks [text] and returns when it is said (at most a few seconds, so a silent phone never hangs the test). */
 private suspend fun speakAndWait(tts: com.jigar.me.ui.jetpack.utils.TextToSpeechManager, text: String, id: String) {
@@ -517,7 +515,7 @@ private fun GTAbacusPanel(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp * s)) {
             Box(
-                Modifier.height(32.dp * s).widthIn(min = 72.dp * s).background(if (shown) (if (LocalGTPalette.current.night) Color(0xFF3A4494) else GTInk) else Color(0xFFC7CDEB), RoundedCornerShape(8.dp * s)).padding(horizontal = 12.dp * s),
+                Modifier.height(32.dp * s).widthIn(min = 72.dp * s).background(if (shown) (if (LocalGTPalette.current.night) Color(0xFF48484A) else GTInk) else Color(0xFFC7CDEB), RoundedCornerShape(8.dp * s)).padding(horizontal = 12.dp * s),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(if (shown) abCalc.displayValue else "? ? ?", style = abFixedStyle(18f * s, tabular = true), color = Color.White, maxLines = 1)

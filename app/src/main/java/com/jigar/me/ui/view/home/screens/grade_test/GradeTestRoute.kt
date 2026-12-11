@@ -109,6 +109,26 @@ internal fun GradeTestFlow(
     onBack: () -> Unit,
     onLearn: (GTLearn) -> Unit,
 ) {
+    // The app's Light / Dark choice from Settings (owner 2026-12-11: in Dark mode the Grade Test stayed light). Only the colours
+    // are passed in, not the whole AbTheme, so the Grade Test's sizes and popups stay exactly as they were checked.
+    val colors = if (com.jigar.me.ui.view.ab.AbThemeController.mode == com.jigar.me.ui.view.ab.AbThemeMode.Dark) {
+        com.jigar.me.ui.view.ab.AbColors.Dark
+    } else {
+        com.jigar.me.ui.view.ab.AbColors.Light
+    }
+    androidx.compose.runtime.CompositionLocalProvider(com.jigar.me.ui.view.ab.LocalAbColors provides colors) {
+        GradeTestFlowContent(state, isSubscribed, onSubscribed, onBack, onLearn)
+    }
+}
+
+@Composable
+private fun GradeTestFlowContent(
+    state: GradeTestState,
+    isSubscribed: Boolean,
+    onSubscribed: () -> Unit,
+    onBack: () -> Unit,
+    onLearn: (GTLearn) -> Unit,
+) {
     val prefs: PreferencesHelper = LocalPreferencesHelper.current
     val context = LocalContext.current
     val gate = rememberTapGate()

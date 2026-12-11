@@ -228,6 +228,14 @@ object GradeTestContent {
     fun abacusRods(part: GTPart): Int =
         maxOf(2, part.spec.digits, largestTotal(part).toString().length).coerceAtMost(13)
 
+    /**
+     * The most digits the keypad takes in [part] (owner 2026-12-11: it took a third digit on a two-rod abacus, beads 34 and
+     * answer 345): as many as the abacus has rods in an abacus sums part, else the longest answer of the part.
+     */
+    fun maxTypedDigits(part: GTPart): Int =
+        if (part.spec.kind == GTKind.VISUAL) abacusRods(part)
+        else part.questions.maxOf { kotlin.math.abs(it.answer).toString().length }
+
     // ─── Score ───
 
     /** Passed = at least 80% (8 of 10) right in EVERY part. */

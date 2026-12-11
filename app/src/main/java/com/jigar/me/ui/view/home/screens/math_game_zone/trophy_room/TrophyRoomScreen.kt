@@ -465,9 +465,9 @@ private fun TrophyCard(trophy: Trophy, index: Int, clock: State<Float>) {
     val edge = 4.dp
     val shape = RoundedCornerShape(cornerDp)
     // Earned = the trophy's own candy colour. Locked = a soft candy grey-lavender.
-    val face: Color = if (trophy.earned) trophy.accent.abReadable(3f) else if (colors.isDark) Color(0xFF3A3680) else Color(0xFFC9CDE4)
+    val face: Color = if (trophy.earned) trophy.accent.abReadable(3f) else if (colors.isDark) Color(0xFF3A3A3C) else Color(0xFFC9CDE4)
     // Text on a locked tile: a deep lavender that reads on the pale face.
-    val lockedInk: Color = if (colors.isDark) Color(0xFFD3CFFA) else Color(0xFF4A4F86)
+    val lockedInk: Color = if (colors.isDark) Color(0xFFD1D1D6) else Color(0xFF4A4F86)
     val titleInk: Color = if (trophy.earned) Color.White else lockedInk
     val pillInk: Color = if (trophy.earned) Color.Black else lockedInk
     val glow: Color = if (trophy.earned) trophy.accent else Color(0xFF9098C8)

@@ -88,10 +88,10 @@ internal fun toyHex(hex: Long): Color = Color(
 object AbacusToyPalette {
     /**
      * Top and bottom of the panel the beads sit on: a whisper of the frame colour on white by day (so it suits every bead
-     * theme instead of clashing), midnight by night.
+     * theme instead of clashing), dark gray by night.
      */
     fun panel(base: Color, isDark: Boolean): Pair<Color, Color> {
-        if (isDark) return toyHex(0x1D1A4C) to toyHex(0x14123A)
+        if (isDark) return toyHex(0x2C2C2E) to toyHex(0x1C1C1E)
         return Color.White.abBlended(base, 0.06f) to Color.White.abBlended(base, 0.15f)
     }
 }

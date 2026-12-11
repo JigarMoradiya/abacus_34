@@ -247,7 +247,7 @@ private fun CompareButton(symbol: String, state: CompareBtnState, onClick: () ->
         CompareBtnState.IDLE -> idleFace.abReadable(3f)
         CompareBtnState.CORRECT -> colors.accentGreen.abReadable(3f)
         CompareBtnState.WRONG -> colors.danger.abReadable(3f)
-        CompareBtnState.DIMMED -> if (colors.isDark) Color(0xFF4A4690) else Color(0xFFB4B2D4)
+        CompareBtnState.DIMMED -> if (colors.isDark) Color(0xFF4A4A4F) else Color(0xFFB4B2D4)
     }
     val fill by animateColorAsState(targetFill, tween(180), label = "fill")
     val isCorrect = state == CompareBtnState.CORRECT

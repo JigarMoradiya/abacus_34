@@ -55,11 +55,11 @@ data class AbColors(
 
         val Dark = AbColors(
             isDark = true,
-            bgPrimary = rgb(0x14123A), bgSecondary = rgb(0x221F5C), bgElevated = rgb(0x2B2870), surfaceTint = rgb(0x35307F),
-            textPrimary = rgb(0xF4F1FF), textSecondary = rgb(0xBDB8F0),
+            bgPrimary = rgb(0x1C1C1E), bgSecondary = rgb(0x2C2C2E), bgElevated = rgb(0x3A3A3C), surfaceTint = rgb(0x48484A),
+            textPrimary = rgb(0xF2F2F7), textSecondary = rgb(0xAEAEB2),
             brandPrimary = rgb(0x6B86FF), brandPrimaryDark = rgb(0x3F51D9), brandSecondary = rgb(0x5BB8FF), brandSecondaryDark = rgb(0x1E7FD0),
             accentPink = rgb(0xFF74A3), accentGreen = rgb(0x4CE0A6), accentOrange = rgb(0xFFA033), accentPurple = rgb(0xA58CFF), accentYellow = rgb(0xFFD166),
-            danger = rgb(0xFF7B7B), outline = rgb(0x4A4190), overlay = rgb(0x000000),
+            danger = rgb(0xFF7B7B), outline = rgb(0x545458), overlay = rgb(0x000000),
             placeValue = listOf(0xFF9A3CL, 0xCDD43AL, 0x5BBF60L, 0x2BB5A0L, 0x2CC0D3L, 0x4A9BF0L, 0x7C8CF0L).map(::rgb),
         )
     }

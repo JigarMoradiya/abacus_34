@@ -343,4 +343,15 @@ class GradeTestContentTest {
         assertTrue(scores.all { it.right == it.total - 1 })
         assertTrue(GradeTestContent.isPass(scores))
     }
+
+    @Test
+    fun keypadTakesNoMoreDigitsThanTheAbacusRods() {
+        // owner 2026-12-11: the keypad took a third digit while the abacus had two rods (beads 34, answer 345)
+        for (g in 1..GradeTestContent.GRADES) for (seed in 1..20) for (p in GradeTestContent.generate(g, seed)) {
+            val limit = GradeTestContent.maxTypedDigits(p)
+            assertTrue("G$g ${p.spec.kind}: every answer fits", p.questions.all { abs(it.answer).toString().length <= limit })
+            if (p.spec.kind == GTKind.VISUAL) assertEquals("G$g: as many digits as rods", GradeTestContent.abacusRods(p), limit)
+        }
+        assertEquals(2, GradeTestContent.maxTypedDigits(GradeTestContent.generate(3, 5)[0]))
+    }
 }

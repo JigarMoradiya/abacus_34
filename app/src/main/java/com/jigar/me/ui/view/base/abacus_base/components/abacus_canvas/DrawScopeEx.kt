@@ -330,17 +330,23 @@ fun DrawScope.drawAbacusColumns(
                         drawIntoCanvas { canvas ->
                             // Dark mode brings its own gradient for counted and for resting beads of a solid colour
                             val darkTint = if (beadIsActive) preset.activeBeadColors else preset.inactiveBeadColors
-                            // Grade Test's wooden abacus keeps a clear colour on resting beads (the pale rest was nearly white
-                            // there: owner 2026-12-10 "abacus not clear visible"); the other themes are unchanged
+                            // Grade Test's wooden abacus: a resting bead keeps its colour but clearly paler (Light) or darker (Dark)
+                            // than a counted one (owner 2026-12-10 "abacus not clear visible" with the near-white rest; 2026-12-11
+                            // "why bead value and non bead value colour same?"); the other themes are unchanged
+                            val gtDark = isGTWood && com.jigar.me.ui.view.ab.AbThemeController.mode == com.jigar.me.ui.view.ab.AbThemeMode.Dark
                             val topColor = darkTint?.first() ?: if (beadIsActive)
                                 beadColor.mixWith(Color.White, 0.40f)
+                            else if (gtDark)
+                                beadColor.mixWith(Color.Black, 0.45f)
                             else
-                                beadColor.mixWith(Color.White, if (isGTWood) 0.4f else 0.8f)
+                                beadColor.mixWith(Color.White, if (isGTWood) 0.6f else 0.8f)
 
                             val bottomColor = darkTint?.last() ?: if (beadIsActive)
                                 beadColor.mixWith(Color.White,0.10f)
+                            else if (gtDark)
+                                beadColor.mixWith(Color.Black, 0.55f)
                             else
-                                beadColor.mixWith(Color.White, if (isGTWood) 0.25f else 0.7f)
+                                beadColor.mixWith(Color.White, if (isGTWood) 0.5f else 0.7f)
 
                             drawBeadWithGradientMask(
                                 image = beadPolygonGray,      // or faceOpen / faceClose

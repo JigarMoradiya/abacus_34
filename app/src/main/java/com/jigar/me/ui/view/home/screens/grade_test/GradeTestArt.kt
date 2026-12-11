@@ -75,8 +75,8 @@ internal class GTPalette(
 
 internal val GTDay = GTPalette(false, GTInk, GTInk2, Color.White, Color.White, Color.White, Color.White, Color.Transparent)
 internal val GTNight = GTPalette(
-    true, Color(0xFFF1F3FF), Color(0xFFB9C1F0),
-    card = Color(0xFF1F2566), glass = Color(0xFF4753B8), paper = Color(0xFF2F3689), track = Color(0xFF181D55), edge = Color(0xFF5B65D6),
+    true, Color(0xFFF2F2F7), Color(0xFFAEAEB2),
+    card = Color(0xFF2C2C2E), glass = Color(0xFF48484A), paper = Color(0xFF3A3A3C), track = Color(0xFF1C1C1E), edge = Color(0xFF5C5C61),
 )
 internal val LocalGTPalette = androidx.compose.runtime.staticCompositionLocalOf { GTDay }
 
@@ -270,7 +270,7 @@ internal fun GTScene(grade: GTGrade, modifier: Modifier = Modifier, decorate: Bo
     val cloudB by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(52_000, easing = LinearEasing)), label = "gtCloudB")
     val tw by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(4_000, easing = LinearEasing)), label = "gtTwinkle")
     val dusk = com.jigar.me.ui.view.ab.LocalAbColors.current.isDark
-    Canvas(modifier.fillMaxSize().drawWithContent { drawContent(); if (dusk) drawRect(Color(0xFF0C1033).copy(alpha = 0.55f)) }) {
+    Canvas(modifier.fillMaxSize().drawWithContent { drawContent(); if (dusk) drawRect(Color(0xFF1C1C1E).copy(alpha = 0.72f)) }) {
         val sx = size.width / 626f
         val sy = size.height / 282f
         drawRect(Brush.verticalGradient(listOf(skyTop, skyBottom)))
