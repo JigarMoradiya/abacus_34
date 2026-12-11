@@ -159,13 +159,16 @@ private fun AbLevelCardFace(
     val titleSize = min(faceH * 0.12f, w * 0.078f)
     val medal = max(24f, min(faceH * 0.16f, w * 0.12f))
     val plateH = faceH * 0.36f
-    val top = accent.abBlended(Color.White, 0.26f)
-    val deep = accent.abDarkened(0.12f)
+    // Dark mode (owner 2026-12-11: the bright cards glared on the dark gray page): the same colour, deeper, less gloss and glow
+    val dark = colors.isDark
+    val face = if (dark) accent.abDarkened(0.3f) else accent
+    val top = if (dark) accent.abDarkened(0.16f) else accent.abBlended(Color.White, 0.26f)
+    val deep = if (dark) accent.abDarkened(0.42f) else accent.abDarkened(0.12f)
     // Read only inside draw/graphicsLayer lambdas, so the 30 fps clock never recomposes the card.
     fun bob(): Float = sin(clock.floatValue * 2f + (number ?: 0)) * badge * 0.035f
 
     Box(Modifier.fillMaxSize().clip(shape)) {
-        Canvas(Modifier.fillMaxSize()) { drawRect(Brush.verticalGradient(listOf(top, accent, deep))) }
+        Canvas(Modifier.fillMaxSize()) { drawRect(Brush.verticalGradient(listOf(top, face, deep))) }
 
         // Abacus backdrop: faint rods with beads, so every card says "abacus" even before you read it.
         AbRodBackdrop(Modifier.fillMaxSize().alpha(0.9f))
@@ -178,7 +181,7 @@ private fun AbLevelCardFace(
             val cy = size.height * 0.5f - size.height * 0.42f
             drawOval(
                 Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.38f), Color.White.copy(alpha = 0f)),
+                    listOf(Color.White.copy(alpha = if (dark) 0.14f else 0.38f), Color.White.copy(alpha = 0f)),
                     startY = cy - eh / 2f, endY = cy + eh / 2f,
                 ),
                 topLeft = Offset(cx - ew / 2f, cy - eh / 2f), size = Size(ew, eh),
@@ -197,7 +200,7 @@ private fun AbLevelCardFace(
                 val r = (badge * 0.95f).dp.toPx()
                 drawCircle(
                     Brush.radialGradient(
-                        listOf(Color.White.copy(alpha = 0.65f), Color.White.copy(alpha = 0f)),
+                        listOf(Color.White.copy(alpha = if (dark) 0.28f else 0.65f), Color.White.copy(alpha = 0f)),
                         center = center, radius = r,
                     ),
                     radius = r,

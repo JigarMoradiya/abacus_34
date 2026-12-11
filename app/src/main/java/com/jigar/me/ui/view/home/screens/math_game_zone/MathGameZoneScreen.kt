@@ -316,6 +316,8 @@ private fun DailyChallengeBanner(
     onPlay: () -> Unit
 ) {
     val s = LocalAbScale.current.factor
+    // Dark mode (owner 2026-12-11: bright cards glared on the dark gray page): the same orange, deeper, with a soft orange rim
+    val dark = LocalAbColors.current.isDark
     val t by rememberInfiniteTransition(label = "sun").animateFloat(
         initialValue = 0f, targetValue = (2.0 * PI).toFloat(),
         animationSpec = infiniteRepeatable(tween(2400, easing = LinearEasing)),
@@ -334,17 +336,20 @@ private fun DailyChallengeBanner(
             .drawBehind {
                 // the kit's 3D bottom edge
                 drawRoundRect(
-                    color = Color(0xFF9A3412),
+                    color = if (dark) Color(0xFF9A3412).abDarkened(0.35f) else Color(0xFF9A3412),
                     topLeft = Offset(0f, edge.toPx()),
                     size = this.size,
                     cornerRadius = CornerRadius(corner.toPx())
                 )
             }
             .background(
-                Brush.horizontalGradient(listOf(Color(0xFFF97316), Color(0xFFEA580C))),
+                Brush.horizontalGradient(
+                    if (dark) listOf(Color(0xFFF97316).abDarkened(0.3f), Color(0xFFEA580C).abDarkened(0.38f))
+                    else listOf(Color(0xFFF97316), Color(0xFFEA580C))
+                ),
                 shape
             )
-            .border(2.dp, Color.White.copy(alpha = 0.45f), shape)
+            .border(2.dp, if (dark) Color(0xFFF97316).copy(alpha = 0.55f) else Color.White.copy(alpha = 0.45f), shape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null
@@ -494,6 +499,10 @@ private fun GameZoneCard(
 ) {
     val s = LocalAbScale.current.factor
     val style = gameCardStyle(category.type)
+    // Dark mode (owner 2026-12-11: bright cards glared on the dark gray page): the same colours, deeper, with a soft rim of their own
+    val dark = LocalAbColors.current.isDark
+    val faceLight = if (dark) style.light.abDarkened(0.28f) else style.light
+    val faceDark = if (dark) style.dark.abDarkened(0.38f) else style.dark
     val corner = min(width, height) * 0.16f
     val shape = RoundedCornerShape(corner)
     // the kit's 3D bottom edge under the card
@@ -545,7 +554,7 @@ private fun GameZoneCard(
             modifier = Modifier
                 .size(width = width, height = height)
                 .offset(y = edge)
-                .background(style.dark.abDarkened(0.3f), shape)
+                .background(faceDark.abDarkened(0.3f), shape)
         )
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -553,10 +562,10 @@ private fun GameZoneCard(
             modifier = Modifier
                 .size(width = width, height = height)
                 .background(
-                    brush = Brush.verticalGradient(listOf(style.light, style.dark)),
+                    brush = Brush.verticalGradient(listOf(faceLight, faceDark)),
                     shape = shape
                 )
-                .border(2.dp, Color.White.copy(alpha = 0.45f), shape)
+                .border(2.dp, if (dark) style.light.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.45f), shape)
         ) {
             // Icon zone takes the flexible space so every card's icon sits at
             // the same height, no matter how the title below wraps. Centered:

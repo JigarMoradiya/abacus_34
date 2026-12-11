@@ -433,7 +433,9 @@ fun AbacusToyLabels(g: AbacusToyGeometry, stripHeight: Dp, modifier: Modifier = 
                     ) {
                         val name = p?.let { placeNames[it] } ?: ""
                         for (line in name.split("\n")) {
-                            Box(Modifier.height((nameSize * 0.68f).dp), contentAlignment = Alignment.Center) {
+                            // 0.86 of the font apart (owner 2026-12-11: at 0.68 the two lines of "Ten / Lakhs" touched); two lines
+                            // still fit the name area (1.8 of the font)
+                            Box(Modifier.height((nameSize * 0.86f).dp), contentAlignment = Alignment.Center) {
                                 ToyFitText(
                                     line, AbTypography.fixed(nameSizeShown * lineScale(name), FontWeight.Bold),
                                     if (colors.isDark) color.abBlended(Color.White, 0.45f) else color.abDarkened(0.15f), minScale = 0.7f,

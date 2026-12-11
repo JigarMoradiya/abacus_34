@@ -34,6 +34,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -76,6 +79,12 @@ fun AbPracticeLevelCard(
         val w = maxWidth.value
         val h = maxHeight.value
         val look = AbLevelLook.of(level)
+        // Dark mode (owner 2026-12-11: "abacus practise level color also not good for dark mode"): the same colours, deeper, with
+        // soft rims of the card's own colour instead of white, so the cards do not glare on the dark gray page (as the Home tiles)
+        val dark = colors.isDark
+        val sceneTop = if (dark) look.light.abDarkened(0.3f) else look.light
+        val sceneBottom = if (dark) look.deep.abDarkened(0.4f) else look.deep
+        val ribbon = if (dark) look.deep.abDarkened(0.3f) else look.deep
         val edge = max(6f, h * 0.022f)
         val faceH = h - edge
         val radius = (w * 0.11f).dp
@@ -95,14 +104,14 @@ fun AbPracticeLevelCard(
             Box(Modifier.fillMaxSize()) {
                 // Scene
                 Box(Modifier.fillMaxSize().clip(shape)) {
-                    Canvas(Modifier.fillMaxSize()) { drawRect(Brush.verticalGradient(listOf(look.light, look.deep))) }
+                    Canvas(Modifier.fillMaxSize()) { drawRect(Brush.verticalGradient(listOf(sceneTop, sceneBottom))) }
                     AbLevelScene(Modifier.fillMaxSize())
                     // ground the character stands on
                     Box(
                         Modifier
                             .abPosition((w * 0.5f).dp, (faceH * 0.575f).dp)
                             .requiredSize((w * 0.56f).dp, (w * 0.1f).dp)
-                            .background(look.deep.abDarkened(0.25f).copy(alpha = 0.35f), AbCardEllipse),
+                            .background(sceneBottom.abDarkened(0.25f).copy(alpha = 0.35f), AbCardEllipse),
                     )
                     AbCritterView(
                         level,
@@ -121,15 +130,15 @@ fun AbPracticeLevelCard(
                         .padding(top = (w * 0.04f).dp)
                         .drawBehind {
                             drawRoundRect(
-                                look.deep.abDarkened(0.4f), topLeft = Offset(0f, (w * 0.016f).dp.toPx()), size = size,
+                                ribbon.abDarkened(0.4f), topLeft = Offset(0f, (w * 0.016f).dp.toPx()), size = size,
                                 cornerRadius = CornerRadius(size.height / 2f),
                             )
                         }
                         .background(
-                            Brush.verticalGradient(listOf(look.deep.abBlended(Color.White, 0.1f), look.deep.abDarkened(0.12f))),
+                            Brush.verticalGradient(listOf(ribbon.abBlended(Color.White, 0.1f), ribbon.abDarkened(0.12f))),
                             CircleShape,
                         )
-                        .border(max(2f, w * 0.012f).dp, Color.White.copy(alpha = 0.9f), CircleShape)
+                        .border(max(2f, w * 0.012f).dp, if (dark) look.light.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.9f), CircleShape)
                         .padding(horizontal = (w * 0.09f).dp, vertical = (w * 0.015f).dp),
                 )
 
@@ -137,11 +146,11 @@ fun AbPracticeLevelCard(
                 Text(
                     stringResource(look.nameRes),
                     style = abFixedStyle(w * 0.07f, FontWeight.ExtraBold),
-                    color = look.deep.abDarkened(0.35f),
+                    color = if (dark) look.light else look.deep.abDarkened(0.35f),
                     maxLines = 1,
                     modifier = Modifier
                         .abPosition((w * 0.5f).dp, (faceH * 0.585f).dp)
-                        .background(Color.White.copy(alpha = 0.9f), CircleShape)
+                        .background(if (dark) colors.bgSecondary.copy(alpha = 0.9f) else Color.White.copy(alpha = 0.9f), CircleShape)
                         .padding(horizontal = (w * 0.06f).dp, vertical = (w * 0.01f).dp),
                 )
 
@@ -161,8 +170,8 @@ fun AbPracticeLevelCard(
                     AbPracticeProgressRow(progress.examCompleted, progress.examTotal, FormalExamTint, w)
                 }
 
-                // The white rim of the card
-                Box(Modifier.fillMaxSize().border(max(3f, w * 0.016f).dp, Color.White.copy(alpha = 0.92f), shape))
+                // The white rim of the card (a rim of its own colour in Dark mode)
+                Box(Modifier.fillMaxSize().border(max(3f, w * 0.016f).dp, if (dark) look.light.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.92f), shape))
             }
         }
     }
@@ -174,19 +183,15 @@ private fun AbLevelScene(modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val w = size.width
         val h = size.height
-        // dx, dy, width, height of each puff, relative to the cloud size
-        val puffs = arrayOf(
-            floatArrayOf(0f, 0f, 1f, 0.45f), floatArrayOf(-0.28f, 0.05f, 0.6f, 0.38f),
-            floatArrayOf(0.3f, 0.06f, 0.62f, 0.38f), floatArrayOf(0.02f, -0.14f, 0.55f, 0.42f),
-        )
+        // A cartoon cloud: a flat round-ended base with three round puffs on top, as ONE shape filled once (owner 2026-12-11: four
+        // see-through ovals showed their overlaps, "it looks like 3-4 ovals"). Puffs: dx, dy, radius, relative to the cloud width.
+        val puffs = arrayOf(floatArrayOf(-0.24f, 0.02f, 0.16f), floatArrayOf(0.02f, -0.08f, 0.24f), floatArrayOf(0.27f, 0f, 0.17f))
         fun cloud(cx: Float, cy: Float, s: Float) {
-            for (p in puffs) {
-                drawOval(
-                    Color.White.copy(alpha = 0.28f),
-                    topLeft = Offset(cx + p[0] * s - p[2] * s / 2f, cy + p[1] * s - p[3] * s / 2f),
-                    size = Size(p[2] * s, p[3] * s),
-                )
+            val shape = Path().apply {
+                addRoundRect(RoundRect(Rect(cx - 0.5f * s, cy, cx + 0.5f * s, cy + 0.22f * s), CornerRadius(0.11f * s)))
+                for (p in puffs) addOval(Rect(Offset(cx + p[0] * s, cy + p[1] * s), p[2] * s))
             }
+            drawPath(shape, Color.White.copy(alpha = 0.3f))
         }
         cloud(w * 0.2f, h * 0.2f, w * 0.3f)
         cloud(w * 0.82f, h * 0.34f, w * 0.26f)
