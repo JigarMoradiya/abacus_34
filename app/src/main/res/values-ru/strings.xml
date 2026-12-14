@@ -2258,7 +2258,7 @@
         <item quantity="other">дня осталось</item>
     </plurals>
     <string name="purchase_benefit_1">⭐ &lt;strong>Неограниченный доступ&lt;/strong> ко всем уровням абакуса, упражнениям, экзаменам и режиму «Свой вызов».</string>
-    <string name="purchase_benefit_1_all">⭐ &lt;strong>Безлимитный доступ&lt;/strong>: все уровни, упражнения, экзамены, «Свой вызов», математические игры, рабочие листы и тесты на ступень.</string>
+    <string name="purchase_benefit_1_all">⭐ &lt;strong>Безлимитный доступ&lt;/strong>: все уровни, упражнения, экзамены, «Свой вызов», игры, рабочие листы и тесты на ступень.</string>
     <string name="purchase_benefit_2">🧮 Тренируйте сложение, вычитание, умножение и деление с &lt;strong>умными подсказками по бусинам&lt;/strong> и &lt;strong>формулой на каждом шаге.&lt;/strong></string>
     <string name="purchase_benefit_3">🎯 Готовьтесь к математическим конкурсам, UCMAS и экзаменам по абакусу с &lt;strong>тренировками в формате настоящего экзамена.&lt;/strong></string>
     <string name="purchase_benefit_4">📊 &lt;strong>Следите за прогрессом ребёнка&lt;/strong>, его скоростью и точностью с помощью подробных отчётов.</string>
