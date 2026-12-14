@@ -354,4 +354,14 @@ class GradeTestContentTest {
         }
         assertEquals(2, GradeTestContent.maxTypedDigits(GradeTestContent.generate(3, 5)[0]))
     }
+
+    @Test
+    fun `share message names the child, or says I passed without a name`() {
+        val withName = "%1${'$'}s passed %2${'$'}s in the Abacus Grade Test!"
+        val noName = "I passed %1${'$'}s in the Abacus Grade Test!"
+        assertEquals("Aarvi passed Grade 1 in the Abacus Grade Test!", GradeTestContent.shareText("Aarvi", "Grade 1", withName, noName))
+        assertEquals("Aarvi passed Grade 1 in the Abacus Grade Test!", GradeTestContent.shareText("  Aarvi ", "Grade 1", withName, noName))
+        assertEquals("I passed Grade 1 in the Abacus Grade Test!", GradeTestContent.shareText("", "Grade 1", withName, noName))
+        assertEquals("I passed 10級 in the Abacus Grade Test!", GradeTestContent.shareText("   ", "10級", withName, noName))
+    }
 }

@@ -2336,4 +2336,7 @@
     <string name="ob_free_grade">Tingkat 1 dan 2, dengan sertifikat</string>
     <string name="ob_prem_grade">Tingkat 3 sampai 10</string>
     <string name="ob_group_grade_worksheets">Ujian Tingkat dan lembar kerja</string>
+    <!-- m35_grade_share -->
+    <string name="grade_test_share_text">%1$s lulus %2$s di Ujian Tingkat Sempoa! 🎉 Belajar sempoa: abacus.vedaavi.com</string>
+    <string name="grade_test_share_text_me">Saya lulus %1$s di Ujian Tingkat Sempoa! 🎉 Belajar sempoa: abacus.vedaavi.com</string>
 </resources>

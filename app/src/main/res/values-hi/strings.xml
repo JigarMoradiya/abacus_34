@@ -2388,4 +2388,7 @@
     <string name="ob_free_grade">ग्रेड 1 और 2, सर्टिफ़िकेट के साथ</string>
     <string name="ob_prem_grade">ग्रेड 3 से 10</string>
     <string name="ob_group_grade_worksheets">ग्रेड टेस्ट और वर्कशीट</string>
+    <!-- m35_grade_share -->
+    <string name="grade_test_share_text">%1$s ने अबेकस ग्रेड टेस्ट में %2$s पास किया! 🎉 अबेकस सीखें: abacus.vedaavi.com</string>
+    <string name="grade_test_share_text_me">मैंने अबेकस ग्रेड टेस्ट में %1$s पास किया! 🎉 अबेकस सीखें: abacus.vedaavi.com</string>
 </resources>

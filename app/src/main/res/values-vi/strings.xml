@@ -2336,4 +2336,7 @@
     <string name="ob_free_grade">Bậc 1 và 2, có chứng nhận</string>
     <string name="ob_prem_grade">Bậc 3 đến 10</string>
     <string name="ob_group_grade_worksheets">Thi lên bậc và phiếu bài tập</string>
+    <!-- m35_grade_share -->
+    <string name="grade_test_share_text">%1$s đã vượt qua %2$s trong kỳ Thi lên bậc bàn tính! 🎉 Học bàn tính: abacus.vedaavi.com</string>
+    <string name="grade_test_share_text_me">Mình đã vượt qua %1$s trong kỳ Thi lên bậc bàn tính! 🎉 Học bàn tính: abacus.vedaavi.com</string>
 </resources>

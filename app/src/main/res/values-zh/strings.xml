@@ -2336,4 +2336,7 @@
     <string name="ob_free_grade">10级和9级（附证书）</string>
     <string name="ob_prem_grade">8级至1级</string>
     <string name="ob_group_grade_worksheets">算盘考级和练习纸</string>
+    <!-- m35_grade_share -->
+    <string name="grade_test_share_text">%1$s通过了算盘等级考试%2$s！🎉 学算盘：abacus.vedaavi.com</string>
+    <string name="grade_test_share_text_me">我通过了算盘等级考试%1$s！🎉 学算盘：abacus.vedaavi.com</string>
 </resources>

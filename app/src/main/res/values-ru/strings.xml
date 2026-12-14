@@ -2492,4 +2492,7 @@
     <string name="ob_free_grade">Ступени 1 и 2, с сертификатом</string>
     <string name="ob_prem_grade">Ступени 3–10</string>
     <string name="ob_group_grade_worksheets">Экзамен на ступень и рабочие листы</string>
+    <!-- m35_grade_share -->
+    <string name="grade_test_share_text">%1$s: пройдена %2$s в тесте на ступень по абакусу! 🎉 Изучай абакус: abacus.vedaavi.com</string>
+    <string name="grade_test_share_text_me">Пройдена %1$s в тесте на ступень по абакусу! 🎉 Изучай абакус: abacus.vedaavi.com</string>
 </resources>

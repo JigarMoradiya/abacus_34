@@ -2336,4 +2336,7 @@
     <string name="ob_free_grade">10급과 9급 (인증서 포함)</string>
     <string name="ob_prem_grade">8급~1급</string>
     <string name="ob_group_grade_worksheets">급수 시험과 학습지</string>
+    <!-- m35_grade_share -->
+    <string name="grade_test_share_text">%1$s, 주산 급수 시험 %2$s 합격! 🎉 주산 배우기: abacus.vedaavi.com</string>
+    <string name="grade_test_share_text_me">주산 급수 시험 %1$s에 합격했어요! 🎉 주산 배우기: abacus.vedaavi.com</string>
 </resources>

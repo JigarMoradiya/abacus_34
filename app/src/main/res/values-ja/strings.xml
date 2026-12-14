@@ -2336,4 +2336,7 @@
     <string name="ob_free_grade">10級と9級（認定証つき）</string>
     <string name="ob_prem_grade">8級〜1級</string>
     <string name="ob_group_grade_worksheets">そろばん検定とプリント</string>
+    <!-- m35_grade_share -->
+    <string name="grade_test_share_text">%1$sがそろばん進級テストで%2$sに合格しました！🎉 そろばんを学ぼう：abacus.vedaavi.com</string>
+    <string name="grade_test_share_text_me">そろばん進級テストで%1$sに合格しました！🎉 そろばんを学ぼう：abacus.vedaavi.com</string>
 </resources>

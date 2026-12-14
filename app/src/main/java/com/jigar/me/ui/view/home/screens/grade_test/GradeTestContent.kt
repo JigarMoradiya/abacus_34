@@ -264,6 +264,10 @@ object GradeTestContent {
     /** The grade label from the app's format string (`grade_test_grade_n`: "Grade %d", ja "%d級"). */
     fun label(grade: Int, languageCode: String, format: String): String = String.format(Locale.US, format, labelNumber(grade, languageCode))
 
+    /** The message sent with the certificate picture: [withName] ("%1${'$'}s passed %2${'$'}s …") or, with no name, [noName] ("I passed %1${'$'}s …"). */
+    fun shareText(name: String, gradeLabel: String, withName: String, noName: String): String =
+        if (name.isBlank()) String.format(Locale.US, noName, gradeLabel) else String.format(Locale.US, withName, name.trim(), gradeLabel)
+
     fun status(grade: Int, highestPassed: Int): GTStatus = when {
         grade <= highestPassed -> GTStatus.PASSED
         grade == highestPassed + 1 -> GTStatus.NEXT

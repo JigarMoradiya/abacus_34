@@ -264,23 +264,30 @@ private fun GradeTestFlowContent(
                 },
                 onClose = { state.overlay = null },
             )
-            is GTOverlay.Certificate -> GTCertificatePopup(
-                record = o.record,
-                name = GradeTestStore.childName(prefs).ifEmpty { o.previewName.orEmpty() },
-                onShare = { bitmap ->
-                    AppAnalytics.log(AppAnalytics.GRADE_TEST_CERTIFICATE_SHARE, "grade" to o.record.grade)
-                    context.findActivity()?.let { GTCertificatePainter.share(it, bitmap, o.record.grade) }
-                },
-                onSave = { bitmap ->
-                    AppAnalytics.log(AppAnalytics.GRADE_TEST_CERTIFICATE_SAVE, "grade" to o.record.grade)
-                    val saved = GTCertificatePainter.saveToPhotos(context, bitmap, o.record.grade)
-                    if (saved) Toast.makeText(context, context.getString(R.string.grade_test_saved), Toast.LENGTH_SHORT).show()
-                    // below Android 10 (or if the gallery refused): the share sheet, where "Save to gallery" apps are
-                    else context.findActivity()?.let { GTCertificatePainter.share(it, bitmap, o.record.grade) }
-                    saved
-                },
-                onClose = { state.overlay = null },
-            )
+            is GTOverlay.Certificate -> {
+                val certName = GradeTestStore.childName(prefs).ifEmpty { o.previewName.orEmpty() }
+                val shareText = GradeTestContent.shareText(
+                    certName, gradeLabel(o.record.grade),
+                    stringResource(R.string.grade_test_share_text), stringResource(R.string.grade_test_share_text_me),
+                )
+                GTCertificatePopup(
+                    record = o.record,
+                    name = certName,
+                    onShare = { bitmap ->
+                        AppAnalytics.log(AppAnalytics.GRADE_TEST_CERTIFICATE_SHARE, "grade" to o.record.grade)
+                        context.findActivity()?.let { GTCertificatePainter.share(it, bitmap, o.record.grade, shareText) }
+                    },
+                    onSave = { bitmap ->
+                        AppAnalytics.log(AppAnalytics.GRADE_TEST_CERTIFICATE_SAVE, "grade" to o.record.grade)
+                        val saved = GTCertificatePainter.saveToPhotos(context, bitmap, o.record.grade)
+                        if (saved) Toast.makeText(context, context.getString(R.string.grade_test_saved), Toast.LENGTH_SHORT).show()
+                        // below Android 10 (or if the gallery refused): the share sheet, where "Save to gallery" apps are
+                        else context.findActivity()?.let { GTCertificatePainter.share(it, bitmap, o.record.grade, shareText) }
+                        saved
+                    },
+                    onClose = { state.overlay = null },
+                )
+            }
             is GTOverlay.PracticeDone -> {
                 val s = LocalAbScale.current.factor
                 GTPopup(tone = GTBlue, onDismiss = { state.overlay = null }, widthFraction = 0.42f) { guard ->

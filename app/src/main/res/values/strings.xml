@@ -2588,6 +2588,8 @@
     <string name="grade_test_share">Share</string>
     <string name="grade_test_save_photos">Save to photos</string>
     <string name="grade_test_saved">Saved to photos</string>
+    <string name="grade_test_share_text">%1$s passed %2$s in the Abacus Grade Test! 🎉 Learn abacus: abacus.vedaavi.com</string>
+    <string name="grade_test_share_text_me">I passed %1$s in the Abacus Grade Test! 🎉 Learn abacus: abacus.vedaavi.com</string>
     <string name="grade_test_no_certs">No certificates yet. Pass a grade to get one!</string>
     <string name="grade_test_paywall_title">Unlock every grade</string>
     <string name="grade_test_paywall_sub">Grades 3 to 10 and their certificates are in Premium.</string>

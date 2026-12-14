@@ -2388,4 +2388,7 @@
     <string name="ob_free_grade">Kademe 1 ve 2, sertifikalı</string>
     <string name="ob_prem_grade">Kademe 3 ile 10 arası</string>
     <string name="ob_group_grade_worksheets">Kademe Sınavı ve çalışma kağıtları</string>
+    <!-- m35_grade_share -->
+    <string name="grade_test_share_text">%1$s, Abaküs Kademe Sınavı\'nda başarılı oldu: %2$s! 🎉 Abaküs öğren: abacus.vedaavi.com</string>
+    <string name="grade_test_share_text_me">Abaküs Kademe Sınavı\'nda başarılı oldum: %1$s! 🎉 Abaküs öğren: abacus.vedaavi.com</string>
 </resources>

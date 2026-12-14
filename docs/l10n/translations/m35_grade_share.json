@@ -1,0 +1,34 @@
+{
+  "grade_test_share_text": {
+    "ar": "تهانينا لـ %1$s على اجتياز %2$s في اختبار مراحل الأباكوس! 🎉 تعلّم الأباكوس: abacus.vedaavi.com",
+    "de": "%1$s hat %2$s im Abakus-Stufentest bestanden! 🎉 Abakus lernen: abacus.vedaavi.com",
+    "es": "¡%1$s aprobó el %2$s en la Prueba de grado del ábaco! 🎉 Aprende ábaco: abacus.vedaavi.com",
+    "fr": "%1$s a réussi le %2$s au passage de grade de boulier ! 🎉 Apprends le boulier : abacus.vedaavi.com",
+    "hi": "%1$s ने अबेकस ग्रेड टेस्ट में %2$s पास किया! 🎉 अबेकस सीखें: abacus.vedaavi.com",
+    "id": "%1$s lulus %2$s di Ujian Tingkat Sempoa! 🎉 Belajar sempoa: abacus.vedaavi.com",
+    "ja": "%1$sがそろばん進級テストで%2$sに合格しました！🎉 そろばんを学ぼう：abacus.vedaavi.com",
+    "ko": "%1$s, 주산 급수 시험 %2$s 합격! 🎉 주산 배우기: abacus.vedaavi.com",
+    "pt": "%1$s passou no %2$s da Prova de grau do ábaco! 🎉 Aprenda ábaco: abacus.vedaavi.com",
+    "ru": "%1$s: пройдена %2$s в тесте на ступень по абакусу! 🎉 Изучай абакус: abacus.vedaavi.com",
+    "th": "%1$s สอบผ่าน%2$s ในการสอบเลื่อนขั้นลูกคิด! 🎉 เรียนลูกคิด: abacus.vedaavi.com",
+    "tr": "%1$s, Abaküs Kademe Sınavı'nda başarılı oldu: %2$s! 🎉 Abaküs öğren: abacus.vedaavi.com",
+    "vi": "%1$s đã vượt qua %2$s trong kỳ Thi lên bậc bàn tính! 🎉 Học bàn tính: abacus.vedaavi.com",
+    "zh": "%1$s通过了算盘等级考试%2$s！🎉 学算盘：abacus.vedaavi.com"
+  },
+  "grade_test_share_text_me": {
+    "ar": "اجتزتُ %1$s في اختبار مراحل الأباكوس! 🎉 تعلّم الأباكوس: abacus.vedaavi.com",
+    "de": "Ich habe %1$s im Abakus-Stufentest bestanden! 🎉 Abakus lernen: abacus.vedaavi.com",
+    "es": "¡Aprobé el %1$s en la Prueba de grado del ábaco! 🎉 Aprende ábaco: abacus.vedaavi.com",
+    "fr": "J'ai réussi le %1$s au passage de grade de boulier ! 🎉 Apprends le boulier : abacus.vedaavi.com",
+    "hi": "मैंने अबेकस ग्रेड टेस्ट में %1$s पास किया! 🎉 अबेकस सीखें: abacus.vedaavi.com",
+    "id": "Saya lulus %1$s di Ujian Tingkat Sempoa! 🎉 Belajar sempoa: abacus.vedaavi.com",
+    "ja": "そろばん進級テストで%1$sに合格しました！🎉 そろばんを学ぼう：abacus.vedaavi.com",
+    "ko": "주산 급수 시험 %1$s에 합격했어요! 🎉 주산 배우기: abacus.vedaavi.com",
+    "pt": "Passei no %1$s da Prova de grau do ábaco! 🎉 Aprenda ábaco: abacus.vedaavi.com",
+    "ru": "Пройдена %1$s в тесте на ступень по абакусу! 🎉 Изучай абакус: abacus.vedaavi.com",
+    "th": "ฉันสอบผ่าน%1$s ในการสอบเลื่อนขั้นลูกคิด! 🎉 เรียนลูกคิด: abacus.vedaavi.com",
+    "tr": "Abaküs Kademe Sınavı'nda başarılı oldum: %1$s! 🎉 Abaküs öğren: abacus.vedaavi.com",
+    "vi": "Mình đã vượt qua %1$s trong kỳ Thi lên bậc bàn tính! 🎉 Học bàn tính: abacus.vedaavi.com",
+    "zh": "我通过了算盘等级考试%1$s！🎉 学算盘：abacus.vedaavi.com"
+  }
+}

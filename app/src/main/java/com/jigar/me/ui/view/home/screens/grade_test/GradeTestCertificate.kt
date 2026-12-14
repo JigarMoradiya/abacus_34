@@ -432,7 +432,11 @@ internal object GTCertificatePainter {
     }
 
     /** The share sheet with the certificate picture. Its own FileProvider (authority "<applicationId>.gradetest"). */
-    fun share(activity: Activity, bitmap: Bitmap, grade: Int): Boolean {
+    /**
+     * The share sheet with the certificate. [text] goes with the picture (WhatsApp caption, mail body); with a text Android shows a
+     * small thumbnail instead of the big picture preview, so the apps are visible at once on a landscape phone.
+     */
+    fun share(activity: Activity, bitmap: Bitmap, grade: Int, text: String? = null): Boolean {
         val f = file(activity, grade)
         val ok = runCatching { FileOutputStream(f).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } }.isSuccess
         if (!ok) return false
@@ -440,6 +444,7 @@ internal object GTCertificatePainter {
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
+            if (!text.isNullOrBlank()) putExtra(Intent.EXTRA_TEXT, text)
             // ClipData built by hand (ClipData.newUri asks the provider and crashed on the Xiaomi), so the share sheet can read it
             clipData = ClipData(f.name, arrayOf("image/png"), ClipData.Item(uri))
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

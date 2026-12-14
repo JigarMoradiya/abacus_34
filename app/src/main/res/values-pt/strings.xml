@@ -2440,4 +2440,7 @@
     <string name="ob_free_grade">Graus 1 e 2, com certificado</string>
     <string name="ob_prem_grade">Graus 3 a 10</string>
     <string name="ob_group_grade_worksheets">Prova de grau e fichas</string>
+    <!-- m35_grade_share -->
+    <string name="grade_test_share_text">%1$s passou no %2$s da Prova de grau do ábaco! 🎉 Aprenda ábaco: abacus.vedaavi.com</string>
+    <string name="grade_test_share_text_me">Passei no %1$s da Prova de grau do ábaco! 🎉 Aprenda ábaco: abacus.vedaavi.com</string>
 </resources>

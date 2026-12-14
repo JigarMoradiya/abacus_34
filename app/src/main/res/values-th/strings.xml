@@ -2336,4 +2336,7 @@
     <string name="ob_free_grade">ขั้น 1 และ 2 พร้อมใบประกาศ</string>
     <string name="ob_prem_grade">ขั้น 3 ถึง 10</string>
     <string name="ob_group_grade_worksheets">สอบเลื่อนขั้นและใบงาน</string>
+    <!-- m35_grade_share -->
+    <string name="grade_test_share_text">%1$s สอบผ่าน%2$s ในการสอบเลื่อนขั้นลูกคิด! 🎉 เรียนลูกคิด: abacus.vedaavi.com</string>
+    <string name="grade_test_share_text_me">ฉันสอบผ่าน%1$s ในการสอบเลื่อนขั้นลูกคิด! 🎉 เรียนลูกคิด: abacus.vedaavi.com</string>
 </resources>

@@ -2440,4 +2440,7 @@
     <string name="ob_free_grade">Grades 1 et 2, avec certificat</string>
     <string name="ob_prem_grade">Grades 3 à 10</string>
     <string name="ob_group_grade_worksheets">Test de grade et fiches</string>
+    <!-- m35_grade_share -->
+    <string name="grade_test_share_text">%1$s a réussi le %2$s au passage de grade de boulier ! 🎉 Apprends le boulier : abacus.vedaavi.com</string>
+    <string name="grade_test_share_text_me">J\'ai réussi le %1$s au passage de grade de boulier ! 🎉 Apprends le boulier : abacus.vedaavi.com</string>
 </resources>

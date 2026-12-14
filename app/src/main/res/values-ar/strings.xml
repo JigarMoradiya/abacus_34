@@ -2596,4 +2596,7 @@
     <string name="ob_free_grade">المرحلتان 1 و2 مع الشهادة</string>
     <string name="ob_prem_grade">المراحل من 3 إلى 10</string>
     <string name="ob_group_grade_worksheets">اختبار المراحل وأوراق العمل</string>
+    <!-- m35_grade_share -->
+    <string name="grade_test_share_text">تهانينا لـ %1$s على اجتياز %2$s في اختبار مراحل الأباكوس! 🎉 تعلّم الأباكوس: abacus.vedaavi.com</string>
+    <string name="grade_test_share_text_me">اجتزتُ %1$s في اختبار مراحل الأباكوس! 🎉 تعلّم الأباكوس: abacus.vedaavi.com</string>
 </resources>
