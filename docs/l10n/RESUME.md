@@ -17,6 +17,7 @@ M22 (Practice page titles and descriptions) is done (pattern map, see DECISIONS 
 2. One helper agent per language (model sonnet) reads `docs/l10n/TRANSLATOR_BRIEF.md` + the pending file and writes `pending_<batch>_<lang>.json` (validation line in the brief).
 3. `python3 tools/l10n/merge_pending.py pending_<batch> <master_name>` -> `apply.py` -> `check_strings.py` (0 errors) -> `harmonize.py <masters>` for identical headings.
 4. Build + install, check on the phone (`route_shots.py`, `howto_shots.py`, `game_walk.py`, one small `sheet.py` image), PROGRESS.md row, local commit, touch the heartbeat.
+Safe to re-run (2026-12-14): `apply.py --with-ar` keeps every text. The 4 texts that were added by hand (`home_tag_new`, `home_tag_premium`, `report_needs_practice_hint`, `report_needs_practice_great`) now live in `m36_home_tags_report.json`. A test run on a copy gave 0 texts removed, added or changed in all 14 languages. The first real run only moves the m32-m35 blocks into module order. `check_strings.py` shows 4 known errors on `report_needs_practice_hint` (es fr pt vi): "80 % de" looks like a placeholder to it, but the app shows that text with no arguments, so it is safe. Never add a text only by hand: put it in a master too.
 Watch for: a literal that sits in a view model (use a `@StringRes` id + args, e.g. `GameText`), strings with `CDATA` (the tools strip it), English plural nouns after numbers (use plurals).
 
 ## Owner rules (do not break)
