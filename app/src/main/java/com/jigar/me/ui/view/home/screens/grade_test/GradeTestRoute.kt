@@ -242,11 +242,15 @@ private fun GradeTestFlowContent(
 
         when (val o = state.overlay) {
             null -> Unit
-            is GTOverlay.Paywall -> FreemiumPaywallBottomSheet(
-                paywallContext = PaywallContext.GRADE_TEST,
-                onSubscriptionActivated = { onSubscribed(); state.overlay = null; state.screen = GTScreen.Start(o.grade) },
-                onDismiss = { state.overlay = null },
-            )
+            is GTOverlay.Paywall -> {
+                // The sheet has no Back of its own, so Back reached the map and left Grade Test; now it only closes the sheet (as on iOS).
+                BackHandler { state.overlay = null }
+                FreemiumPaywallBottomSheet(
+                    paywallContext = PaywallContext.GRADE_TEST,
+                    onSubscriptionActivated = { onSubscribed(); state.overlay = null; state.screen = GTScreen.Start(o.grade) },
+                    onDismiss = { state.overlay = null },
+                )
+            }
             is GTOverlay.Gate -> AbParentalGate(
                 onSuccess = { state.overlay = GTOverlay.Name(o.then) },
                 onClose = { state.overlay = null },
