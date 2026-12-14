@@ -88,6 +88,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Density
@@ -465,14 +466,15 @@ private fun TutorialPage(
 }
 
 /**
- * One tile of a "What's inside" page: what is free and what Premium adds (owner 2026-12-14: FREE / PREMIUM only, no day counts).
- * [free] lists only what stays free forever (null = nothing), so it matches the gates (FreemiumManager) on every day of the install;
- * [premium] null = everything free. Same as iOS.
+ * One tile of a "What's inside" page: what is free and what Premium adds (owner 2026-12-14). [free] lists only what stays free forever
+ * (null = nothing); day counts show only on Exercise, Exam and the games' easy level ("FREE FOR N DAYS", N = Firebase `freemium_days`),
+ * and on Free Mode / Level 1 when Firebase `free_core_after_window` does not keep them free. [premium] null = everything free.
+ * Matches the gates (FreemiumManager). Same as iOS.
  */
 private data class Feature(
     val emoji: String, @StringRes val name: Int, @StringRes val note: Int, @StringRes val free: Int?, @StringRes val premium: Int?,
-    @StringRes val firstDays: Int? = null,   // free only while the free days of a new install run: not shown, except with no free days
-                                             // set (`freemium_days` 0), when it never locks and joins FREE
+    @StringRes val firstDays: Int? = null,   // free only while the free days of a new install run (with no free days set: FREE)
+    val showsDays: Boolean = false,          // [firstDays] shows as "FREE FOR N DAYS" (Exercise, Exam, games); otherwise not listed
     val span: Int = 1,                  // columns it covers (the Game Zone tile is three wide)
     val core: Boolean = false,          // [free] stays free only while free_core_after_window >= 2 (Free Mode, Level 1, 1 worksheet a day)
     val games: List<Int>? = null,       // the Game Zone tile lists its games (string ids)
@@ -495,12 +497,12 @@ private val allFeatureGroups = listOf(
         Feature("🧮", R.string.ob_feat_free_mode, R.string.ob_feat_free_mode_note, R.string.ob_free_everything_always, null, core = true),
         Feature("🌱", R.string.ob_feat_path, R.string.ob_feat_path_note, R.string.ob_free_path, R.string.ob_prem_path, firstDays = R.string.ob_first_path, core = true),
         Feature("📚", R.string.ob_feat_practice, R.string.ob_feat_practice_note, R.string.ob_free_level1_all, R.string.ob_prem_practice, firstDays = R.string.ob_first_practice, core = true),
-        Feature("✏️", R.string.ob_feat_exercise, R.string.ob_feat_exercise_note, null, R.string.ob_prem_exercise, firstDays = R.string.ob_free_exercise),
-        Feature("📝", R.string.ob_feat_exam, R.string.ob_feat_exam_note, null, R.string.ob_prem_exam, firstDays = R.string.ob_free_exam),
+        Feature("✏️", R.string.ob_feat_exercise, R.string.ob_feat_exercise_note, null, R.string.ob_prem_exercise, firstDays = R.string.ob_free_exercise, showsDays = true),
+        Feature("📝", R.string.ob_feat_exam, R.string.ob_feat_exam_note, null, R.string.ob_prem_exam, firstDays = R.string.ob_free_exam, showsDays = true),
     )),
     FeatureGroup(R.string.ob_group_challenge, listOf(
         Feature("🎯", R.string.ob_feat_ccm, R.string.ob_feat_ccm_note, null, R.string.ob_prem_ccm),
-        Feature("🎮", R.string.ob_feat_games, R.string.ob_feat_games_note, null, R.string.ob_prem_games, firstDays = R.string.ob_free_games, span = 3, games = gameNames),
+        Feature("🎮", R.string.ob_feat_games, R.string.ob_feat_games_note, null, R.string.ob_prem_games, firstDays = R.string.ob_free_games, showsDays = true, span = 3, games = gameNames),
         Feature("📊", R.string.ob_feat_progress, R.string.ob_feat_progress_note, R.string.ob_free_progress, R.string.ob_prem_progress),
     )),
     // Grade Test: grades 1-2 free forever, also in "nothing free" mode (gradeTestGate). Worksheets: 1 sheet a day after the free days
@@ -581,7 +583,7 @@ private fun FeaturesPage(index: Int, steps: Int, group: FeatureGroup, nextText: 
 
 /**
  * [rows]: the boxes this page shows, in order (see [rowKinds]). A tile without one of them keeps an empty slot there, so every
- * green / orange box sits on the same row as its neighbours'.
+ * green or blue / orange box sits on the same row as its neighbours'.
  */
 @Composable
 private fun FeatureTile(f: Feature, rows: List<PartKind>, modifier: Modifier) {
@@ -604,9 +606,10 @@ private fun FeatureTile(f: Feature, rows: List<PartKind>, modifier: Modifier) {
             style = AbTypography.fixed(12f * k, FontWeight.SemiBold), color = colors.textSecondary, maxLines = 6, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.weight(1f))
-        // the FREE and PREMIUM boxes, with a clear gap between them, each on its own row
+        // the FREE (or FREE FOR N DAYS) and PREMIUM boxes, with a clear gap between them, each on its own row
         Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Dimens8)) {
-            rows.forEach { kind ->
+            // boxes sit at the bottom: a slot is kept only below a box (Free Mode: FREE, then an empty PREMIUM row), never above
+            rows.dropWhile { parts[it] == null }.forEach { kind ->
                 val p = parts[kind]
                 if (p != null) InfoBox(p.label, p.text, p.tint) else Spacer(Modifier.height(INFO_BOX_MIN * k))
             }
@@ -659,30 +662,44 @@ private fun GameZoneTile(f: Feature, modifier: Modifier) {
 
 private val INFO_BOX_MIN = 58.dp
 private enum class PartKind { Free, Premium }
-private class PartIds(val kind: PartKind, val texts: List<Int>)   // its texts, one per line
+/** [inDays]: the Free part is only for the free days (FREE FOR N DAYS) instead of forever. */
+private class PartIds(val kind: PartKind, val texts: List<Int>, val inDays: Boolean = false)   // texts: one per line
 private class InfoPart(val kind: PartKind, val label: String, val text: String, val tint: Color)
 
 /**
- * The boxes of a card (string ids only), from the same values the gates use: FREE = what stays free forever, PREMIUM. No day counts
- * (owner 2026-12-14): what only the first days of a new install give is not listed as free.
- * - No free days set (`freemium_days` 0): nothing ever locks, so the first-days part joins FREE.
- * - "Nothing free" mode (`free_core_after_window` < 2): Free Mode, Level 1 and the daily worksheet lock too, so they leave FREE
- *   (Free Mode then shows PREMIUM "Everything").
+ * The boxes of a card (string ids only), from the same values the gates use:
+ * - FREE: what stays free forever;
+ * - or, on the same row, FREE FOR N DAYS (N = `freemium_days`): what only the free days of a new install give, shown for Exercise, Exam
+ *   and the games. A tile never has both;
+ * - PREMIUM.
+ * No free days set (`freemium_days` 0): nothing ever locks, so the free-days part joins FREE. "Nothing free" mode
+ * (`free_core_after_window` < 2): Free Mode and Level 1 are free only in the free days, the daily worksheet not at all.
  */
 private fun partIds(f: Feature, days: Int, coreAfterWindow: Int): List<PartIds> {
-    val free = when {
-        days <= 0 -> listOfNotNull(f.free, f.firstDays)
-        f.core && coreAfterWindow < 2 -> emptyList()
-        else -> listOfNotNull(f.free)
+    var free = listOfNotNull(f.free)
+    var inDays = emptyList<Int>()
+    if (days <= 0) {
+        free = free + listOfNotNull(f.firstDays)
+    } else {
+        if (f.showsDays) inDays = listOfNotNull(f.firstDays)
+        if (f.core && coreAfterWindow < 2) {
+            if (f.homeTile != com.jigar.me.utils.AppConstants.HomeClicks.Menu_Worksheets) {
+                // "Everything, always" reads "Everything" while it lasts only the free days
+                val moved = if (f.free == R.string.ob_free_everything_always) R.string.ob_free_everything else f.free
+                inDays = listOfNotNull(moved) + inDays
+            }
+            free = emptyList()
+        }
     }
     val premium = f.premium ?: if (free.isEmpty()) R.string.ob_free_everything else null
     return buildList {
         if (free.isNotEmpty()) add(PartIds(PartKind.Free, free))
+        else if (inDays.isNotEmpty()) add(PartIds(PartKind.Free, inDays, inDays = true))
         premium?.let { add(PartIds(PartKind.Premium, listOf(it))) }
     }
 }
 
-/** The boxes of a card with their words (app language) and colours: green FREE, orange PREMIUM. */
+/** The boxes of a card with their words (app language) and colours: green FREE / blue FREE FOR N DAYS, orange PREMIUM. */
 @Composable
 private fun infoParts(f: Feature): List<InfoPart> {
     val colors = LocalAbColors.current
@@ -690,9 +707,16 @@ private fun infoParts(f: Feature): List<InfoPart> {
     val days = com.jigar.me.utils.FreemiumWindow.windowDays(prefs)
     return partIds(f, days, com.jigar.me.utils.FreemiumWindow.coreAfterWindow(prefs)).map { p ->
         val text = p.texts.map { stringResource(it) }.joinToString("\n")
-        when (p.kind) {
-            PartKind.Free -> InfoPart(p.kind, stringResource(R.string.ob_free_label), text, colors.accentGreen.abReadable(4.5f))
-            PartKind.Premium -> InfoPart(p.kind, stringResource(R.string.ob_premium_label), text, colors.accentOrange.abReadable(4.5f))
+        when {
+            p.kind == PartKind.Premium -> InfoPart(p.kind, stringResource(R.string.ob_premium_label), text, colors.accentOrange.abReadable(4.5f))
+            p.inDays -> InfoPart(
+                p.kind,
+                // "FREE FOR THE FIRST N DAYS" once the free days are over
+                if (com.jigar.me.utils.FreemiumWindow.hasEnded) pluralStringResource(R.plurals.ob_free_first_days, days, days)
+                else pluralStringResource(R.plurals.ob_free_for_days, days, days),
+                text, colors.brandPrimary.abReadable(4.5f),
+            )
+            else -> InfoPart(p.kind, stringResource(R.string.ob_free_label), text, colors.accentGreen.abReadable(4.5f))
         }
     }
 }
@@ -706,7 +730,7 @@ private fun rowKinds(items: List<Feature>): List<PartKind> {
     return PartKind.values().filter { kind -> items.any { f -> f.games == null && partIds(f, days, core).any { it.kind == kind } } }
 }
 
-/** A small coloured box: its label (FREE / PREMIUM) over what it covers. */
+/** A small coloured box: its label (FREE / FREE FOR N DAYS / PREMIUM) over what it covers. */
 @Composable
 private fun InfoBox(label: String, text: String, tint: Color) {
     val colors = LocalAbColors.current
