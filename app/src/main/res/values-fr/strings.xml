@@ -2206,6 +2206,7 @@
         <item quantity="other">jours restants</item>
     </plurals>
     <string name="purchase_benefit_1">⭐ &lt;strong>Accès illimité&lt;/strong> à tous les niveaux du boulier, aux exercices, aux examens et au mode défi personnalisé.</string>
+    <string name="purchase_benefit_1_all">⭐ &lt;strong>Accès illimité&lt;/strong> à tous les niveaux du boulier, aux exercices, aux examens, aux modes défi personnalisé, aux jeux de maths, aux fiches d\'exercices et aux passages de grade.</string>
     <string name="purchase_benefit_2">🧮 Entraînez-vous à l\'addition, la soustraction, la multiplication et la division avec des &lt;strong>indications intelligentes sur les boules&lt;/strong> et la &lt;strong>formule à chaque étape.&lt;/strong></string>
     <string name="purchase_benefit_3">🎯 Préparez les concours de maths, l\'UCMAS et les examens de boulier avec un &lt;strong>entraînement au format réel de l\'examen.&lt;/strong></string>
     <string name="purchase_benefit_4">📊 &lt;strong>Suivez les progrès de votre enfant&lt;/strong>, sa vitesse et sa précision grâce à des rapports détaillés.</string>

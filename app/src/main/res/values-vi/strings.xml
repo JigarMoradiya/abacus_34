@@ -2102,6 +2102,7 @@
         <item quantity="other">ngày còn lại</item>
     </plurals>
     <string name="purchase_benefit_1">⭐ &lt;strong>Truy cập không giới hạn&lt;/strong> mọi cấp độ bàn tính, bài tập, bài thi và chế độ thử thách tùy chỉnh.</string>
+    <string name="purchase_benefit_1_all">⭐ &lt;strong>Truy cập không giới hạn&lt;/strong> mọi cấp độ bàn tính, bài tập, bài thi, chế độ thử thách tùy chỉnh, trò chơi toán học, phiếu bài tập và các bài thi lên bậc.</string>
     <string name="purchase_benefit_2">🧮 Luyện tập phép cộng, trừ, nhân, chia với &lt;strong>chỉ dẫn di chuyển hạt thông minh&lt;/strong> và &lt;strong>công thức ở từng bước.&lt;/strong></string>
     <string name="purchase_benefit_3">🎯 Chuẩn bị cho các cuộc thi toán, UCMAS và các kỳ thi bàn tính với &lt;strong>bài luyện tập theo đúng dạng bài thi thật.&lt;/strong></string>
     <string name="purchase_benefit_4">📊 &lt;strong>Theo dõi sự tiến bộ của con bạn&lt;/strong>, cả tốc độ và độ chính xác, qua các báo cáo chi tiết.</string>

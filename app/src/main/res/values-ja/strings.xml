@@ -2102,6 +2102,7 @@
         <item quantity="other">日 残り</item>
     </plurals>
     <string name="purchase_benefit_1">⭐ すべてのそろばんレベル、トレーニング、テスト、オリジナルチャレンジモードが&lt;strong>使い放題&lt;/strong>。</string>
+    <string name="purchase_benefit_1_all">⭐ そろばんの全レベル、練習問題、テスト、オリジナルチャレンジ、算数ゲーム、プリント、進級テストが&lt;strong>使い放題&lt;/strong>です。</string>
     <string name="purchase_benefit_2">🧮 たし算・ひき算・かけ算・わり算を、&lt;strong>珠の動かし方のヒント&lt;/strong>と&lt;strong>各ステップの公式&lt;/strong>つきで練習できます。</string>
     <string name="purchase_benefit_3">🎯 算数コンテスト、UCMAS、そろばん検定に向けて、&lt;strong>本番形式の練習&lt;/strong>ができます。</string>
     <string name="purchase_benefit_4">📊 詳しいレポートで、&lt;strong>お子さまの成長&lt;/strong>、スピード、正確さを見守れます。</string>

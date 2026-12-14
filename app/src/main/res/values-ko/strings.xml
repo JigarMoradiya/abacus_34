@@ -2102,6 +2102,7 @@
         <item quantity="other">일 남음</item>
     </plurals>
     <string name="purchase_benefit_1">⭐ 모든 주판 레벨, 문제 풀이, 시험, 맞춤 챌린지 모드를 &lt;strong>제한 없이 이용&lt;/strong>하세요.</string>
+    <string name="purchase_benefit_1_all">⭐ &lt;strong>무제한 이용&lt;/strong>: 모든 주판 레벨, 문제 풀이, 시험, 맞춤 챌린지 모드, 수학 게임, 학습지, 급수 시험.</string>
     <string name="purchase_benefit_2">🧮 덧셈, 뺄셈, 곱셈, 나눗셈을 &lt;strong>알 움직임 안내&lt;/strong>와 &lt;strong>단계마다 공식&lt;/strong>과 함께 연습하세요.</string>
     <string name="purchase_benefit_3">🎯 &lt;strong>실제 시험 같은 연습&lt;/strong>으로 수학 대회, UCMAS, 주판 시험을 준비하세요.</string>
     <string name="purchase_benefit_4">📊 자세한 리포트로 &lt;strong>우리 아이의&lt;/strong> 진도, 속도, 정확도를 확인하세요.</string>

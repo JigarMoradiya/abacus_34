@@ -2362,6 +2362,7 @@
         <item quantity="other">يوم متبقٍ</item>
     </plurals>
     <string name="purchase_benefit_1">⭐ &lt;strong>احصل على وصول غير محدود&lt;/strong> إلى كل مستويات الأباكوس والتمارين والامتحانات ووحدة وضع التحدي المخصص.</string>
+    <string name="purchase_benefit_1_all">⭐ &lt;strong>احصل على وصول غير محدود&lt;/strong> إلى كل مستويات الأباكوس والتمارين والامتحانات وأوضاع التحدي المخصص وألعاب الرياضيات وأوراق العمل واختبارات المراحل.</string>
     <string name="purchase_benefit_2">🧮 تدرّب على الجمع والطرح والضرب والقسمة مع &lt;strong>إرشادات ذكية لحركة الخرزات&lt;/strong> و&lt;strong>الصيغة في كل خطوة.&lt;/strong></string>
     <string name="purchase_benefit_3">🎯 استعد لمسابقات الرياضيات وامتحانات UCMAS والأباكوس مع &lt;strong>تدريب بأسلوب الامتحانات الحقيقية.&lt;/strong></string>
     <string name="purchase_benefit_4">📊 &lt;strong>تابع تقدّم طفلك&lt;/strong> وسرعته ودقته من خلال تقارير مفصلة.</string>

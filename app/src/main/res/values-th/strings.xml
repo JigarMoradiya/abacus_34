@@ -2102,6 +2102,7 @@
         <item quantity="other">วันที่เหลือ</item>
     </plurals>
     <string name="purchase_benefit_1">⭐ &lt;strong>เข้าถึงได้ไม่จำกัด&lt;/strong> ทุกระดับลูกคิด แบบฝึกหัด ข้อสอบ และโหมดชาเลนจ์ที่กำหนดเอง</string>
+    <string name="purchase_benefit_1_all">⭐ &lt;strong>เข้าถึงได้ไม่จำกัด&lt;/strong> ทุกระดับของลูกคิด แบบฝึกหัด การสอบ โหมดท้าทายแบบกำหนดเอง เกมคณิตศาสตร์ ใบงาน และการสอบเลื่อนขั้น</string>
     <string name="purchase_benefit_2">🧮 ฝึกการบวก ลบ คูณ หาร พร้อม&lt;strong>คำแนะนำการเลื่อนลูกคิดอัจฉริยะ&lt;/strong>และ&lt;strong>สูตรในทุกขั้นตอน&lt;/strong></string>
     <string name="purchase_benefit_3">🎯 เตรียมตัวสำหรับการแข่งขันคณิตศาสตร์ UCMAS และข้อสอบลูกคิด ด้วย&lt;strong>การฝึกแบบข้อสอบจริง&lt;/strong></string>
     <string name="purchase_benefit_4">📊 &lt;strong>ติดตามความก้าวหน้าของลูก&lt;/strong> ความเร็ว และความแม่นยำ ด้วยรายงานโดยละเอียด</string>

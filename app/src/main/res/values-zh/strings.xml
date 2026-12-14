@@ -2102,6 +2102,7 @@
         <item quantity="other">天剩余</item>
     </plurals>
     <string name="purchase_benefit_1">⭐ &lt;strong>无限畅用&lt;/strong>全部算盘等级、习题、考试和自定义挑战模式模块。</string>
+    <string name="purchase_benefit_1_all">⭐ &lt;strong>无限畅享&lt;/strong>所有算盘等级、习题、考试、自定义挑战模式、数学游戏、练习纸和算盘考级。</string>
     <string name="purchase_benefit_2">🧮 练习加法、减法、乘法、除法，配有&lt;strong>智能拨珠提示&lt;/strong>和&lt;strong>每一步的口诀。&lt;/strong></string>
     <string name="purchase_benefit_3">🎯 备战数学竞赛、UCMAS 和算盘考试，&lt;strong>真实考试风格练习。&lt;/strong></string>
     <string name="purchase_benefit_4">📊 通过详细报告，&lt;strong>跟踪孩子&lt;/strong>的进步、速度和准确率。</string>

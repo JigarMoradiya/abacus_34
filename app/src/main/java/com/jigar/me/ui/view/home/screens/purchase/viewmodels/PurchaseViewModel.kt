@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import com.jigar.me.ui.view.home.screens.home.HomeMenuOrder
 import javax.inject.Inject
 import com.jigar.me.utils.RemoteText
 
@@ -48,8 +49,15 @@ class PurchaseViewModel @Inject constructor(
     override val TAG = "PurchaseViewModel"
 
     override fun getInitialState() = PurchaseUiState(
-        benefitList = listOf(R.string.purchase_benefit_1, R.string.purchase_benefit_2, R.string.purchase_benefit_3, R.string.purchase_benefit_4)
+        benefitList = listOf(firstBenefit(), R.string.purchase_benefit_2, R.string.purchase_benefit_3, R.string.purchase_benefit_4)
     )
+
+    /** The first line names Worksheets and Grade Tests only while Firebase display_menu lists both Home tiles (same as iOS). */
+    private fun firstBenefit(): Int {
+        val raw = prefManager.getCustomParam(AppConstants.RemoteConfig.displayMenuList, "")
+        return if (HomeMenuOrder.isListed("worksheets", raw) && HomeMenuOrder.isListed("grade_test", raw)) R.string.purchase_benefit_1_all
+        else R.string.purchase_benefit_1
+    }
 
     private var lastOfferingId = ""
 

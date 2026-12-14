@@ -2154,6 +2154,7 @@
         <item quantity="other">gün kaldı</item>
     </plurals>
     <string name="purchase_benefit_1">⭐ Tüm abaküs seviyelerine, egzersizlere, sınavlara ve Özel Meydan Okuma Modu\'na &lt;strong>sınırsız erişim&lt;/strong>.</string>
+    <string name="purchase_benefit_1_all">⭐ Tüm abaküs seviyelerine, alıştırmalara, sınavlara, özel meydan okuma modlarına, matematik oyunlarına, çalışma kağıtlarına ve kademe sınavlarına &lt;strong>sınırsız erişim&lt;/strong>.</string>
     <string name="purchase_benefit_2">🧮 Toplama, çıkarma, çarpma ve bölmeyi &lt;strong>akıllı boncuk yönleri&lt;/strong> ve &lt;strong>her adımda formülle&lt;/strong> çalışın.</string>
     <string name="purchase_benefit_3">🎯 Matematik yarışmalarına, UCMAS\'a ve abaküs sınavlarına &lt;strong>gerçek sınav tarzı alıştırmalarla&lt;/strong> hazırlanın.</string>
     <string name="purchase_benefit_4">📊 Ayrıntılı raporlarla &lt;strong>çocuğunuzun ilerlemesini&lt;/strong>, hızını ve doğruluğunu takip edin.</string>

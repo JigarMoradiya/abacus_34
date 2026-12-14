@@ -1077,6 +1077,7 @@
     </plurals>
     <!-- the purchase page benefits: HTML kept as text, each line starts with its emoji -->
     <string name="purchase_benefit_1">⭐ &lt;strong>Get unlimited access&lt;/strong> to all Abacus Levels, Exercises, Exams and Custom Challenge Modes Module.</string>
+    <string name="purchase_benefit_1_all">⭐ &lt;strong>Get unlimited access&lt;/strong> to all Abacus Levels, Exercises, Exams, Custom Challenge Modes, Math Games, Worksheets and Grade Tests.</string>
     <string name="purchase_benefit_2">🧮 Practice Addition, Subtraction, Multiplication, Division, with &lt;strong>smart bead directions&lt;/strong> and &lt;strong>formula on every steps.&lt;/strong></string>
     <string name="purchase_benefit_3">🎯 Prepare for math competitions, UCMAS and abacus exams with &lt;strong>real exam-style practice.&lt;/strong></string>
     <string name="purchase_benefit_4">📊 &lt;strong>Track your child\'s&lt;/strong> progress, speed and accuracy with detailed reports.</string>

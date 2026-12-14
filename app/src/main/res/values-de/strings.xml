@@ -2154,6 +2154,7 @@
         <item quantity="other">Tage übrig</item>
     </plurals>
     <string name="purchase_benefit_1">⭐ &lt;strong>Unbegrenzter Zugriff&lt;/strong> auf alle Abakus-Level, Übungen, Prüfungen und den Modus „Eigene Challenge“.</string>
+    <string name="purchase_benefit_1_all">⭐ &lt;strong>Unbegrenzter Zugang&lt;/strong> zu allen Abakus-Leveln, Übungen, Prüfungen, Eigenen Challenges, Mathe-Spielen, Arbeitsblättern und Stufentests.</string>
     <string name="purchase_benefit_2">🧮 Addition, Subtraktion, Multiplikation und Division üben, mit &lt;strong>cleveren Richtungspfeilen für die Perlen&lt;/strong> und &lt;strong>der Formel zu jedem Schritt.&lt;/strong></string>
     <string name="purchase_benefit_3">🎯 Vorbereitung auf Mathe-Wettbewerbe, UCMAS und Abakus-Prüfungen mit &lt;strong>Training wie in der echten Prüfung.&lt;/strong></string>
     <string name="purchase_benefit_4">📊 &lt;strong>Verfolgen Sie die Fortschritte Ihres Kindes&lt;/strong>, sein Tempo und seine Genauigkeit in ausführlichen Berichten.</string>
