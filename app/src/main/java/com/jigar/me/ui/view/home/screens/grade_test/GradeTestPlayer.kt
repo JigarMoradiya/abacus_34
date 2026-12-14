@@ -46,6 +46,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -127,19 +129,30 @@ internal fun GradeTestPlayer(
     val tts = LocalTextToSpeechManager.current
     val s = LocalAbScale.current.factor
 
-    val answers = remember { parts.map { p -> MutableList(p.questions.size) { "" } } }
-    var partIndex by remember { mutableIntStateOf(0) }
-    var qIndex by remember { mutableIntStateOf(0) }
+    // the progress survives the screen being rebuilt (a system dark-mode or font change mid-test restarted it at Part 1;
+    // review 2026-12-14): rememberSaveable, the questions themselves are kept by the route's GradeTestState
+    val answers = rememberSaveable(
+        saver = listSaver<List<MutableList<String>>, ArrayList<String>>(
+            save = { list -> list.map { ArrayList(it) } },
+            restore = { saved -> saved.map { it.toMutableList() } },
+        ),
+    ) {
+        parts.map { p -> MutableList(p.questions.size) { "" } }
+    }
+    var partIndex by rememberSaveable { mutableIntStateOf(0) }
+    var qIndex by rememberSaveable { mutableIntStateOf(0) }
     var typed by remember { mutableStateOf("") }
     // the number the keypad last put on the abacus (null once the child moves beads), see pushToAbacus
     var abacusInput by remember { mutableStateOf<Int?>(null) }
-    var phase by remember { mutableStateOf(GTPhase.ANSWER) }
-    var paused by remember { mutableStateOf(false) }
-    var askQuit by remember { mutableStateOf(false) }
-    var remaining by remember { mutableIntStateOf(GradeTestContent.SECONDS_PER_PART) }
-    var seconds by remember { mutableIntStateOf(0) }
+    var phase by rememberSaveable { mutableStateOf(GTPhase.ANSWER) }
+    var paused by rememberSaveable { mutableStateOf(false) }
+    var askQuit by rememberSaveable { mutableStateOf(false) }
+    // the app is in the background: flash / listen stop (in practice too) and start again from the first number on return
+    var away by remember { mutableStateOf(false) }
+    var remaining by rememberSaveable { mutableIntStateOf(GradeTestContent.SECONDS_PER_PART) }
+    var seconds by rememberSaveable { mutableIntStateOf(0) }
     var flashText by remember { mutableStateOf<String?>(null) }
-    var finished by remember { mutableStateOf(false) }
+    var finished by rememberSaveable { mutableStateOf(false) }
 
     val part = parts[partIndex]
     val question = part.questions[qIndex]
@@ -237,12 +250,24 @@ internal fun GradeTestPlayer(
         if (phase == GTPhase.TIMES_UP) { delay(1600); endPart() }
     }
 
-    // flash: "Watch the numbers", then each number on its own; listen: each number spoken. Restarts after a pause.
-    LaunchedEffect(phase, partIndex, qIndex, paused, askQuit) {
-        if (phase != GTPhase.PRESENT || paused || askQuit) return@LaunchedEffect
+    // flash: "Watch the numbers", then each number on its own; listen: each number spoken. Restarts after a pause, and after
+    // the app was left ([away], also in practice, which has no pause: numbers must not go on in the background).
+    LaunchedEffect(phase, partIndex, qIndex, paused, askQuit, away) {
+        if (phase != GTPhase.PRESENT) return@LaunchedEffect
+        // paused: the number shown so far is hidden behind the pause popup (it is shown again from the start on resume)
+        if (paused || askQuit || away) { flashText = null; return@LaunchedEffect }
         flashText = null
         delay(900)
-        if (kind == GTKind.FLASH) {
+        // a phone with no speech engine: the listen numbers are shown on screen instead, so the part can still be done
+        if (kind != GTKind.FLASH && !tts.isReady) withTimeoutOrNull(2_000) { while (!tts.isReady) delay(100) }
+        if (kind != GTKind.FLASH && !tts.isReady) {
+            for ((i, v) in question.numbers.withIndex()) {
+                flashText = if (v < 0) "−${-v}" else "$v"
+                delay(1_200)
+                flashText = ""
+                if (i < question.numbers.lastIndex) delay(250)
+            }
+        } else if (kind == GTKind.FLASH) {
             for ((i, v) in question.numbers.withIndex()) {
                 flashText = if (v < 0) "−${-v}" else "$v"
                 delay(part.spec.flashMs.toLong())
@@ -264,14 +289,15 @@ internal fun GradeTestPlayer(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, e ->
-            if (e == Lifecycle.Event.ON_STOP && !finished) { tts.stop(); if (!practice) paused = true }
+            if (e == Lifecycle.Event.ON_STOP && !finished) { tts.stop(); away = true; if (!practice) paused = true }
+            if (e == Lifecycle.Event.ON_START) away = false
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer); tts.stop() }
     }
 
     BackHandler(enabled = !finished) {
-        if (practice) { tts.stop(); onQuit() } else if (!askQuit) askQuit = true
+        if (practice) { tts.stop(); onQuit() } else if (!askQuit) { tts.stop(); askQuit = true }
     }
 
     GTPaletteFor(grade) { Box(Modifier.fillMaxSize()) {
@@ -292,7 +318,7 @@ internal fun GradeTestPlayer(
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp * s),
                 ) {
                     if (practice) AbBackButton { tts.stop(); onQuit() }
-                    else AbIconButton(Icons.Rounded.Pause, tone = AbTone.Secondary) { if (!finished) paused = true }
+                    else AbIconButton(Icons.Rounded.Pause, tone = AbTone.Secondary) { if (!finished) { tts.stop(); paused = true } }
                     GTPartChip(part.spec.kind, partIndex, parts.size, practice, Modifier.weight(1f, fill = false))
                     Spacer(Modifier.weight(1f))
                     GTProgressDots(answers[partIndex], qIndex, part.spec.kind.style().color, practice, part, phase == GTPhase.FEEDBACK)
@@ -307,7 +333,7 @@ internal fun GradeTestPlayer(
               // card not need more width, set wrap width with some minimum"); the abacus (or empty room) takes the rest
               BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp * s)) {
                 val keypadW = minOf(300.dp * s, maxWidth * 0.245f)
-                val questionW = gtQuestionWidth(question, part.spec, maxHeight, s).coerceIn(160.dp * s, maxWidth * 0.42f)
+                val questionW = gtSafeClamp(gtQuestionWidth(question, part.spec, maxHeight, s).value, 160f * s, (maxWidth * 0.42f).value).dp
                 val gap = 10.dp * s
                 // The abacus is drawn smaller than its slot, so the card is moved to halfway between where the abacus really
                 // ends and the keypad (owner 2026-12-10: "question card keep in center of abacus and keypad"). Only ever to the
@@ -320,7 +346,7 @@ internal fun GradeTestPlayer(
                         val k = maxWidth.toPx() - keypadW.toPx()
                         val w = questionW.toPx()
                         val now = k - gap.toPx() - w
-                        (a + (k - a - w) / 2f - now).coerceIn(-now, 0f)
+                        gtSafeClamp(a + (k - a - w) / 2f - now, -now, 0f)
                     }
                 } ?: 0f
                 Row(
@@ -417,7 +443,8 @@ internal fun GradeTestPlayer(
 
 /** Speaks [text] and returns when it is said (at most a few seconds, so a silent phone never hangs the test). */
 private suspend fun speakAndWait(tts: com.jigar.me.ui.jetpack.utils.TextToSpeechManager, text: String, id: String) {
-    val limit = 1500L + text.length * 120L
+    // normally the voice reports when it is done; the limit is only for a voice that never does (longer for a slow voice)
+    val limit = GradeTestContent.speechWaitMs(text.length, tts.speechRate())
     withTimeoutOrNull(limit) {
         suspendCancellableCoroutine { cont ->
             tts.speak(text, id) { if (cont.isActive) cont.resume(Unit) }

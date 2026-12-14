@@ -33,6 +33,14 @@ object GradeTestStore {
         save(prefs, GTProgress.mergeRestored(load(prefs), restored))
     }
 
+    /** This child's passes still waiting to be sent (made offline before a log out), merged like the server's. */
+    fun mergeQueued(prefs: PreferencesHelper, student: String) {
+        val rounds = com.jigar.me.utils.progress.RoundQueue.decode(prefs.getCustomParam(com.jigar.me.utils.progress.RoundQueue.KEY, ""))
+        val queued = GTProgress.queuedPasses(rounds, student)
+        if (queued.isEmpty()) return
+        save(prefs, GTProgress.mergeRestored(load(prefs), queued))
+    }
+
     /**
      * A finished real test (pass or fail; never practice, never a quit try): kept on the phone (a pass) and queued for the
      * server like a Level 3 round: type "grade", level "1".."10", label "pass" / "fail", every question with its part.

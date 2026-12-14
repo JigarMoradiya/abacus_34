@@ -245,6 +245,8 @@ class ProgressSyncManager @Inject constructor(
                     saved.grades?.let { com.jigar.me.ui.view.home.screens.grade_test.GradeTestStore.mergeRestored(prefs, it) }
                 }
             }
+            // Grade Test passes made offline and not sent before a log out: still in the queue, so they come back from there
+            com.jigar.me.ui.view.home.screens.grade_test.GradeTestStore.mergeQueued(prefs, student)
             // what this child had not sent when their login expired comes back too (kept for another child: deleted)
             val store = PrefsChildStore(prefs)
             WaitingProgress.take(store, student)?.let { kept ->

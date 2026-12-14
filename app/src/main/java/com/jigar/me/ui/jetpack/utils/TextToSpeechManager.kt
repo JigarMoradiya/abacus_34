@@ -125,6 +125,12 @@ class TextToSpeechManager @Inject constructor(
         utteranceCallbacks.clear()
     }
 
+    /** True once the phone's speech engine has started (false on a phone with no speech engine). */
+    val isReady: Boolean get() = ready
+
+    /** The voice speed from Settings, 1 = normal (the same value [applySettings] gives the engine). */
+    fun speechRate(): Float = prefs.getDefaultTTSSpeed() / 10f
+
     fun shutdown() {
         tts?.stop()
         tts?.shutdown()

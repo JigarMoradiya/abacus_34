@@ -175,6 +175,12 @@ internal class GTTapGate(private val gapMs: Long = 700L) {
 @Composable
 internal fun rememberTapGate(): GTTapGate = remember { GTTapGate() }
 
+/**
+ * coerceIn that never throws: in a small window (split screen, pop-up view) an upper limit can fall below the lower one,
+ * and coerceIn crashed the test screen. Then the upper limit wins.
+ */
+internal fun gtSafeClamp(value: Float, lo: Float, hi: Float): Float = if (lo > hi) hi else value.coerceIn(lo, hi)
+
 /** A popup's own guard: taps in its first 0.6 s are ignored (PopupTapGuard). */
 @Stable
 internal class GTPopupGuard(private val shownAt: Long, private val clock: () -> Long = SystemClock::uptimeMillis) {

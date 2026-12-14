@@ -499,7 +499,8 @@ internal fun GTCertificatePopup(
     var saved by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
         AbPopupLayer(onScrimTap = { guard.run(onClose) }) { layerW, layerH, shown ->
-            val certH = minOf(layerH * 0.56f, (layerW - 260.dp * s) / 1.416f)
+            // never below 0: in a very small window (split screen) a negative size would crash
+            val certH = minOf(layerH * 0.56f, (layerW - 260.dp * s) / 1.416f).coerceAtLeast(0.dp)
             val certW = certH * 1.416f
             AbPopupCard(
                 width = certW + 200.dp * s,

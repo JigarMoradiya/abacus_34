@@ -274,6 +274,14 @@ object GradeTestContent {
         else -> GTStatus.LOCKED
     }
 
+    /**
+     * Listen part: the longest wait for the voice to say a number of [length] characters (normally it reports when it is
+     * done). [rate] = the voice speed from Settings (1 = normal): a slower voice gets a longer wait, so the next number never
+     * cuts the current one off. At most 30 s.
+     */
+    fun speechWaitMs(length: Int, rate: Float): Long =
+        ((1500L + length * 120L) / rate.coerceIn(0.1f, 1f)).toLong().coerceAtMost(30_000L)
+
     /** The grade the map opens on: the next one, or the last grade once every grade is passed. */
     fun openingGrade(highestPassed: Int): Int = (highestPassed + 1).coerceIn(1, GRADES)
 
@@ -335,6 +343,16 @@ data class GTProgress(val highestPassed: Int = 0, val records: Map<Int, GTRecord
                 out = GTProgress(maxOf(out.highestPassed, r.grade), out.records + (r.grade to better(out.records[r.grade], rec)))
             }
             return out
+        }
+
+        /**
+         * This child's passes still waiting in the round queue (made offline). A log out clears the passes on the phone but
+         * keeps the queue, and the restore at the next login runs before the queue is sent, so they are merged from here too.
+         */
+        fun queuedPasses(rounds: List<com.jigar.me.utils.progress.LevelRound>, student: String): List<GTRecord> = rounds.mapNotNull { r ->
+            if (r.student != student || r.type != "grade" || !r.label.equals("pass", ignoreCase = true)) return@mapNotNull null
+            val grade = r.level?.trim()?.toIntOrNull()?.takeIf { it in 1..GradeTestContent.GRADES } ?: return@mapNotNull null
+            GTRecord(grade, r.no_of_right_answers, r.no_of_questions, 0, serverTime(r.played_at))
         }
 
         /** The server's `grades` list: [{ level, right, total, played_at "YYYY-MM-DD HH:MM:SS" (UTC) }]. Unreadable items are skipped. */
