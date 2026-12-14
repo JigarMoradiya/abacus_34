@@ -47,10 +47,10 @@ object AbDebugScreens {
                 "paywalloffer" -> AbPaywallPreview(timedOffer = true)
                 "paywallbiggest" -> AbPaywallPreview(campaign = true)
                 "purchasebiggest" -> AbPurchasePreview(campaign = true)
-                "onboardingbiggest" -> AbOnboardingPreview(8, campaign = true)
+                "onboardingbiggest" -> AbOnboardingPreview(99, campaign = true)   // 99 = the last page (the plans), however many pages come before it
                 "paywallbiggestlife" -> AbPaywallPreview(campaign = true, campaignLifetime = true)
                 "purchasebiggestlife" -> AbPurchasePreview(campaign = true, campaignLifetime = true)
-                "onboardingbiggestlife" -> AbOnboardingPreview(8, campaign = true, campaignLifetime = true)
+                "onboardingbiggestlife" -> AbOnboardingPreview(99, campaign = true, campaignLifetime = true)
                 "purchase" -> AbPurchasePreview()
                 "purchaseoffer" -> AbPurchasePreview(timedOffer = true)
                 "paywallstore" -> AbPaywallPreview(storeOffer = 1)       // a Play Console discount offer on the lifetime plan (percentage)

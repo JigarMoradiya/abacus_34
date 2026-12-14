@@ -122,7 +122,6 @@ import com.jigar.me.utils.AppConstants
 import kotlin.math.min
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 
@@ -180,6 +179,8 @@ fun OnboardingTutorialScreen(
     showsPlans: () -> Boolean = { true },
     parentPage: @Composable (left: @Composable () -> Unit, footer: @Composable () -> Unit, finish: (Boolean) -> Unit) -> Unit,
 ) {
+    val featureGroups = rememberFeatureGroups()
+    val steps = pages.size + featureGroups.size      // the guided steps + the "What's inside" pages (the step bubbles)
     var index by remember { mutableIntStateOf(startPage.coerceIn(0, pages.size + featureGroups.size)) }
     val parentIndex = pages.size + featureGroups.size
     val onFeaturesPage = index >= pages.size && index < parentIndex     // after the guided steps: what is inside the app
@@ -206,6 +207,7 @@ fun OnboardingTutorialScreen(
         } else if (onFeaturesPage) {
             FeaturesPage(
                 index = index,
+                steps = steps,
                 group = featureGroups[(index - pages.size).coerceIn(0, featureGroups.size - 1)],
                 nextText = if (index == parentIndex - 1) { if (showsPlans()) stringResource(R.string.ob_continue) else stringResource(R.string.ob_start_learning) } else stringResource(R.string.next),
                 onPrevious = { index -= 1 },
@@ -217,7 +219,7 @@ fun OnboardingTutorialScreen(
             )
         } else {
             TutorialPage(
-                selectedTheme = selectedTheme, index = index,
+                selectedTheme = selectedTheme, index = index, steps = steps,
                 nextText = stringResource(R.string.next),
                 onPrevious = { if (index > 0) index -= 1 },
                 onNext = { index += 1 },
@@ -251,9 +253,12 @@ fun FeatureListScreen(onClose: () -> Unit) {
                         .padding(start = DeviceInfo.screenHorizontalPadding(), end = DeviceInfo.screenHorizontalPadding() + AppDimens.Dimens24),   // room after the last card
                     horizontalArrangement = Arrangement.spacedBy(gap),
                 ) {
-                    featureGroups.flatMap { it.items }.forEach { f ->
-                        val tile = Modifier.width(unit * f.span + gap * (f.span - 1)).fillMaxHeight()
-                        if (f.games != null) GameZoneTile(f, tile) else FeatureTile(f, tile)
+                    val items = rememberFeatureGroups().flatMap { it.items }
+                    val rows = rowKinds(items)
+                    items.forEach { f ->
+                        val span = if (f.games != null) f.span else 1   // in this list only the Game Zone tile is wider
+                        val tile = Modifier.width(unit * span + gap * (span - 1)).fillMaxHeight()
+                        if (f.games != null) GameZoneTile(f, tile) else FeatureTile(f, rows, tile)
                     }
                 }
             }
@@ -269,6 +274,7 @@ fun FeatureListScreen(onClose: () -> Unit) {
 private fun TutorialPage(
     selectedTheme: String,
     index: Int,
+    steps: Int,
     nextText: String,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
@@ -345,7 +351,7 @@ private fun TutorialPage(
     ) {
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().padding(top = AppDimens.Dimens8 + 6.dp), contentAlignment = Alignment.Center) {   // a little air above the step row (as on iOS)
-            StepBubbles(index, title)
+            StepBubbles(index, title, steps)
             Text(
                 stringResource(R.string.tour_skip),
                 Modifier
@@ -458,13 +464,19 @@ private fun TutorialPage(
     }
 }
 
-/** One tile of a "What's inside" page: what it is, what is free and what Premium adds. null free = nothing free, null premium = everything free. */
+/**
+ * One tile of a "What's inside" page: what is free and what Premium adds (owner 2026-12-14: FREE / PREMIUM only, no day counts).
+ * [free] lists only what stays free forever (null = nothing), so it matches the gates (FreemiumManager) on every day of the install;
+ * [premium] null = everything free. Same as iOS.
+ */
 private data class Feature(
     val emoji: String, @StringRes val name: Int, @StringRes val note: Int, @StringRes val free: Int?, @StringRes val premium: Int?,
+    @StringRes val firstDays: Int? = null,   // free only while the free days of a new install run: not shown, except with no free days
+                                             // set (`freemium_days` 0), when it never locks and joins FREE
     val span: Int = 1,                  // columns it covers (the Game Zone tile is three wide)
-    val limit: Int = 0,                 // after the free week: 0 = its free part stays free, 1 = stays free only while free_core_after_window >= 2, 2 = locks
+    val core: Boolean = false,          // [free] stays free only while free_core_after_window >= 2 (Free Mode, Level 1, 1 worksheet a day)
     val games: List<Int>? = null,       // the Game Zone tile lists its games (string ids)
-    @StringRes val freeDuringWindow: Int? = null,   // the text of the FREE box while the free week runs, when it differs ("Everything" instead of "Everything, always")
+    val homeTile: String? = null,       // shown only while this Home tile is in the Firebase display_menu (new features switched on there)
 )
 private data class FeatureGroup(@StringRes val title: Int, val items: List<Feature>)
 
@@ -477,24 +489,45 @@ private val gameNames = listOf(
     R.string.game_name_sudoku, R.string.game_name_calcudoku, R.string.game_name_kakuro, R.string.game_name_number_snake,
 )
 
-/** The app on two pages (kept in line with APP_FEATURES.md and the Game Zone roster). */
-private val featureGroups = listOf(
+/** The app on three pages (kept in line with FreemiumManager, APP_FEATURES.md and the Game Zone roster). */
+private val allFeatureGroups = listOf(
     FeatureGroup(R.string.ob_group_learn, listOf(
-        Feature("🧮", R.string.ob_feat_free_mode, R.string.ob_feat_free_mode_note, R.string.ob_free_everything_always, null, limit = 1, freeDuringWindow = R.string.ob_free_everything),
-        Feature("🌱", R.string.ob_feat_path, R.string.ob_feat_path_note, R.string.ob_free_path, R.string.ob_prem_path, limit = 1),
-        Feature("📚", R.string.ob_feat_practice, R.string.ob_feat_practice_note, R.string.ob_free_practice, R.string.ob_prem_practice, limit = 2),
-        Feature("✏️", R.string.ob_feat_exercise, R.string.ob_feat_exercise_note, R.string.ob_free_exercise, R.string.ob_prem_exercise, limit = 2),
-        Feature("📝", R.string.ob_feat_exam, R.string.ob_feat_exam_note, R.string.ob_free_exam, R.string.ob_prem_exam, limit = 2),
+        Feature("🧮", R.string.ob_feat_free_mode, R.string.ob_feat_free_mode_note, R.string.ob_free_everything_always, null, core = true),
+        Feature("🌱", R.string.ob_feat_path, R.string.ob_feat_path_note, R.string.ob_free_path, R.string.ob_prem_path, firstDays = R.string.ob_first_path, core = true),
+        Feature("📚", R.string.ob_feat_practice, R.string.ob_feat_practice_note, R.string.ob_free_level1_all, R.string.ob_prem_practice, firstDays = R.string.ob_first_practice, core = true),
+        Feature("✏️", R.string.ob_feat_exercise, R.string.ob_feat_exercise_note, null, R.string.ob_prem_exercise, firstDays = R.string.ob_free_exercise),
+        Feature("📝", R.string.ob_feat_exam, R.string.ob_feat_exam_note, null, R.string.ob_prem_exam, firstDays = R.string.ob_free_exam),
     )),
     FeatureGroup(R.string.ob_group_challenge, listOf(
         Feature("🎯", R.string.ob_feat_ccm, R.string.ob_feat_ccm_note, null, R.string.ob_prem_ccm),
-        Feature("🎮", R.string.ob_feat_games, R.string.ob_feat_games_note, R.string.ob_free_games, R.string.ob_prem_games, span = 3, games = gameNames, limit = 2),
+        Feature("🎮", R.string.ob_feat_games, R.string.ob_feat_games_note, null, R.string.ob_prem_games, firstDays = R.string.ob_free_games, span = 3, games = gameNames),
         Feature("📊", R.string.ob_feat_progress, R.string.ob_feat_progress_note, R.string.ob_free_progress, R.string.ob_prem_progress),
+    )),
+    // Grade Test: grades 1-2 free forever, also in "nothing free" mode (gradeTestGate). Worksheets: 1 sheet a day after the free days
+    // (none in "nothing free" mode), any number in them; more than 1 page needs Premium (WorksheetAllowance).
+    FeatureGroup(R.string.ob_group_grade_worksheets, listOf(
+        Feature("🏅", R.string.grade_test_title, R.string.ob_feat_grade_note, R.string.ob_free_grade, R.string.ob_prem_grade, span = 2,
+            homeTile = com.jigar.me.utils.AppConstants.HomeClicks.Menu_Grade_Test),
+        Feature("🖨️", R.string.ws_title, R.string.ob_feat_worksheets_note, R.string.ob_free_worksheets, R.string.ob_prem_worksheets,
+            firstDays = R.string.ob_first_worksheets, span = 2, core = true, homeTile = com.jigar.me.utils.AppConstants.HomeClicks.Menu_Worksheets),
     )),
 )
 
+/** The pages for this phone: a tile of a new feature shows only while its Home tile is in the Firebase display_menu (empty pages drop). */
+private fun featureGroups(displayMenu: String?): List<FeatureGroup> = allFeatureGroups.mapNotNull { group ->
+    val items = group.items.filter { f -> f.homeTile?.let { com.jigar.me.ui.view.home.screens.home.HomeMenuOrder.isListed(it, displayMenu) } ?: true }
+    if (items.isEmpty()) null else FeatureGroup(group.title, items)
+}
+
+/** The pages, made once per screen: a page never changes under the child while the Firebase list arrives. */
 @Composable
-private fun FeaturesPage(index: Int, group: FeatureGroup, nextText: String, onPrevious: () -> Unit, onNext: () -> Unit, onSkip: () -> Unit) {
+private fun rememberFeatureGroups(): List<FeatureGroup> {
+    val prefs = com.jigar.me.ui.view.home.common_ui.LocalPreferencesHelper.current
+    return remember { featureGroups(prefs.getCustomParam(com.jigar.me.utils.AppConstants.RemoteConfig.displayMenuList, "")) }
+}
+
+@Composable
+private fun FeaturesPage(index: Int, steps: Int, group: FeatureGroup, nextText: String, onPrevious: () -> Unit, onNext: () -> Unit, onSkip: () -> Unit) {
     val colors = LocalAbColors.current
     val k = responsive
     Column(
@@ -504,7 +537,7 @@ private fun FeaturesPage(index: Int, group: FeatureGroup, nextText: String, onPr
             .padding(horizontal = AppDimens.Dimens16),
     ) {
         Box(Modifier.fillMaxWidth().padding(top = AppDimens.Dimens8 + 6.dp), contentAlignment = Alignment.Center) {   // a little air above the step row (as on iOS)
-            StepBubbles(index, stringResource(group.title))
+            StepBubbles(index, stringResource(group.title), steps)
             Text(
                 stringResource(R.string.tour_skip),
                 Modifier
@@ -518,14 +551,18 @@ private fun FeaturesPage(index: Int, group: FeatureGroup, nextText: String, onPr
         // height than the room: the whole row then shrinks to fit it (AbFitToSpace), so every FREE / PREMIUM box stays on screen.
         Box(Modifier.weight(1f).fillMaxWidth().padding(vertical = AppDimens.Dimens8)) {
             AbFitToSpace(Modifier.fillMaxSize(), stretchWidth = true) {
+                val rows = rowKinds(group.items)
+                val units = group.items.sumOf { it.span }   // a page with fewer than 5 columns of tiles keeps them centred (as on iOS)
                 Row(
                     Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens8),
                 ) {
+                    if (units < 5) Spacer(Modifier.weight((5 - units) / 2f))
                     group.items.forEach {
                         if (it.games != null) GameZoneTile(it, Modifier.weight(it.span.toFloat()).fillMaxHeight())
-                        else FeatureTile(it, Modifier.weight(it.span.toFloat()).fillMaxHeight())
+                        else FeatureTile(it, rows, Modifier.weight(it.span.toFloat()).fillMaxHeight())
                     }
+                    if (units < 5) Spacer(Modifier.weight((5 - units) / 2f))
                 }
             }
         }
@@ -542,8 +579,13 @@ private fun FeaturesPage(index: Int, group: FeatureGroup, nextText: String, onPr
     }
 }
 
+/**
+ * [rows]: the boxes this page shows, in order (see [rowKinds]). A tile without one of them keeps an empty slot there, so every
+ * green / orange box sits on the same row as its neighbours'.
+ */
 @Composable
-private fun FeatureTile(f: Feature, modifier: Modifier) {
+private fun FeatureTile(f: Feature, rows: List<PartKind>, modifier: Modifier) {
+    val parts = infoParts(f).associateBy { it.kind }
     val colors = LocalAbColors.current
     val k = responsive
     val shape = RoundedCornerShape(14.dp)
@@ -562,11 +604,12 @@ private fun FeatureTile(f: Feature, modifier: Modifier) {
             style = AbTypography.fixed(12f * k, FontWeight.SemiBold), color = colors.textSecondary, maxLines = 6, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.weight(1f))
-        // the FREE and PREMIUM boxes, with a clear gap between them; a free-only tile keeps its FREE box on the row of its neighbours
+        // the FREE and PREMIUM boxes, with a clear gap between them, each on its own row
         Column(verticalArrangement = Arrangement.spacedBy(AppDimens.Dimens8)) {
-            freeBox(f)?.let { (label, text) -> InfoBox(label, text, colors.accentGreen.abReadable(4.5f)) }
-            if (f.premium != null) InfoBox(stringResource(R.string.ob_premium_label), stringResource(f.premium), colors.accentOrange.abReadable(4.5f))
-            else if (f.free != null) Spacer(Modifier.height(INFO_BOX_MIN * k))
+            rows.forEach { kind ->
+                val p = parts[kind]
+                if (p != null) InfoBox(p.label, p.text, p.tint) else Spacer(Modifier.height(INFO_BOX_MIN * k))
+            }
         }
     }
 }
@@ -609,28 +652,58 @@ private fun GameZoneTile(f: Feature, modifier: Modifier) {
         }
         Spacer(Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens8)) {
-            freeBox(f)?.let { (label, text) -> Box(Modifier.weight(1f)) { InfoBox(label, text, colors.accentGreen.abReadable(4.5f)) } }
-            f.premium?.let { Box(Modifier.weight(1f)) { InfoBox(stringResource(R.string.ob_premium_label), stringResource(it), colors.accentOrange.abReadable(4.5f)) } }
+            infoParts(f).forEach { p -> Box(Modifier.weight(1f)) { InfoBox(p.label, p.text, p.tint) } }
         }
     }
 }
 
 private val INFO_BOX_MIN = 58.dp
+private enum class PartKind { Free, Premium }
+private class PartIds(val kind: PartKind, val texts: List<Int>)   // its texts, one per line
+private class InfoPart(val kind: PartKind, val label: String, val text: String, val tint: Color)
 
 /**
- * The FREE box of a card, read live from the same values the gates use: with a free week on (`freemium_days` > 0) what locks after it
- * says "FREE FOR N DAYS" (and "FREE FOR THE FIRST N DAYS" once the week is over), what stays free after it says "FREE".
- * Free Mode and Level 1 stay free only while `free_core_after_window` is 2 or more.
+ * The boxes of a card (string ids only), from the same values the gates use: FREE = what stays free forever, PREMIUM. No day counts
+ * (owner 2026-12-14): what only the first days of a new install give is not listed as free.
+ * - No free days set (`freemium_days` 0): nothing ever locks, so the first-days part joins FREE.
+ * - "Nothing free" mode (`free_core_after_window` < 2): Free Mode, Level 1 and the daily worksheet lock too, so they leave FREE
+ *   (Free Mode then shows PREMIUM "Everything").
  */
+private fun partIds(f: Feature, days: Int, coreAfterWindow: Int): List<PartIds> {
+    val free = when {
+        days <= 0 -> listOfNotNull(f.free, f.firstDays)
+        f.core && coreAfterWindow < 2 -> emptyList()
+        else -> listOfNotNull(f.free)
+    }
+    val premium = f.premium ?: if (free.isEmpty()) R.string.ob_free_everything else null
+    return buildList {
+        if (free.isNotEmpty()) add(PartIds(PartKind.Free, free))
+        premium?.let { add(PartIds(PartKind.Premium, listOf(it))) }
+    }
+}
+
+/** The boxes of a card with their words (app language) and colours: green FREE, orange PREMIUM. */
 @Composable
-private fun freeBox(f: Feature): Pair<String, String>? {
-    val free = f.free ?: return null
+private fun infoParts(f: Feature): List<InfoPart> {
+    val colors = LocalAbColors.current
     val prefs = com.jigar.me.ui.view.home.common_ui.LocalPreferencesHelper.current
     val days = com.jigar.me.utils.FreemiumWindow.windowDays(prefs)
-    val limited = days > 0 && (f.limit == 2 || (f.limit == 1 && com.jigar.me.utils.FreemiumWindow.coreAfterWindow(prefs) < 2))
-    if (!limited) return stringResource(R.string.ob_free_label) to stringResource(free)
-    val label = if (com.jigar.me.utils.FreemiumWindow.hasEnded) pluralStringResource(R.plurals.ob_free_first_days, days, days) else pluralStringResource(R.plurals.ob_free_for_days, days, days)
-    return label to stringResource(f.freeDuringWindow ?: free)
+    return partIds(f, days, com.jigar.me.utils.FreemiumWindow.coreAfterWindow(prefs)).map { p ->
+        val text = p.texts.map { stringResource(it) }.joinToString("\n")
+        when (p.kind) {
+            PartKind.Free -> InfoPart(p.kind, stringResource(R.string.ob_free_label), text, colors.accentGreen.abReadable(4.5f))
+            PartKind.Premium -> InfoPart(p.kind, stringResource(R.string.ob_premium_label), text, colors.accentOrange.abReadable(4.5f))
+        }
+    }
+}
+
+/** The box rows a page shows: every kind that one of its plain tiles has (the Game Zone tile lays its boxes side by side). */
+@Composable
+private fun rowKinds(items: List<Feature>): List<PartKind> {
+    val prefs = com.jigar.me.ui.view.home.common_ui.LocalPreferencesHelper.current
+    val days = com.jigar.me.utils.FreemiumWindow.windowDays(prefs)
+    val core = com.jigar.me.utils.FreemiumWindow.coreAfterWindow(prefs)
+    return PartKind.values().filter { kind -> items.any { f -> f.games == null && partIds(f, days, core).any { it.kind == kind } } }
 }
 
 /** A small coloured box: its label (FREE / PREMIUM) over what it covers. */
@@ -687,11 +760,11 @@ private val PLATE_LINES = LineHeightStyle(LineHeightStyle.Alignment.Center, Line
 
 /** 1 ... N bubbles: done = green tick, current = big and gold, next = plain. */
 @Composable
-private fun StepBubbles(index: Int, title: String) {
+private fun StepBubbles(index: Int, title: String, steps: Int) {
     val colors = LocalAbColors.current
     val k = responsive
     Row(horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens8), verticalAlignment = Alignment.CenterVertically) {
-        (0 until pages.size + featureGroups.size).forEach { i ->      // the guided steps + the "What's inside" pages
+        (0 until steps).forEach { i ->      // the guided steps + the "What's inside" pages
             val current = i == index
             val done = i < index
             if (current) {

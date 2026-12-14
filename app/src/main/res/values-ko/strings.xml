@@ -2323,4 +2323,16 @@
     <string name="grade_test_no_certs">아직 인증서가 없어요. 급수에 합격하면 받을 수 있어요!</string>
     <string name="grade_test_paywall_title">모든 급수 잠금 해제</string>
     <string name="grade_test_paywall_sub">8급부터 1급까지와 그 인증서는 프리미엄에서 이용할 수 있어요.</string>
+    <!-- m33_free_premium -->
+    <string name="ob_free_level1_all">레벨 1 전체</string>
+    <string name="ob_first_practice">레벨 2 처음 20페이지</string>
+    <string name="ob_first_path">레벨 2 1–3장, ×1–×3단</string>
+    <string name="ob_feat_worksheets_note">주판·수학 학습지 인쇄, 정답 포함</string>
+    <string name="ob_free_worksheets">하루 1장</string>
+    <string name="ob_first_worksheets">원하는 만큼</string>
+    <string name="ob_prem_worksheets">무제한, 한 번에 최대 10페이지</string>
+    <string name="ob_feat_grade_note">10개 급수, 합격할 때마다 인증서</string>
+    <string name="ob_free_grade">10급과 9급 (인증서 포함)</string>
+    <string name="ob_prem_grade">8급~1급</string>
+    <string name="ob_group_grade_worksheets">급수 시험과 학습지</string>
 </resources>

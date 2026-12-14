@@ -2427,4 +2427,16 @@
     <string name="grade_test_no_certs">Ainda não há certificados. Passe em um grau para ganhar um!</string>
     <string name="grade_test_paywall_title">Desbloqueie todos os graus</string>
     <string name="grade_test_paywall_sub">Os graus 3 a 10 e seus certificados fazem parte do Premium.</string>
+    <!-- m33_free_premium -->
+    <string name="ob_free_level1_all">Todo o nível 1</string>
+    <string name="ob_first_practice">As 20 primeiras páginas do nível 2</string>
+    <string name="ob_first_path">Nível 2 capítulos 1–3, tabuadas ×1–×3</string>
+    <string name="ob_feat_worksheets_note">Fichas de ábaco e matemática para imprimir, com respostas</string>
+    <string name="ob_free_worksheets">1 ficha por dia</string>
+    <string name="ob_first_worksheets">Quantas fichas quiser</string>
+    <string name="ob_prem_worksheets">Ilimitado, até 10 páginas cada</string>
+    <string name="ob_feat_grade_note">10 graus de nível, um certificado a cada aprovação</string>
+    <string name="ob_free_grade">Graus 1 e 2, com certificado</string>
+    <string name="ob_prem_grade">Graus 3 a 10</string>
+    <string name="ob_group_grade_worksheets">Prova de grau e fichas</string>
 </resources>

@@ -932,6 +932,17 @@
     <string name="ob_feat_free_mode_note">Play with the real abacus and see how beads count</string>
     <string name="ob_free_everything_always">Everything, always</string>
     <string name="ob_free_everything">Everything</string>
+    <string name="ob_free_level1_all">All of Level 1</string>
+    <string name="ob_first_practice">The first 20 Level 2 pages</string>
+    <string name="ob_first_path">Level 2 chapters 1–3, tables ×1–×3</string>
+    <string name="ob_feat_worksheets_note">Printable abacus and math sheets with answers</string>
+    <string name="ob_free_worksheets">1 sheet a day</string>
+    <string name="ob_first_worksheets">As many sheets as you like</string>
+    <string name="ob_prem_worksheets">Unlimited, up to 10 pages each</string>
+    <string name="ob_feat_grade_note">10 skill grades, a certificate for every pass</string>
+    <string name="ob_free_grade">Grades 1 and 2, with certificate</string>
+    <string name="ob_prem_grade">Grades 3 to 10</string>
+    <string name="ob_group_grade_worksheets">Grade Test and worksheets</string>
     <string name="ob_feat_path">Learning path</string>
     <string name="ob_feat_path_note">4 levels, from first beads to speed and tables</string>
     <string name="ob_free_path">Level 1: Bead Basics</string>

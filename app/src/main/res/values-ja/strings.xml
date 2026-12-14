@@ -2323,4 +2323,16 @@
     <string name="grade_test_no_certs">まだ合格証はないよ。級に合格してもらおう！</string>
     <string name="grade_test_paywall_title">すべての級を解放</string>
     <string name="grade_test_paywall_sub">8級〜1級とその合格証はプレミアムで受けられます。</string>
+    <!-- m33_free_premium -->
+    <string name="ob_free_level1_all">レベル1すべて</string>
+    <string name="ob_first_practice">レベル2の最初の20ページ</string>
+    <string name="ob_first_path">レベル2の1〜3章、×1〜×3の九九</string>
+    <string name="ob_feat_worksheets_note">そろばんと算数のプリント（答えつき）</string>
+    <string name="ob_free_worksheets">1日1枚</string>
+    <string name="ob_first_worksheets">何枚でも</string>
+    <string name="ob_prem_worksheets">無制限、1回10ページまで</string>
+    <string name="ob_feat_grade_note">10の級、合格ごとに認定証</string>
+    <string name="ob_free_grade">10級と9級（認定証つき）</string>
+    <string name="ob_prem_grade">8級〜1級</string>
+    <string name="ob_group_grade_worksheets">そろばん検定とプリント</string>
 </resources>

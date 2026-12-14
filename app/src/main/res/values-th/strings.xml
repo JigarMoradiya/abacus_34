@@ -2323,4 +2323,16 @@
     <string name="grade_test_no_certs">ยังไม่มีเกียรติบัตร สอบผ่านสักขั้นเพื่อรับเกียรติบัตรนะ!</string>
     <string name="grade_test_paywall_title">ปลดล็อกทุกขั้น</string>
     <string name="grade_test_paywall_sub">ขั้น 3 ถึง 10 และเกียรติบัตรของแต่ละขั้นอยู่ในพรีเมียม</string>
+    <!-- m33_free_premium -->
+    <string name="ob_free_level1_all">ระดับ 1 ทั้งหมด</string>
+    <string name="ob_first_practice">20 หน้าแรกของระดับ 2</string>
+    <string name="ob_first_path">ระดับ 2 บทที่ 1–3 สูตรคูณ ×1–×3</string>
+    <string name="ob_feat_worksheets_note">ใบงานลูกคิดและคณิตพิมพ์ได้ พร้อมเฉลย</string>
+    <string name="ob_free_worksheets">วันละ 1 แผ่น</string>
+    <string name="ob_first_worksheets">กี่แผ่นก็ได้</string>
+    <string name="ob_prem_worksheets">ไม่จำกัด ครั้งละสูงสุด 10 หน้า</string>
+    <string name="ob_feat_grade_note">10 ขั้นทักษะ ได้ใบประกาศทุกครั้งที่ผ่าน</string>
+    <string name="ob_free_grade">ขั้น 1 และ 2 พร้อมใบประกาศ</string>
+    <string name="ob_prem_grade">ขั้น 3 ถึง 10</string>
+    <string name="ob_group_grade_worksheets">สอบเลื่อนขั้นและใบงาน</string>
 </resources>

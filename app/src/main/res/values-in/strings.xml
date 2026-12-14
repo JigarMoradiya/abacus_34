@@ -2323,4 +2323,16 @@
     <string name="grade_test_no_certs">Belum ada sertifikat. Lulus satu tingkat untuk mendapatkannya!</string>
     <string name="grade_test_paywall_title">Buka semua tingkat</string>
     <string name="grade_test_paywall_sub">Tingkat 3 sampai 10 beserta sertifikatnya tersedia di Premium.</string>
+    <!-- m33_free_premium -->
+    <string name="ob_free_level1_all">Seluruh Level 1</string>
+    <string name="ob_first_practice">20 halaman pertama Level 2</string>
+    <string name="ob_first_path">Level 2 bab 1–3, tabel ×1–×3</string>
+    <string name="ob_feat_worksheets_note">Lembar sempoa dan matematika untuk dicetak, dengan jawaban</string>
+    <string name="ob_free_worksheets">1 lembar per hari</string>
+    <string name="ob_first_worksheets">Lembar sebanyak yang kamu mau</string>
+    <string name="ob_prem_worksheets">Tanpa batas, hingga 10 halaman</string>
+    <string name="ob_feat_grade_note">10 tingkat kemampuan, sertifikat setiap lulus</string>
+    <string name="ob_free_grade">Tingkat 1 dan 2, dengan sertifikat</string>
+    <string name="ob_prem_grade">Tingkat 3 sampai 10</string>
+    <string name="ob_group_grade_worksheets">Ujian Tingkat dan lembar kerja</string>
 </resources>

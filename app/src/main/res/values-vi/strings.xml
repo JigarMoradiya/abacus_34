@@ -2323,4 +2323,16 @@
     <string name="grade_test_no_certs">Chưa có chứng nhận nào. Hãy vượt qua một bậc để nhận nhé!</string>
     <string name="grade_test_paywall_title">Mở khóa tất cả các bậc</string>
     <string name="grade_test_paywall_sub">Bậc 3 đến 10 và giấy chứng nhận có trong gói Premium.</string>
+    <!-- m33_free_premium -->
+    <string name="ob_free_level1_all">Toàn bộ cấp độ 1</string>
+    <string name="ob_first_practice">20 trang đầu của cấp độ 2</string>
+    <string name="ob_first_path">Cấp độ 2 chương 1–3, bảng ×1–×3</string>
+    <string name="ob_feat_worksheets_note">Phiếu bàn tính và toán để in, có đáp án</string>
+    <string name="ob_free_worksheets">1 phiếu mỗi ngày</string>
+    <string name="ob_first_worksheets">Bao nhiêu phiếu tùy thích</string>
+    <string name="ob_prem_worksheets">Không giới hạn, tối đa 10 trang mỗi lần</string>
+    <string name="ob_feat_grade_note">10 bậc kỹ năng, mỗi lần đậu có chứng nhận</string>
+    <string name="ob_free_grade">Bậc 1 và 2, có chứng nhận</string>
+    <string name="ob_prem_grade">Bậc 3 đến 10</string>
+    <string name="ob_group_grade_worksheets">Thi lên bậc và phiếu bài tập</string>
 </resources>

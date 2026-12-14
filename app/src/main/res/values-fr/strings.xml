@@ -2427,4 +2427,16 @@
     <string name="grade_test_no_certs">Pas encore de certificat. Réussis un grade pour en obtenir un !</string>
     <string name="grade_test_paywall_title">Débloquez tous les grades</string>
     <string name="grade_test_paywall_sub">Les grades 3 à 10 et leurs certificats sont inclus dans Premium.</string>
+    <!-- m33_free_premium -->
+    <string name="ob_free_level1_all">Tout le niveau 1</string>
+    <string name="ob_first_practice">Les 20 premières pages du niveau 2</string>
+    <string name="ob_first_path">Niveau 2 chapitres 1 à 3, tables ×1 à ×3</string>
+    <string name="ob_feat_worksheets_note">Fiches de boulier et de maths à imprimer, avec corrigé</string>
+    <string name="ob_free_worksheets">1 fiche par jour</string>
+    <string name="ob_first_worksheets">Autant de fiches que vous voulez</string>
+    <string name="ob_prem_worksheets">Illimité, jusqu\'à 10 pages par fiche</string>
+    <string name="ob_feat_grade_note">10 grades de niveau, un certificat à chaque réussite</string>
+    <string name="ob_free_grade">Grades 1 et 2, avec certificat</string>
+    <string name="ob_prem_grade">Grades 3 à 10</string>
+    <string name="ob_group_grade_worksheets">Test de grade et fiches</string>
 </resources>

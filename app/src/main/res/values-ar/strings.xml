@@ -2583,4 +2583,16 @@
     <string name="grade_test_no_certs">لا توجد شهادات بعد. اجتز مرحلة لتحصل على شهادة!</string>
     <string name="grade_test_paywall_title">افتح كل المراحل</string>
     <string name="grade_test_paywall_sub">المراحل من 3 إلى 10 وشهاداتها متاحة في Premium.</string>
+    <!-- m33_free_premium -->
+    <string name="ob_free_level1_all">المستوى 1 كاملًا</string>
+    <string name="ob_first_practice">أول 20 صفحة من المستوى 2</string>
+    <string name="ob_first_path">المستوى 2 الفصول 1–3، جداول ×1–×3</string>
+    <string name="ob_feat_worksheets_note">أوراق عداد ورياضيات للطباعة مع الإجابات</string>
+    <string name="ob_free_worksheets">ورقة واحدة يوميًا</string>
+    <string name="ob_first_worksheets">أوراق بلا حدود</string>
+    <string name="ob_prem_worksheets">بلا حدود، حتى 10 صفحات لكل ورقة</string>
+    <string name="ob_feat_grade_note">10 مراحل مهارة، وشهادة عند كل نجاح</string>
+    <string name="ob_free_grade">المرحلتان 1 و2 مع الشهادة</string>
+    <string name="ob_prem_grade">المراحل من 3 إلى 10</string>
+    <string name="ob_group_grade_worksheets">اختبار المراحل وأوراق العمل</string>
 </resources>

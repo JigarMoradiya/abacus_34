@@ -2375,4 +2375,16 @@
     <string name="grade_test_no_certs">Henüz sertifika yok. Bir kademeyi geç, sertifikanı kazan!</string>
     <string name="grade_test_paywall_title">Tüm kademelerin kilidini açın</string>
     <string name="grade_test_paywall_sub">3 ile 10 arasındaki kademeler ve sertifikaları Premium\'a dahildir.</string>
+    <!-- m33_free_premium -->
+    <string name="ob_free_level1_all">Seviye 1\'in tamamı</string>
+    <string name="ob_first_practice">Seviye 2\'nin ilk 20 sayfası</string>
+    <string name="ob_first_path">Seviye 2 bölüm 1–3, ×1–×3 tabloları</string>
+    <string name="ob_feat_worksheets_note">Yazdırılabilir abaküs ve matematik kağıtları, cevaplı</string>
+    <string name="ob_free_worksheets">Günde 1 kağıt</string>
+    <string name="ob_first_worksheets">İstediğin kadar kağıt</string>
+    <string name="ob_prem_worksheets">Sınırsız, her biri 10 sayfaya kadar</string>
+    <string name="ob_feat_grade_note">10 beceri kademesi, her başarıda sertifika</string>
+    <string name="ob_free_grade">Kademe 1 ve 2, sertifikalı</string>
+    <string name="ob_prem_grade">Kademe 3 ile 10 arası</string>
+    <string name="ob_group_grade_worksheets">Kademe Sınavı ve çalışma kağıtları</string>
 </resources>

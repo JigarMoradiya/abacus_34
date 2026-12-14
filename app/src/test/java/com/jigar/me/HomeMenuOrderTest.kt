@@ -61,4 +61,12 @@ class HomeMenuOrderTest {
     @Test fun shownNotAListUsesTheAppList() = assertEquals(fallback, HomeMenuOrder.shown("{\"a\":1}", fallback))
     @Test fun shownEmptyUsesTheAppList() = assertEquals(fallback, HomeMenuOrder.shown("", fallback))
     @Test fun shownEmptyListUsesTheAppList() = assertEquals(fallback, HomeMenuOrder.shown("[]", fallback))
+
+    // "What's free and Premium" lists a new feature only while its Home tile is in the saved Firebase list (owner 2026-12-14)
+    @Test fun listedWhenInTheFirebaseList() = assertEquals(true, HomeMenuOrder.isListed("grade_test", "[\"exam\",\"grade_test\"]"))
+    @Test fun notListedWhenLeftOutOfTheFirebaseList() = assertEquals(false, HomeMenuOrder.isListed("grade_test", "[\"exam\",\"worksheets\"]"))
+    @Test fun nothingSavedUsesTheAppList() {
+        assertEquals(true, HomeMenuOrder.isListed("worksheets", ""))
+        assertEquals(false, HomeMenuOrder.isListed("grade_test", ""))   // Grade Test is not in the app's own list (Firebase switches it on)
+    }
 }

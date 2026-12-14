@@ -2323,4 +2323,16 @@
     <string name="grade_test_no_certs">还没有证书。通过一个级别就能获得证书！</string>
     <string name="grade_test_paywall_title">解锁全部级别</string>
     <string name="grade_test_paywall_sub">8级至1级及其证书需开通高级版。</string>
+    <!-- m33_free_premium -->
+    <string name="ob_free_level1_all">第1级全部</string>
+    <string name="ob_first_practice">第2级的前20页</string>
+    <string name="ob_first_path">第2级第1–3章，×1–×3乘法表</string>
+    <string name="ob_feat_worksheets_note">可打印的算盘和数学练习纸，附答案</string>
+    <string name="ob_free_worksheets">每天1张</string>
+    <string name="ob_first_worksheets">想要多少张都可以</string>
+    <string name="ob_prem_worksheets">不限次数，每次最多10页</string>
+    <string name="ob_feat_grade_note">10个等级，每次通过都有证书</string>
+    <string name="ob_free_grade">10级和9级（附证书）</string>
+    <string name="ob_prem_grade">8级至1级</string>
+    <string name="ob_group_grade_worksheets">算盘考级和练习纸</string>
 </resources>

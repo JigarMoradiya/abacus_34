@@ -40,6 +40,25 @@ object HomeMenuOrder {
         return names.ifEmpty { fallback }
     }
 
+    /** The list Home uses until Firebase has loaded once (the same list as HomeFragmentViewModel.getDisplayMenuList and iOS). */
+    val FALLBACK = listOf(
+        com.jigar.me.utils.AppConstants.HomeClicks.Menu_Abacus_Free_Mode,
+        com.jigar.me.utils.AppConstants.HomeClicks.Menu_Practice_Abacus,
+        com.jigar.me.utils.AppConstants.HomeClicks.Menu_Abacus_Exercise,
+        com.jigar.me.utils.AppConstants.HomeClicks.Menu_Exam,
+        com.jigar.me.utils.AppConstants.HomeClicks.Menu_CCM,
+        com.jigar.me.utils.AppConstants.HomeClicks.Menu_Worksheets,
+        com.jigar.me.utils.AppConstants.HomeClicks.Menu_Math_Game,
+        com.jigar.me.utils.AppConstants.HomeClicks.Menu_Video_Tutorial,
+        com.jigar.me.utils.AppConstants.HomeClicks.Menu_Purchase_Store,
+    )
+
+    /**
+     * Is this tile name in the Home list ([raw] = the saved Firebase "display_menu" text, read like Home reads it). Used by the
+     * "What's free and Premium" page, so it only lists features the child can open from Home.
+     */
+    fun isListed(name: String, raw: String?): Boolean = name in shown(raw, FALLBACK)
+
     /** Fixed badges (owner 2026-12-08), set here in the app, not from Firebase or the server: tile name -> text. */
     val FIXED_TAGS = mapOf(
         com.jigar.me.utils.AppConstants.HomeClicks.Menu_Worksheets to com.jigar.me.R.string.home_tag_new,
