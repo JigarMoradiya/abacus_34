@@ -86,8 +86,8 @@ android {
 
             dimension = "variant1"
             applicationId = "com.abacus.puzzle"
-            versionCode = 186
-            versionName = "16.0.9"
+            versionCode = 187
+            versionName = "16.0.10"
         }
     }
 
