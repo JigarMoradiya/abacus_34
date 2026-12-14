@@ -20,6 +20,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -74,7 +75,6 @@ import com.jigar.me.ui.view.home.common_ui.how_to_play.HowToPlaySudokuView
 import com.jigar.me.ui.view.home.screens.math_game_zone.sudoku.play.viewmodel.SudokuDifficulty4
 import com.jigar.me.ui.view.home.screens.math_game_zone.sudoku.play.viewmodel.SudokuSize
 import com.jigar.me.ui.view.home.screens.math_game_zone.sudoku.play.generator.SudokuStorage
-import com.jigar.me.ui.view.home.theme.AppDimens
 import com.jigar.me.ui.view.home.theme.AppDimens.Dimens16
 import com.jigar.me.ui.view.home.theme.ButtonType
 
@@ -134,17 +134,19 @@ fun SudokuHomeScreen(
                 )
 
             }},
-        ) {Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = Dimens16),
+        ) {BoxWithConstraints(modifier = Modifier.weight(1f).padding(horizontal = Dimens16)) {
+            // Bigger pictures where there is room (owner 2026-12-14): on a wide phone each third is much wider than the row is tall,
+            // so the toys grow 10%. A tablet's thirds are narrow, so they keep their size there and never reach the next one.
+            val grow = if (maxWidth / 3 >= maxHeight * 1.15f) 1.1f else 1f
+            Row(
+                modifier = Modifier.fillMaxSize(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 sizes.forEach { s ->
                     val isSelected = state.selectedSize == s
                     val animatedScale by animateFloatAsState(
-                        targetValue = if (isSelected) 1.0f else 0.82f,
+                        targetValue = if (isSelected) grow else 0.86f * grow,
                         animationSpec = spring(
                             dampingRatio = 0.6f,
                             stiffness = 300f
@@ -166,7 +168,6 @@ fun SudokuHomeScreen(
                                 // on landscape phones width/3 is taller than the row
                                 // and the icons blew past the screen
                                 .aspectRatio(1f, matchHeightConstraintsFirst = true)
-                                .padding(AppDimens.Dimens12)
                                 .graphicsLayer {
                                     scaleX = animatedScale
                                     scaleY = animatedScale
@@ -200,7 +201,8 @@ fun SudokuHomeScreen(
                     }
 
                 }
-            }}
+            }
+        }}
 
     }
 
