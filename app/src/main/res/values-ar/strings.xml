@@ -2599,4 +2599,12 @@
     <!-- m35_grade_share -->
     <string name="grade_test_share_text">تهانينا لـ %1$s على اجتياز %2$s في اختبار مراحل الأباكوس! 🎉 تعلّم الأباكوس: abacus.vedaavi.com</string>
     <string name="grade_test_share_text_me">اجتزتُ %1$s في اختبار مراحل الأباكوس! 🎉 تعلّم الأباكوس: abacus.vedaavi.com</string>
+    <!-- "How did you find this app?" (asked once on a new install without an ad link) -->
+    <string name="found_via_title">كيف وجدت هذا التطبيق؟</string>
+    <string name="found_via_message">سؤال سريع لأولياء الأمور. يساعدنا على الوصول إلى المزيد من العائلات.</string>
+    <string name="found_via_google">بحث Google</string>
+    <string name="found_via_friend">صديق أو WhatsApp</string>
+    <string name="found_via_school">المدرسة أو المعلم</string>
+    <string name="found_via_other">غير ذلك</string>
+    <string name="found_via_skip">تخطي</string>
 </resources>

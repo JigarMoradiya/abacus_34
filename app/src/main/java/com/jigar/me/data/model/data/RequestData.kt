@@ -120,6 +120,22 @@ data class FcmTokenRequest(
     @SerializedName("app_version") var app_version: String? = null,
 )
 
+// Where this install came from (POST install as a guest, PUT student/install after a login): a random id made on the first open,
+// the Play Store link's tag (raw), the parent's answer to "How did you find us?" and the RevenueCat id, so the admin's Ads table
+// can count installs and purchases per ad. Null fields are left out of the body.
+data class InstallRequest(
+    @SerializedName("install_id") var install_id: String,
+    @SerializedName("platform") var platform: String = "android",
+    @SerializedName("referrer") var referrer: String? = null,
+    @SerializedName("found_via") var found_via: String? = null,
+    @SerializedName("rc_user_id") var rc_user_id: String? = null,
+    @SerializedName("app_version") var app_version: String? = null,
+    @SerializedName("country") var country: String? = null,
+    @SerializedName("language") var language: String? = null,
+    // when the app was first installed on this phone (UTC, "2026-12-15T04:30:00Z"): an update is not a new install
+    @SerializedName("installed_at") var installed_at: String? = null,
+)
+
 // PUT student/progress: the parts of the progress summary that changed since the last send (null parts are left out
 // of the body). Shown on the admin's student report. See ProgressSummary for the shapes. Every part is optional: an older
 // server skips the ones it does not know (free_mode, worksheets, rounds, ack) and answers as before.

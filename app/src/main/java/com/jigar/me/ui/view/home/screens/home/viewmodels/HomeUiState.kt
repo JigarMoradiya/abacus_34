@@ -30,6 +30,8 @@ data class HomeUiState(
     // One-time emotional review ask on day 2 — takes priority over showReviewGate above
     val showDay2Review: Boolean = false,
     val showDay2Feedback: Boolean = false,   // the one-page form behind the thumb down
+    // "How did you find this app?": once, on a new install that did not come from an ad link (InstallSourceManager)
+    val showFoundVia: Boolean = false,
 
     // the time-limited offer card on Home (Remote Config `home_offer`), null = none running
     val homeOffer: HomeOfferUi? = null,

@@ -2339,4 +2339,12 @@
     <!-- m35_grade_share -->
     <string name="grade_test_share_text">%1$s lulus %2$s di Ujian Tingkat Sempoa! 🎉 Belajar sempoa: abacus.vedaavi.com</string>
     <string name="grade_test_share_text_me">Saya lulus %1$s di Ujian Tingkat Sempoa! 🎉 Belajar sempoa: abacus.vedaavi.com</string>
+    <!-- "How did you find this app?" (asked once on a new install without an ad link) -->
+    <string name="found_via_title">Bagaimana Anda menemukan aplikasi ini?</string>
+    <string name="found_via_message">Pertanyaan singkat untuk orang tua. Ini membantu kami menjangkau lebih banyak keluarga.</string>
+    <string name="found_via_google">Pencarian Google</string>
+    <string name="found_via_friend">Teman atau WhatsApp</string>
+    <string name="found_via_school">Sekolah atau guru</string>
+    <string name="found_via_other">Lainnya</string>
+    <string name="found_via_skip">Lewati</string>
 </resources>

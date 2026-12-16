@@ -2391,4 +2391,12 @@
     <!-- m35_grade_share -->
     <string name="grade_test_share_text">%1$s ने अबेकस ग्रेड टेस्ट में %2$s पास किया! 🎉 अबेकस सीखें: abacus.vedaavi.com</string>
     <string name="grade_test_share_text_me">मैंने अबेकस ग्रेड टेस्ट में %1$s पास किया! 🎉 अबेकस सीखें: abacus.vedaavi.com</string>
+    <!-- "How did you find this app?" (asked once on a new install without an ad link) -->
+    <string name="found_via_title">आपको यह ऐप कैसे मिला?</string>
+    <string name="found_via_message">माता-पिता के लिए एक छोटा सा सवाल। इससे हम और परिवारों तक पहुँच पाते हैं।</string>
+    <string name="found_via_google">Google सर्च</string>
+    <string name="found_via_friend">दोस्त या WhatsApp</string>
+    <string name="found_via_school">स्कूल या शिक्षक</string>
+    <string name="found_via_other">अन्य</string>
+    <string name="found_via_skip">छोड़ें</string>
 </resources>

@@ -2,6 +2,7 @@ package com.jigar.me.data.api
 
 import com.jigar.me.data.model.MainAPIResponse
 import com.jigar.me.data.model.data.FcmTokenRequest
+import com.jigar.me.data.model.data.InstallRequest
 import com.jigar.me.data.model.data.ProgressRequest
 import com.jigar.me.data.model.data.FetchAbacusDataRequest
 import com.jigar.me.data.model.data.LoginRequest
@@ -27,6 +28,11 @@ interface StudentApi {
     // the logged-in student's saved progress, brought back to the phone at login: { progress: {...} | null }
     @GET("student/progress")
     suspend fun getProgress(): MainAPIResponse
+    // where this install came from: a guest (no login) sends it here, a logged-in student to student/install (links the student)
+    @POST("install")
+    suspend fun saveInstall(@Body request : InstallRequest): MainAPIResponse
+    @PUT("student/install")
+    suspend fun saveStudentInstall(@Body request : InstallRequest): MainAPIResponse
     // the phone's push token, platform, app country, app language and paid status
     // tokenOverride lets logout clear the token after local prefs (and the auth header source) are wiped
     @PUT("student/device-info")

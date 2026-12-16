@@ -2391,4 +2391,12 @@
     <!-- m35_grade_share -->
     <string name="grade_test_share_text">%1$s hat %2$s im Abakus-Stufentest bestanden! 🎉 Abakus lernen: abacus.vedaavi.com</string>
     <string name="grade_test_share_text_me">Ich habe %1$s im Abakus-Stufentest bestanden! 🎉 Abakus lernen: abacus.vedaavi.com</string>
+    <!-- "How did you find this app?" (asked once on a new install without an ad link) -->
+    <string name="found_via_title">Wie haben Sie diese App gefunden?</string>
+    <string name="found_via_message">Eine kurze Frage an die Eltern. Sie hilft uns, mehr Familien zu erreichen.</string>
+    <string name="found_via_google">Google-Suche</string>
+    <string name="found_via_friend">Freunde oder WhatsApp</string>
+    <string name="found_via_school">Schule oder Lehrkraft</string>
+    <string name="found_via_other">Anderes</string>
+    <string name="found_via_skip">Überspringen</string>
 </resources>

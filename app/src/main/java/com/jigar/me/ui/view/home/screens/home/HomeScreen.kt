@@ -588,6 +588,14 @@ fun HomeScreen(
             },
             onDislike = { viewModel.onDay2ReviewDislike() }
         )
+        // ── "How did you find this app?": once, on a new install without an ad link; one tap answers, Skip closes ──
+        // (a payment-problem prompt arriving a moment later takes its place: the two never stack)
+        if (uiState.showFoundVia && uiState.billingIssueUrl == null && !uiState.isShowNotificationSettingPopup) {
+            com.jigar.me.ui.view.home.common_ui.sheets.FoundViaDialog(
+                onAnswer = { viewModel.answerFoundVia(it) },
+                onSkip = { viewModel.skipFoundVia() },
+            )
+        }
         ReviewFeedbackPage(
             visible = uiState.showDay2Feedback,
             onClose = { viewModel.closeDay2Feedback() },

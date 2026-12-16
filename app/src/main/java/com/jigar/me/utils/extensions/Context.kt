@@ -321,7 +321,8 @@ fun Context.openURL(url : String) {
     }
 }
 fun Context.shareIntent() {
-    val msg = getString(R.string.share_app_message, "https://play.google.com/store/apps/details?id=$packageName")
+    // the link carries its own tag: installs from a shared link show as "Shared from the app" in the admin's Ads table
+    val msg = getString(R.string.share_app_message, com.jigar.me.utils.install.InstallTag.shareLink(packageName))
     val sharingIntent = Intent(Intent.ACTION_SEND)
     sharingIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     sharingIntent.type = "text/plain"

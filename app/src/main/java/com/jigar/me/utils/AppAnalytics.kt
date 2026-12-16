@@ -36,6 +36,8 @@ object AppAnalytics {
     const val BILLING_ISSUE_SHOWN = "billing_issue_shown"
     const val BILLING_ISSUE_FIX_TAPPED = "billing_issue_fix_tapped"
     const val SHARE_APP = "share_app"
+    // the parent answered "How did you find this app?" (answer = youtube, instagram, facebook, google, friend, school, other)
+    const val FOUND_VIA_ANSWERED = "found_via_answered"
     const val DAY2_REVIEW_LIKE = "day2_review_like"
     const val DAY2_REVIEW_DISLIKE = "day2_review_dislike"
     const val FEEDBACK_SENT = "feedback_sent"

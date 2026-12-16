@@ -2,6 +2,7 @@ package com.jigar.me
 
 //import com.facebook.drawee.backends.pipeline.Fresco
 import android.app.Activity
+import com.jigar.me.utils.install.InstallSourceManager
 import android.app.Application
 import android.content.Context
 import android.content.pm.ActivityInfo
@@ -42,6 +43,9 @@ class MyApplication : Application(), Configuration.Provider {
 
     @Inject
     lateinit var progressSyncManager: ProgressSyncManager
+
+    @Inject
+    lateinit var installSourceManager: InstallSourceManager
 
     @Inject
     lateinit var appPreferences: AppPreferencesHelper
@@ -91,6 +95,8 @@ class MyApplication : Application(), Configuration.Provider {
         fcmTokenManager.start()
         // The progress summary for the admin's student report (guests are skipped inside); sends only what changed
         progressSyncManager.start()
+        // where this install came from (the Play Store link's tag), for the admin's Ads table; guests too
+        installSourceManager.start()
 
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {

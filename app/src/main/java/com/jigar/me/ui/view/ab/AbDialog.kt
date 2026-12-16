@@ -238,13 +238,15 @@ fun AbDialog(
     accent: Color? = null,
     onDismiss: (() -> Unit)? = null,
     widthFraction: Float = 0.7f,
+    // false: a tap on the dimmed background does nothing (Back still calls onDismiss)
+    dismissOnScrimTap: Boolean = true,
     footer: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalAbColors.current
     val s = LocalAbScale.current.factor
     val tone = accent ?: colors.brandPrimary
-    AbPopupLayer(onScrimTap = onDismiss) { layerWidth, layerHeight, shown ->
+    AbPopupLayer(onScrimTap = onDismiss, dismissOnScrimTap = dismissOnScrimTap) { layerWidth, layerHeight, shown ->
         AbPopupCard(
             width = minOf(layerWidth * widthFraction, 620.dp * s),
             shown = shown,

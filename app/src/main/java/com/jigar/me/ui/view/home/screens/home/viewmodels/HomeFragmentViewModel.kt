@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.home.viewmodels
 
 import kotlinx.coroutines.flow.drop
+import com.jigar.me.utils.install.InstallSourceManager
 import com.jigar.me.utils.progress.ProgressSyncManager
 import kotlinx.coroutines.flow.first
 import com.jigar.me.utils.AppAnalytics
@@ -42,6 +43,7 @@ class HomeFragmentViewModel @Inject constructor(
     private val prefs: AppPreferencesHelper,
     private val abacusDataRepository: AbacusDataRepository,
     @ApplicationContext private val context: Context,
+    private val installSourceManager: InstallSourceManager,
 ) : StatefulViewModel<HomeUiState>() {
 
     override val TAG = "HomeFragmentViewModel"
@@ -49,6 +51,7 @@ class HomeFragmentViewModel @Inject constructor(
     override fun getInitialState() = HomeUiState()
 
     init {
+        installSourceManager.noteHomeOpen()
         viewModelScope.launch { loadHomeMenu() }
         viewModelScope.launch { checkStreak() }
         // after a login the child's saved streak comes back a moment later: show it then
@@ -238,6 +241,7 @@ class HomeFragmentViewModel @Inject constructor(
         if (milestone == null) {
             maybeShowReviewGate()
             maybeShowParentReminder()
+            maybeAskFoundVia()
         }
     }
 
@@ -259,6 +263,25 @@ class HomeFragmentViewModel @Inject constructor(
     }
 
     fun dismissParentReminder() = updateState_ { copy(showParentReminder = false) }
+
+    // "How did you find this app?": only when no other popup is up this launch (it waits for a later one otherwise)
+    private fun maybeAskFoundVia() {
+        val st = state()
+        if (st.showDay2Review || st.showReviewGate || st.showParentReminder || st.streakMilestoneAwarded != null || st.billingIssueUrl != null) return
+        // nor over the notification settings sheet (it comes first on a new install)
+        if (st.isShowNotificationSettingPopup) return
+        if (!installSourceManager.shouldAskFoundVia()) return
+        installSourceManager.onFoundViaShown()
+        updateState_ { copy(showFoundVia = true) }
+    }
+
+    fun answerFoundVia(answer: String) {
+        installSourceManager.answerFoundVia(answer)
+        AppAnalytics.log(AppAnalytics.FOUND_VIA_ANSWERED, "answer" to answer)
+        updateState_ { copy(showFoundVia = false) }
+    }
+
+    fun skipFoundVia() = updateState_ { copy(showFoundVia = false) }
 
     // A failed renewal: tell the parent once a day; the store page opens only after the grown-up question (HomeScreen).
     // RevenueCat's customer info arrives a moment after launch, so wait for the first one.

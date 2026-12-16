@@ -10,3 +10,18 @@ object PopupTapGuard {
 
     fun allows(shownAtMs: Long, nowMs: Long): Boolean = nowMs - shownAtMs >= QUIET_MS
 }
+
+/**
+ * A one-time question ("How did you find this app?"): only the first tap after the quiet time counts. A stray tap as it
+ * appears is ignored, and so is a second quick tap (another chip, or Skip), so the one answer is never lost or replaced.
+ * iOS mirror: PopupOnce.
+ */
+class PopupOnce(private val shownAtMs: Long) {
+    private var taken = false
+
+    fun take(nowMs: Long): Boolean {
+        if (taken || !PopupTapGuard.allows(shownAtMs, nowMs)) return false
+        taken = true
+        return true
+    }
+}

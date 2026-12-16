@@ -2443,4 +2443,12 @@
     <!-- m35_grade_share -->
     <string name="grade_test_share_text">%1$s passou no %2$s da Prova de grau do ábaco! 🎉 Aprenda ábaco: abacus.vedaavi.com</string>
     <string name="grade_test_share_text_me">Passei no %1$s da Prova de grau do ábaco! 🎉 Aprenda ábaco: abacus.vedaavi.com</string>
+    <!-- "How did you find this app?" (asked once on a new install without an ad link) -->
+    <string name="found_via_title">Como você encontrou este app?</string>
+    <string name="found_via_message">Uma pergunta rápida para os pais. Ela nos ajuda a alcançar mais famílias.</string>
+    <string name="found_via_google">Pesquisa no Google</string>
+    <string name="found_via_friend">Amigo ou WhatsApp</string>
+    <string name="found_via_school">Escola ou professor</string>
+    <string name="found_via_other">Outro</string>
+    <string name="found_via_skip">Pular</string>
 </resources>

@@ -4,6 +4,7 @@ import androidx.annotation.Keep
 import com.jigar.me.data.api.StudentApi
 import com.jigar.me.data.api.connections.SafeApiCall
 import com.jigar.me.data.model.data.FcmTokenRequest
+import com.jigar.me.data.model.data.InstallRequest
 import com.jigar.me.data.model.data.ProgressRequest
 import com.jigar.me.data.model.data.FetchAbacusDataRequest
 import com.jigar.me.data.model.data.LoginRequest
@@ -26,6 +27,9 @@ class StudentApiRepository @Inject constructor(
     }
     suspend fun updateFcmToken(request : FcmTokenRequest, tokenOverride: String? = null) = safeApiCall {
         api.updateFcmToken(request, tokenOverride)
+    }
+    suspend fun saveInstall(request : InstallRequest, loggedIn: Boolean) = safeApiCall {
+        if (loggedIn) api.saveStudentInstall(request) else api.saveInstall(request)
     }
     suspend fun saveProgress(request : ProgressRequest) = safeApiCall {
         api.saveProgress(request)

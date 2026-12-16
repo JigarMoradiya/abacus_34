@@ -14,3 +14,7 @@
 .cxx
 local.properties
 .claude/
+
+# store builds and Kotlin compiler error logs (2026-12-16)
+*.aab
+.kotlin/

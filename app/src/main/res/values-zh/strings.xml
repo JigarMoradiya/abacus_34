@@ -2339,4 +2339,12 @@
     <!-- m35_grade_share -->
     <string name="grade_test_share_text">%1$s通过了算盘等级考试%2$s！🎉 学算盘：abacus.vedaavi.com</string>
     <string name="grade_test_share_text_me">我通过了算盘等级考试%1$s！🎉 学算盘：abacus.vedaavi.com</string>
+    <!-- "How did you find this app?" (asked once on a new install without an ad link) -->
+    <string name="found_via_title">您是如何发现这个应用的？</string>
+    <string name="found_via_message">给家长的一个小问题，帮助我们让更多家庭了解我们。</string>
+    <string name="found_via_google">Google 搜索</string>
+    <string name="found_via_friend">朋友或 WhatsApp</string>
+    <string name="found_via_school">学校或老师</string>
+    <string name="found_via_other">其他</string>
+    <string name="found_via_skip">跳过</string>
 </resources>

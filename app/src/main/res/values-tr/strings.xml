@@ -2391,4 +2391,12 @@
     <!-- m35_grade_share -->
     <string name="grade_test_share_text">%1$s, Abaküs Kademe Sınavı\'nda başarılı oldu: %2$s! 🎉 Abaküs öğren: abacus.vedaavi.com</string>
     <string name="grade_test_share_text_me">Abaküs Kademe Sınavı\'nda başarılı oldum: %1$s! 🎉 Abaküs öğren: abacus.vedaavi.com</string>
+    <!-- "How did you find this app?" (asked once on a new install without an ad link) -->
+    <string name="found_via_title">Bu uygulamayı nasıl buldunuz?</string>
+    <string name="found_via_message">Ebeveynler için kısa bir soru. Daha fazla aileye ulaşmamıza yardımcı olur.</string>
+    <string name="found_via_google">Google araması</string>
+    <string name="found_via_friend">Arkadaş veya WhatsApp</string>
+    <string name="found_via_school">Okul veya öğretmen</string>
+    <string name="found_via_other">Diğer</string>
+    <string name="found_via_skip">Atla</string>
 </resources>

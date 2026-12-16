@@ -37,6 +37,7 @@ class PostLoginHandler @Inject constructor(
     private val dbRepository: DBRepository,
     private val prefs: AppPreferencesHelper,
     private val fcmTokenManager: FcmTokenManager,
+    private val installSourceManager: com.jigar.me.utils.install.InstallSourceManager,
     private val progressSyncManager: ProgressSyncManager,
 ) {
     sealed class Outcome {
@@ -154,6 +155,8 @@ class PostLoginHandler @Inject constructor(
                     try { RevenueCatHelper.update(Purchases.sharedInstance.awaitCustomerInfo()) } catch (_: Exception) {}
                     // Register this device for push now that the student and their paid status are known
                     fcmTokenManager.requestSync()
+                    // this install's source goes on the student now (and RevenueCat's customer is the student from here on)
+                    installSourceManager.requestSync()
                     // and the progress this phone already has, for the admin's student report
                     progressSyncManager.requestSync()
                     Outcome.NavigateHome

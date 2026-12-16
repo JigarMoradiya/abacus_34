@@ -2593,4 +2593,15 @@
     <string name="grade_test_no_certs">No certificates yet. Pass a grade to get one!</string>
     <string name="grade_test_paywall_title">Unlock every grade</string>
     <string name="grade_test_paywall_sub">Grades 3 to 10 and their certificates are in Premium.</string>
+    <!-- "How did you find this app?" (asked once on a new install without an ad link) -->
+    <string name="found_via_title">How did you find this app?</string>
+    <string name="found_via_message">A quick question for parents. It helps us reach more families.</string>
+    <string name="found_via_youtube" translatable="false">YouTube</string>
+    <string name="found_via_instagram" translatable="false">Instagram</string>
+    <string name="found_via_facebook" translatable="false">Facebook</string>
+    <string name="found_via_google">Google search</string>
+    <string name="found_via_friend">Friend or WhatsApp</string>
+    <string name="found_via_school">School or teacher</string>
+    <string name="found_via_other">Other</string>
+    <string name="found_via_skip">Skip</string>
 </resources>

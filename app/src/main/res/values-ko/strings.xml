@@ -2339,4 +2339,12 @@
     <!-- m35_grade_share -->
     <string name="grade_test_share_text">%1$s, 주산 급수 시험 %2$s 합격! 🎉 주산 배우기: abacus.vedaavi.com</string>
     <string name="grade_test_share_text_me">주산 급수 시험 %1$s에 합격했어요! 🎉 주산 배우기: abacus.vedaavi.com</string>
+    <!-- "How did you find this app?" (asked once on a new install without an ad link) -->
+    <string name="found_via_title">이 앱을 어떻게 알게 되셨나요?</string>
+    <string name="found_via_message">부모님께 드리는 짧은 질문이에요. 더 많은 가족에게 다가가는 데 도움이 돼요.</string>
+    <string name="found_via_google">Google 검색</string>
+    <string name="found_via_friend">친구 또는 WhatsApp</string>
+    <string name="found_via_school">학교 또는 선생님</string>
+    <string name="found_via_other">기타</string>
+    <string name="found_via_skip">건너뛰기</string>
 </resources>

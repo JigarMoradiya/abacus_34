@@ -30,6 +30,8 @@ class LocalLogout @Inject constructor(
     private val dbRepository: DBRepository,
     private val fcmTokenManager: FcmTokenManager,
     private val historyStore: ReportHistoryStore,
+    // Lazy: the install report uses the API, whose 401 handling uses this class
+    private val installSourceManager: dagger.Lazy<com.jigar.me.utils.install.InstallSourceManager>,
     @ApplicationContext private val context: Context,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -57,6 +59,9 @@ class LocalLogout @Inject constructor(
         // the History copy belongs to this student
         scope.launch { historyStore.clear() }
         try { Purchases.sharedInstance.logOut() } catch (_: Throwable) { }   // not configured yet / already anonymous
+        // the new (anonymous) RevenueCat customer gets this install's id and answer, so a purchase before the next
+        // start still counts for its install (sent after the usual short wait, when RevenueCat has the new id)
+        try { installSourceManager.get().requestSync() } catch (_: Throwable) { }
     }
 
     companion object {

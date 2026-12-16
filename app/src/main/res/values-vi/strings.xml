@@ -2339,4 +2339,12 @@
     <!-- m35_grade_share -->
     <string name="grade_test_share_text">%1$s đã vượt qua %2$s trong kỳ Thi lên bậc bàn tính! 🎉 Học bàn tính: abacus.vedaavi.com</string>
     <string name="grade_test_share_text_me">Mình đã vượt qua %1$s trong kỳ Thi lên bậc bàn tính! 🎉 Học bàn tính: abacus.vedaavi.com</string>
+    <!-- "How did you find this app?" (asked once on a new install without an ad link) -->
+    <string name="found_via_title">Bạn biết đến ứng dụng này bằng cách nào?</string>
+    <string name="found_via_message">Một câu hỏi nhanh cho phụ huynh. Điều này giúp chúng tôi đến với nhiều gia đình hơn.</string>
+    <string name="found_via_google">Tìm kiếm Google</string>
+    <string name="found_via_friend">Bạn bè hoặc WhatsApp</string>
+    <string name="found_via_school">Trường học hoặc giáo viên</string>
+    <string name="found_via_other">Khác</string>
+    <string name="found_via_skip">Bỏ qua</string>
 </resources>
