@@ -616,7 +616,8 @@ private fun GTQuestionPanel(
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
             val h = maxHeight
             when {
-                spec.kind == GTKind.FLASH && phase == GTPhase.PRESENT -> AnimatedContent(
+                // Flash, and Listen on a phone with no speech engine (the numbers are shown instead)
+                gtNumbersOnScreen(spec.kind, phase == GTPhase.PRESENT, flashText) -> AnimatedContent(
                     // fills the card, so its size never animates (a shrinking box cut "Watch the numbers" while it faded)
                     flashText, Modifier.fillMaxSize(), contentAlignment = Alignment.Center,
                     transitionSpec = { fadeIn(tween(120)) togetherWith fadeOut(tween(120)) }, label = "gtFlash",

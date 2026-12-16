@@ -309,3 +309,10 @@ internal fun GTHeader(title: String, onBack: () -> Unit, trailing: @Composable R
         )
     }
 }
+
+/**
+ * The question card shows the numbers (not the Listen speaker) while they are given: always for Flash, and for Listen
+ * once the phone shows them because it has no speech engine (flashText is then set; with a voice it stays null).
+ */
+internal fun gtNumbersOnScreen(kind: GTKind, presenting: Boolean, flashText: String?): Boolean =
+    presenting && (kind == GTKind.FLASH || (kind == GTKind.LISTEN && flashText != null))
