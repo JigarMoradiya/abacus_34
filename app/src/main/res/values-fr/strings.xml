@@ -2430,15 +2430,15 @@
     <string name="grade_test_paywall_sub">Les grades 3 à 10 et leurs certificats sont inclus dans Premium.</string>
     <string name="grade_test_info_title">À propos du Test de grade</string>
     <string name="grade_test_info_why_title">Pourquoi le passer</string>
-    <string name="grade_test_info_why_1">Entraînez-vous aux examens de grade et aux concours de boulier, avec le même type de calculs.</string>
-    <string name="grade_test_info_why_2">Chaque grade vérifie les mouvements de boules et le calcul mental appris jusque-là.</string>
-    <string name="grade_test_info_why_3">Les parties chronométrées donnent de la vitesse et de la confiance avant un vrai examen.</string>
-    <string name="grade_test_info_why_4">Montre ce que votre enfant maîtrise et ce qu\'il doit travailler ensuite.</string>
+    <string name="grade_test_info_why_1">Entraînez-vous aux **examens de grade et aux concours de boulier**, avec le même type de calculs.</string>
+    <string name="grade_test_info_why_2">Chaque grade vérifie les **mouvements de boules et le calcul mental** appris jusque-là.</string>
+    <string name="grade_test_info_why_3">Les parties chronométrées donnent de la **vitesse et de la confiance** avant un vrai examen.</string>
+    <string name="grade_test_info_why_4">Montre ce que votre enfant maîtrise et **ce qu\'il doit travailler ensuite**.</string>
     <string name="grade_test_info_cert_title">À propos du certificat</string>
-    <string name="grade_test_info_cert_1">L\'enfant doit faire le test seul. Les adultes peuvent aider à s\'entraîner, pas pendant le test.</string>
-    <string name="grade_test_info_cert_2">Le certificat est délivré par l\'application Vedaavi Abacus pour la réussite de son Test de grade.</string>
-    <string name="grade_test_info_cert_3">Il sert uniquement à encourager. Il n\'est délivré par aucun gouvernement, organisme d\'examen, école ou organisme officiel.</string>
-    <string name="grade_test_info_cert_4">Ce n\'est pas un diplôme reconnu et il ne peut pas servir pour une inscription ou des résultats d\'examen.</string>
+    <string name="grade_test_info_cert_1">L\'enfant doit **faire le test seul**. Les adultes peuvent aider à s\'entraîner, pas pendant le test.</string>
+    <string name="grade_test_info_cert_2">Le certificat est délivré par l\'**application Vedaavi Abacus** pour la réussite de son Test de grade.</string>
+    <string name="grade_test_info_cert_3">Il sert **uniquement à encourager**. Il n\'est délivré par aucun gouvernement, organisme d\'examen, école ou organisme officiel.</string>
+    <string name="grade_test_info_cert_4">Ce n\'est **pas un diplôme reconnu** et il ne peut pas servir pour une inscription ou des résultats d\'examen.</string>
     <string name="grade_test_solve_alone">Fais-le tout seul. Pas d\'aide des adultes.</string>
     <string name="grade_test_cert_disclaimer">Décerné par l\'application Vedaavi Abacus pour son Test de grade. Ce n\'est pas un diplôme officiel.</string>
     <!-- m33_free_premium -->

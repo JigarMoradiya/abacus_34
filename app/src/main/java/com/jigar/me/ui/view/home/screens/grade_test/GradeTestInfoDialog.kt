@@ -21,6 +21,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jigar.me.R
@@ -37,6 +41,8 @@ import com.jigar.me.ui.view.ab.LocalAbScale
  * competitions) and the certificate's terms (the child solves it alone; an app certificate for encouragement, not from any
  * government, board, school or official body; not a recognised qualification). The two parts side by side, so the whole
  * text fits a landscape phone without scrolling. The same terms are on the website's Terms page. iOS: GradeTestInfoDialog.swift.
+ * Owner 2026-12-16: the text is black (near-white in dark mode) and the key words of each line, marked **…** in every
+ * language's string, are bold in the app blue (gtHighlight).
  */
 @Composable
 internal fun GTInfoDialog(onClose: () -> Unit) {
@@ -77,8 +83,21 @@ private fun InfoSection(modifier: Modifier, title: Int, icon: ImageVector, tone:
                 // the dot sits on the middle of the first line (12.5 text in a 1.6 line box)
                 Box(Modifier.padding(top = 7.dp * s).size(6.dp * s).background(tone, CircleShape))
                 Box(Modifier.size(7.dp * s))
-                Text(stringResource(row), style = AbTypography.fixed(12.5f * s, FontWeight.SemiBold), color = colors.textSecondary)
+                Text(
+                    gtHighlight(stringResource(row), SpanStyle(color = colors.brandPrimary, fontWeight = FontWeight.ExtraBold)),
+                    style = AbTypography.fixed(12.5f * s, FontWeight.SemiBold),
+                    color = if (colors.isDark) colors.textPrimary else Color.Black,
+                )
             }
         }
+    }
+}
+
+/** The parts between ** markers get [style]; the markers are never shown. A marker without its partner: plain text, markers dropped. */
+internal fun gtHighlight(text: String, style: SpanStyle): AnnotatedString {
+    val parts = text.split("**")
+    if (parts.size % 2 == 0) return AnnotatedString(parts.joinToString(""))
+    return buildAnnotatedString {
+        parts.forEachIndexed { i, part -> if (i % 2 == 1) withStyle(style) { append(part) } else append(part) }
     }
 }

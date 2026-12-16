@@ -2326,15 +2326,15 @@
     <string name="grade_test_paywall_sub">8급부터 1급까지와 그 인증서는 프리미엄에서 이용할 수 있어요.</string>
     <string name="grade_test_info_title">급수 시험 안내</string>
     <string name="grade_test_info_why_title">왜 보면 좋을까요</string>
-    <string name="grade_test_info_why_1">같은 유형의 문제로 주산 급수 시험과 대회를 준비해요.</string>
-    <string name="grade_test_info_why_2">각 급수는 지금까지 배운 알 옮기기와 암산을 확인해요.</string>
-    <string name="grade_test_info_why_3">시간 제한이 있는 파트로 실제 시험 전에 속도와 자신감을 길러요.</string>
-    <string name="grade_test_info_why_4">아이가 잘하는 것과 다음에 연습할 것을 알려 줘요.</string>
+    <string name="grade_test_info_why_1">같은 유형의 문제로 **주산 급수 시험과 대회**를 준비해요.</string>
+    <string name="grade_test_info_why_2">각 급수는 지금까지 배운 **알 옮기기와 암산**을 확인해요.</string>
+    <string name="grade_test_info_why_3">시간 제한이 있는 파트로 실제 시험 전에 **속도와 자신감**을 길러요.</string>
+    <string name="grade_test_info_why_4">아이가 잘하는 것과 **다음에 연습할 것**을 알려 줘요.</string>
     <string name="grade_test_info_cert_title">인증서 안내</string>
-    <string name="grade_test_info_cert_1">시험은 아이가 혼자 풀어야 해요. 어른은 연습은 도와줄 수 있지만 시험은 도와줄 수 없어요.</string>
-    <string name="grade_test_info_cert_2">인증서는 Vedaavi Abacus 앱이 앱 안의 급수 시험에 합격하면 주는 것이에요.</string>
-    <string name="grade_test_info_cert_3">격려를 위한 것일 뿐이에요. 정부, 협회, 학교 등 어떤 공식 기관도 발급하지 않아요.</string>
-    <string name="grade_test_info_cert_4">공인 자격이 아니며 입학이나 시험 성적으로 쓸 수 없어요.</string>
+    <string name="grade_test_info_cert_1">시험은 **아이가 혼자 풀어야 해요**. 어른은 연습은 도와줄 수 있지만 시험은 도와줄 수 없어요.</string>
+    <string name="grade_test_info_cert_2">인증서는 **Vedaavi Abacus 앱**이 앱 안의 급수 시험에 합격하면 주는 것이에요.</string>
+    <string name="grade_test_info_cert_3">**격려를 위한 것일 뿐이에요**. 정부, 협회, 학교 등 어떤 공식 기관도 발급하지 않아요.</string>
+    <string name="grade_test_info_cert_4">**공인 자격이 아니며** 입학이나 시험 성적으로 쓸 수 없어요.</string>
     <string name="grade_test_solve_alone">혼자 힘으로 풀어요. 어른의 도움은 안 돼요.</string>
     <string name="grade_test_cert_disclaimer">Vedaavi Abacus 앱의 앱 내 급수 시험에 대해 수여함. 공인 자격이 아님.</string>
     <!-- m33_free_premium -->

@@ -2482,15 +2482,15 @@
     <string name="grade_test_paywall_sub">Ступени 3–10 и их грамоты доступны в Премиум.</string>
     <string name="grade_test_info_title">Об экзамене на ступень</string>
     <string name="grade_test_info_why_title">Зачем его сдавать</string>
-    <string name="grade_test_info_why_1">Подготовка к экзаменам на ступень и соревнованиям по абакусу на таких же примерах.</string>
-    <string name="grade_test_info_why_2">Каждая ступень проверяет движения бусин и устный счёт, изученные к этому моменту.</string>
-    <string name="grade_test_info_why_3">Части на время развивают скорость и уверенность перед настоящим экзаменом.</string>
-    <string name="grade_test_info_why_4">Показывает, что ребёнок знает хорошо и что тренировать дальше.</string>
+    <string name="grade_test_info_why_1">Подготовка к **экзаменам на ступень и соревнованиям по абакусу** на таких же примерах.</string>
+    <string name="grade_test_info_why_2">Каждая ступень проверяет **движения бусин и устный счёт**, изученные к этому моменту.</string>
+    <string name="grade_test_info_why_3">Части на время развивают **скорость и уверенность** перед настоящим экзаменом.</string>
+    <string name="grade_test_info_why_4">Показывает, что ребёнок знает хорошо и **что тренировать дальше**.</string>
     <string name="grade_test_info_cert_title">О грамоте</string>
-    <string name="grade_test_info_cert_1">Ребёнок решает экзамен сам. Взрослые могут помогать в тренировке, но не на экзамене.</string>
-    <string name="grade_test_info_cert_2">Грамоту выдаёт приложение Vedaavi Abacus за сдачу экзамена на ступень в приложении.</string>
-    <string name="grade_test_info_cert_3">Она только для поощрения. Её не выдаёт ни государство, ни комиссия, ни школа, ни другая официальная организация.</string>
-    <string name="grade_test_info_cert_4">Это не признанная квалификация, её нельзя использовать для поступления или как результат экзамена.</string>
+    <string name="grade_test_info_cert_1">Ребёнок **решает экзамен сам**. Взрослые могут помогать в тренировке, но не на экзамене.</string>
+    <string name="grade_test_info_cert_2">Грамоту выдаёт **приложение Vedaavi Abacus** за сдачу экзамена на ступень в приложении.</string>
+    <string name="grade_test_info_cert_3">Она **только для поощрения**. Её не выдаёт ни государство, ни комиссия, ни школа, ни другая официальная организация.</string>
+    <string name="grade_test_info_cert_4">Это **не признанная квалификация**, её нельзя использовать для поступления или как результат экзамена.</string>
     <string name="grade_test_solve_alone">Решай сам. Без помощи взрослых.</string>
     <string name="grade_test_cert_disclaimer">Выдана приложением Vedaavi Abacus за экзамен на ступень в приложении. Не является официальной квалификацией.</string>
     <!-- m33_free_premium -->

@@ -2326,15 +2326,15 @@
     <string name="grade_test_paywall_sub">Bậc 3 đến 10 và giấy chứng nhận có trong gói Premium.</string>
     <string name="grade_test_info_title">Về Thi lên bậc</string>
     <string name="grade_test_info_why_title">Vì sao nên thi</string>
-    <string name="grade_test_info_why_1">Luyện thi lên bậc và các cuộc thi bàn tính với cùng dạng phép tính.</string>
-    <string name="grade_test_info_why_2">Mỗi bậc kiểm tra cách gảy hạt và tính nhẩm đã học đến lúc đó.</string>
-    <string name="grade_test_info_why_3">Các phần tính giờ giúp tăng tốc độ và sự tự tin trước kỳ thi thật.</string>
-    <string name="grade_test_info_why_4">Cho thấy con đã vững phần nào và nên luyện gì tiếp theo.</string>
+    <string name="grade_test_info_why_1">Luyện **thi lên bậc và các cuộc thi bàn tính** với cùng dạng phép tính.</string>
+    <string name="grade_test_info_why_2">Mỗi bậc kiểm tra **cách gảy hạt và tính nhẩm** đã học đến lúc đó.</string>
+    <string name="grade_test_info_why_3">Các phần tính giờ giúp tăng **tốc độ và sự tự tin** trước kỳ thi thật.</string>
+    <string name="grade_test_info_why_4">Cho thấy con đã vững phần nào và **nên luyện gì tiếp theo**.</string>
     <string name="grade_test_info_cert_title">Về giấy chứng nhận</string>
-    <string name="grade_test_info_cert_1">Con phải tự làm bài thi. Người lớn có thể giúp khi luyện tập, không giúp khi thi.</string>
-    <string name="grade_test_info_cert_2">Giấy chứng nhận do ứng dụng Vedaavi Abacus cấp khi đạt bài Thi lên bậc trong ứng dụng.</string>
-    <string name="grade_test_info_cert_3">Chỉ nhằm động viên. Không do chính phủ, hội đồng, trường học hay cơ quan chính thức nào cấp.</string>
-    <string name="grade_test_info_cert_4">Đây không phải văn bằng được công nhận và không dùng được để xét tuyển hay làm kết quả thi.</string>
+    <string name="grade_test_info_cert_1">**Con phải tự làm bài thi**. Người lớn có thể giúp khi luyện tập, không giúp khi thi.</string>
+    <string name="grade_test_info_cert_2">Giấy chứng nhận do **ứng dụng Vedaavi Abacus** cấp khi đạt bài Thi lên bậc trong ứng dụng.</string>
+    <string name="grade_test_info_cert_3">**Chỉ nhằm động viên**. Không do chính phủ, hội đồng, trường học hay cơ quan chính thức nào cấp.</string>
+    <string name="grade_test_info_cert_4">Đây **không phải văn bằng được công nhận** và không dùng được để xét tuyển hay làm kết quả thi.</string>
     <string name="grade_test_solve_alone">Tự làm nhé. Không nhờ người lớn giúp.</string>
     <string name="grade_test_cert_disclaimer">Do ứng dụng Vedaavi Abacus cấp cho bài Thi lên bậc trong ứng dụng. Không phải văn bằng chính thức.</string>
     <!-- m33_free_premium -->

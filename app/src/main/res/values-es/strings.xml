@@ -2430,15 +2430,15 @@
     <string name="grade_test_paywall_sub">Los grados 3 a 10 y sus certificados están en Premium.</string>
     <string name="grade_test_info_title">Acerca de la Prueba de grado</string>
     <string name="grade_test_info_why_title">Por qué hacerla</string>
-    <string name="grade_test_info_why_1">Prepárate para los exámenes de grado y las competiciones de ábaco, con el mismo tipo de cuentas.</string>
-    <string name="grade_test_info_why_2">Cada grado comprueba los movimientos de cuentas y el cálculo mental aprendidos hasta ahora.</string>
-    <string name="grade_test_info_why_3">Las partes con tiempo dan rapidez y confianza antes de un examen real.</string>
-    <string name="grade_test_info_why_4">Muestra lo que tu hijo domina y qué practicar después.</string>
+    <string name="grade_test_info_why_1">Prepárate para los **exámenes de grado y las competiciones de ábaco**, con el mismo tipo de cuentas.</string>
+    <string name="grade_test_info_why_2">Cada grado comprueba los **movimientos de cuentas y el cálculo mental** aprendidos hasta ahora.</string>
+    <string name="grade_test_info_why_3">Las partes con tiempo dan **rapidez y confianza** antes de un examen real.</string>
+    <string name="grade_test_info_why_4">Muestra lo que tu hijo domina y **qué practicar después**.</string>
     <string name="grade_test_info_cert_title">Sobre el certificado</string>
-    <string name="grade_test_info_cert_1">El niño debe resolver la prueba solo. Los adultos pueden ayudar a practicar, pero no en la prueba.</string>
-    <string name="grade_test_info_cert_2">El certificado lo da la app Vedaavi Abacus por aprobar su Prueba de grado dentro de la app.</string>
-    <string name="grade_test_info_cert_3">Es solo para animar. No lo emite ningún gobierno, junta, escuela ni organismo oficial.</string>
-    <string name="grade_test_info_cert_4">No es una titulación reconocida y no sirve para admisiones ni resultados de exámenes.</string>
+    <string name="grade_test_info_cert_1">El niño debe **resolver la prueba solo**. Los adultos pueden ayudar a practicar, pero no en la prueba.</string>
+    <string name="grade_test_info_cert_2">El certificado lo da la **app Vedaavi Abacus** por aprobar su Prueba de grado dentro de la app.</string>
+    <string name="grade_test_info_cert_3">Es **solo para animar**. No lo emite ningún gobierno, junta, escuela ni organismo oficial.</string>
+    <string name="grade_test_info_cert_4">**No es una titulación reconocida** y no sirve para admisiones ni resultados de exámenes.</string>
     <string name="grade_test_solve_alone">Resuélvela tú solo. Sin ayuda de los mayores.</string>
     <string name="grade_test_cert_disclaimer">Otorgado por la app Vedaavi Abacus por su Prueba de grado. No es una titulación oficial.</string>
     <!-- m33_free_premium -->

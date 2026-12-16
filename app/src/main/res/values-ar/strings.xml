@@ -2586,15 +2586,15 @@
     <string name="grade_test_paywall_sub">المراحل من 3 إلى 10 وشهاداتها متاحة في Premium.</string>
     <string name="grade_test_info_title">عن اختبار المراحل</string>
     <string name="grade_test_info_why_title">لماذا تخوضه</string>
-    <string name="grade_test_info_why_1">تدرَّب على اختبارات المراحل ومسابقات الأباكوس بنفس نوع العمليات.</string>
-    <string name="grade_test_info_why_2">كل مرحلة تختبر حركات الخرز والحساب الذهني الذي تعلّمه الطفل حتى الآن.</string>
-    <string name="grade_test_info_why_3">الأجزاء المؤقتة تبني السرعة والثقة قبل الاختبار الحقيقي.</string>
-    <string name="grade_test_info_why_4">يوضّح ما يتقنه طفلك وما يحتاج إلى التدرّب عليه بعد ذلك.</string>
+    <string name="grade_test_info_why_1">تدرَّب على **اختبارات المراحل ومسابقات الأباكوس** بنفس نوع العمليات.</string>
+    <string name="grade_test_info_why_2">كل مرحلة تختبر **حركات الخرز والحساب الذهني** الذي تعلّمه الطفل حتى الآن.</string>
+    <string name="grade_test_info_why_3">الأجزاء المؤقتة تبني **السرعة والثقة** قبل الاختبار الحقيقي.</string>
+    <string name="grade_test_info_why_4">يوضّح ما يتقنه طفلك و**ما يحتاج إلى التدرّب عليه بعد ذلك**.</string>
     <string name="grade_test_info_cert_title">عن الشهادة</string>
-    <string name="grade_test_info_cert_1">يجب أن يحلّ الطفل الاختبار بنفسه. يمكن للكبار المساعدة في التدريب، لا في الاختبار.</string>
-    <string name="grade_test_info_cert_2">الشهادة صادرة عن تطبيق Vedaavi Abacus عند اجتياز اختبار المراحل داخل التطبيق.</string>
-    <string name="grade_test_info_cert_3">هي للتشجيع فقط، ولا تصدرها أي حكومة أو هيئة أو مدرسة أو جهة رسمية.</string>
-    <string name="grade_test_info_cert_4">ليست مؤهِّلًا معترفًا به، ولا يمكن استخدامها للقبول أو كنتيجة امتحان.</string>
+    <string name="grade_test_info_cert_1">يجب أن **يحلّ الطفل الاختبار بنفسه**. يمكن للكبار المساعدة في التدريب، لا في الاختبار.</string>
+    <string name="grade_test_info_cert_2">الشهادة صادرة عن **تطبيق Vedaavi Abacus** عند اجتياز اختبار المراحل داخل التطبيق.</string>
+    <string name="grade_test_info_cert_3">هي **للتشجيع فقط**، ولا تصدرها أي حكومة أو هيئة أو مدرسة أو جهة رسمية.</string>
+    <string name="grade_test_info_cert_4">**ليست مؤهِّلًا معترفًا به**، ولا يمكن استخدامها للقبول أو كنتيجة امتحان.</string>
     <string name="grade_test_solve_alone">حُلّه بنفسك، دون مساعدة الكبار.</string>
     <string name="grade_test_cert_disclaimer">مُنحت من تطبيق Vedaavi Abacus لاختبار المراحل داخل التطبيق. ليست مؤهِّلًا رسميًا.</string>
     <!-- m33_free_premium -->

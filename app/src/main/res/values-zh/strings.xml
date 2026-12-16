@@ -2326,15 +2326,15 @@
     <string name="grade_test_paywall_sub">8级至1级及其证书需开通高级版。</string>
     <string name="grade_test_info_title">关于算盘考级</string>
     <string name="grade_test_info_why_title">为什么要考</string>
-    <string name="grade_test_info_why_1">用同类题目，为珠算考级和比赛做准备。</string>
-    <string name="grade_test_info_why_2">每一级都检测到目前为止学过的拨珠方法和心算。</string>
-    <string name="grade_test_info_why_3">限时部分在正式考试前练出速度和信心。</string>
-    <string name="grade_test_info_why_4">了解孩子已经掌握了什么，接下来该练什么。</string>
+    <string name="grade_test_info_why_1">用同类题目，为**珠算考级和比赛**做准备。</string>
+    <string name="grade_test_info_why_2">每一级都检测到目前为止学过的**拨珠方法和心算**。</string>
+    <string name="grade_test_info_why_3">限时部分在正式考试前练出**速度和信心**。</string>
+    <string name="grade_test_info_why_4">了解孩子已经掌握了什么，**接下来该练什么**。</string>
     <string name="grade_test_info_cert_title">关于证书</string>
-    <string name="grade_test_info_cert_1">考试必须由孩子独立完成。大人可以帮忙练习，但不能帮忙考试。</string>
-    <string name="grade_test_info_cert_2">证书由 Vedaavi Abacus 应用颁发，用于通过应用内的算盘考级。</string>
-    <string name="grade_test_info_cert_3">仅用于鼓励，不由任何政府、考试机构、学校或官方组织颁发。</string>
-    <string name="grade_test_info_cert_4">它不是认可的资格证明，不能用于入学或考试成绩。</string>
+    <string name="grade_test_info_cert_1">考试**必须由孩子独立完成**。大人可以帮忙练习，但不能帮忙考试。</string>
+    <string name="grade_test_info_cert_2">证书由 **Vedaavi Abacus 应用**颁发，用于通过应用内的算盘考级。</string>
+    <string name="grade_test_info_cert_3">**仅用于鼓励**，不由任何政府、考试机构、学校或官方组织颁发。</string>
+    <string name="grade_test_info_cert_4">它**不是认可的资格证明**，不能用于入学或考试成绩。</string>
     <string name="grade_test_solve_alone">自己独立完成，不要大人帮忙。</string>
     <string name="grade_test_cert_disclaimer">由 Vedaavi Abacus 应用为其应用内算盘考级颁发，并非官方资格证书。</string>
     <!-- m33_free_premium -->
