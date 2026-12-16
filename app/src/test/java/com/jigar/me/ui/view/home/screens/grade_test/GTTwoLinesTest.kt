@@ -16,6 +16,19 @@ class GTTwoLinesTest {
     }
 
     @Test
+    fun japaneseSplitsAfterTheSentenceEndNotAtTheOnlySpace() {
+        assertEquals(
+            listOf("Vedaavi Abacusアプリのアプリ内そろばん検定の合格証です。", "公式な資格ではありません。"),
+            GTCertificatePainter.twoLines("Vedaavi Abacusアプリのアプリ内そろばん検定の合格証です。公式な資格ではありません。"),
+        )
+    }
+
+    @Test
+    fun aFinalFullStopIsNeverASplit() {
+        assertEquals(listOf("自分の力でとこう。", "大人は手伝わないよ。"), GTCertificatePainter.twoLines("自分の力でとこう。大人は手伝わないよ。"))
+    }
+
+    @Test
     fun shortTextStaysOneLine() {
         assertEquals(listOf("A"), GTCertificatePainter.twoLines("A"))
     }

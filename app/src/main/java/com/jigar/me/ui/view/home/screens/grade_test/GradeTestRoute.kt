@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -163,6 +164,10 @@ private fun GradeTestFlowContent(
     LaunchedEffect(Unit) {
         if (!state.opened) { state.opened = true; AppAnalytics.log(AppAnalytics.GRADE_TEST_OPEN) }
     }
+    // a login (from here or anywhere) brought the child's passes back from the server: the map shows them now (release
+    // review 2026-12-16: a child who passed on another phone saw the grades locked until reopening). As iOS.
+    val restored by com.jigar.me.utils.progress.ProgressSyncManager.restored.collectAsState()
+    LaunchedEffect(restored) { if (restored > 0) state.progress = GradeTestStore.load(prefs) }
 
     fun open(grade: Int) {
         when (FreemiumManager.gradeTestGate(grade, isSubscribed, isLoggedIn())) {

@@ -152,8 +152,8 @@ fun ParentalGateDialog(
                     modifier = Modifier.graphicsLayer { translationX = shakeOffset.value }
                 )
 
-                // 3 answer buttons -- each gets an equal share of the row's width via
-                // weight(1f) so all three are always identical, by construction, rather
+                // 4 answer buttons -- each gets an equal share of the row's width via
+                // weight(1f) so all four are always identical, by construction, rather
                 // than relying on 3 independently-fixed .size() boxes to happen to match.
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -199,12 +199,5 @@ fun ParentalGateDialog(
     }
 }
 
-private fun generateOptions(correct: Int): List<Int> {
-    val set = mutableSetOf(correct)
-    while (set.size < 3) {
-        val delta = listOf(1, 2, 10).random() * if (Math.random() > 0.5) 1 else -1
-        val wrong = correct + delta
-        if (wrong > 0 && wrong != correct) set.add(wrong)
-    }
-    return set.shuffled()
-}
+// 4 answers (owner 2026-12-16: a guess passes 1 time in 4), the same choices as the restyled gate
+private fun generateOptions(correct: Int): List<Int> = com.jigar.me.ui.view.ab.ParentGateSum.options(correct, 4)

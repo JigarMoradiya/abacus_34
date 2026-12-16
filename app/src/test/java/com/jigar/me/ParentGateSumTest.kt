@@ -23,4 +23,12 @@ class ParentGateSumTest {
             assertTrue(options.size == 4 && options.count { it == a * b } == 1 && options.all { it > 0 } && options.toSet().size == 4)
         }
     }
+
+    /** Every sum the gate can ask (3..9 x 3..9), many times each: the right answer is always on one of the 4 buttons, once. */
+    @Test fun everyPossibleSumAlwaysShowsItsRightAnswerOnce() {
+        for (a in 3..9) for (b in 3..9) repeat(300) {
+            val options = ParentGateSum.options(a * b, 4)
+            assertTrue("$a x $b -> $options", options.size == 4 && options.count { it == a * b } == 1 && options.toSet().size == 4 && options.all { it > 0 })
+        }
+    }
 }

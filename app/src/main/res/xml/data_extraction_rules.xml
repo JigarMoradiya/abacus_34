@@ -10,10 +10,9 @@
         <exclude .../>
         -->
     </cloud-backup>
-    <!--
+    <!-- Phone-to-phone transfer (Android 12+): everything as before, except the install source. The new phone is its own
+         install: it reads its own Play referrer and makes its own install id (release review 2026-12-16). -->
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <exclude domain="sharedpref" path="install_source.xml"/>
     </device-transfer>
-    -->
 </data-extraction-rules>

@@ -331,12 +331,23 @@ internal object GTCertificatePainter {
         }
     }
 
-    /** [text] in two lines: at the space nearest the middle, else (Chinese, Japanese) at the middle letter. */
+    /**
+     * [text] in two lines, split at the break nearest the middle: a space (dropped), or after 。、， (Chinese, Japanese:
+     * the only space in "Vedaavi Abacusアプリ…" is far from the middle). No break: at the middle letter. iOS: GTStartText.
+     */
     internal fun twoLines(text: String): List<String> {
         if (text.length < 2) return listOf(text)
         val mid = text.length / 2
-        val cut = text.indices.filter { text[it] == ' ' }.minByOrNull { kotlin.math.abs(it - mid) }
-        return if (cut != null) listOf(text.substring(0, cut), text.substring(cut + 1)) else listOf(text.substring(0, mid), text.substring(mid))
+        // (end of line 1, start of line 2)
+        val breaks = text.indices.mapNotNull { i ->
+            when (text[i]) {
+                ' ' -> i to i + 1
+                '。', '、', '，' -> (i + 1) to (i + 1)
+                else -> null
+            }
+        }.filter { (end, start) -> text.substring(0, end).isNotBlank() && text.substring(start).isNotBlank() }
+        val (end, start) = breaks.minByOrNull { kotlin.math.abs(it.first - mid) } ?: (mid to mid)
+        return listOf(text.substring(0, end), text.substring(start))
     }
 
     private fun DrawScope.rod(x: Float, shift: Int, heavenDown: Boolean, up: Int) {
