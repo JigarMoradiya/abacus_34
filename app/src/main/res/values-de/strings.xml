@@ -2376,6 +2376,19 @@
     <string name="grade_test_no_certs">Noch keine Urkunden. Schaff eine Stufe, dann bekommst du eine!</string>
     <string name="grade_test_paywall_title">Alle Stufen freischalten</string>
     <string name="grade_test_paywall_sub">Stufe 3 bis 10 und ihre Urkunden gibt es mit Premium.</string>
+    <string name="grade_test_info_title">Über den Stufentest</string>
+    <string name="grade_test_info_why_title">Warum mitmachen</string>
+    <string name="grade_test_info_why_1">Übt für Abakus-Stufenprüfungen und Wettbewerbe, mit denselben Aufgabenarten.</string>
+    <string name="grade_test_info_why_2">Jede Stufe prüft die bisher gelernten Perlenbewegungen und das Kopfrechnen.</string>
+    <string name="grade_test_info_why_3">Teile mit Zeitlimit bringen Tempo und Sicherheit vor einer echten Prüfung.</string>
+    <string name="grade_test_info_why_4">Zeigt, was Ihr Kind gut kann und was es als Nächstes üben sollte.</string>
+    <string name="grade_test_info_cert_title">Zur Urkunde</string>
+    <string name="grade_test_info_cert_1">Das Kind löst den Test allein. Erwachsene dürfen beim Üben helfen, nicht beim Test.</string>
+    <string name="grade_test_info_cert_2">Die Urkunde kommt von der App Vedaavi Abacus, für den bestandenen Stufentest in der App.</string>
+    <string name="grade_test_info_cert_3">Sie dient nur der Ermutigung. Sie wird von keiner Behörde, keinem Prüfungsverband, keiner Schule und keiner offiziellen Stelle ausgestellt.</string>
+    <string name="grade_test_info_cert_4">Sie ist kein anerkannter Abschluss und gilt nicht für Aufnahmen oder Prüfungsergebnisse.</string>
+    <string name="grade_test_solve_alone">Löse ihn allein. Keine Hilfe von Erwachsenen.</string>
+    <string name="grade_test_cert_disclaimer">Verliehen von der App Vedaavi Abacus für ihren Stufentest in der App. Kein offizieller Abschluss.</string>
     <!-- m33_free_premium -->
     <string name="ob_free_level1_all">Level 1 komplett</string>
     <string name="ob_first_practice">Die ersten 20 Seiten von Level 2</string>

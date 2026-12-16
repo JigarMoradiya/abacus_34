@@ -2324,6 +2324,19 @@
     <string name="grade_test_no_certs">Belum ada sertifikat. Lulus satu tingkat untuk mendapatkannya!</string>
     <string name="grade_test_paywall_title">Buka semua tingkat</string>
     <string name="grade_test_paywall_sub">Tingkat 3 sampai 10 beserta sertifikatnya tersedia di Premium.</string>
+    <string name="grade_test_info_title">Tentang Ujian Tingkat</string>
+    <string name="grade_test_info_why_title">Kenapa ikut ujian ini</string>
+    <string name="grade_test_info_why_1">Berlatih untuk ujian tingkat dan lomba sempoa, dengan jenis soal yang sama.</string>
+    <string name="grade_test_info_why_2">Setiap tingkat menguji gerakan manik dan hitung mental yang sudah dipelajari.</string>
+    <string name="grade_test_info_why_3">Bagian berwaktu melatih kecepatan dan rasa percaya diri sebelum ujian sungguhan.</string>
+    <string name="grade_test_info_why_4">Menunjukkan apa yang sudah dikuasai anak dan apa yang perlu dilatih berikutnya.</string>
+    <string name="grade_test_info_cert_title">Tentang sertifikat</string>
+    <string name="grade_test_info_cert_1">Anak harus mengerjakan ujian sendiri. Orang dewasa boleh membantu latihan, bukan ujiannya.</string>
+    <string name="grade_test_info_cert_2">Sertifikat diberikan oleh aplikasi Vedaavi Abacus karena lulus Ujian Tingkat di dalam aplikasi.</string>
+    <string name="grade_test_info_cert_3">Hanya untuk penyemangat. Tidak diterbitkan oleh pemerintah, lembaga ujian, sekolah, atau badan resmi mana pun.</string>
+    <string name="grade_test_info_cert_4">Ini bukan kualifikasi yang diakui dan tidak bisa dipakai untuk pendaftaran atau hasil ujian.</string>
+    <string name="grade_test_solve_alone">Kerjakan sendiri. Tanpa bantuan orang dewasa.</string>
+    <string name="grade_test_cert_disclaimer">Diberikan oleh aplikasi Vedaavi Abacus untuk Ujian Tingkat di dalam aplikasi. Bukan kualifikasi resmi.</string>
     <!-- m33_free_premium -->
     <string name="ob_free_level1_all">Seluruh Level 1</string>
     <string name="ob_first_practice">20 halaman pertama Level 2</string>

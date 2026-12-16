@@ -61,19 +61,21 @@ fun AbParentalGate(
     val s = LocalAbScale.current.factor
     val tone = colors.accentPurple
 
-    // A times-sum (two digits x one digit), so a young child cannot just add: 12..29 x 6..9
-    var num1 by remember { mutableIntStateOf(Random.nextInt(12, 30)) }
-    var num2 by remember { mutableIntStateOf(Random.nextInt(6, 10)) }
-    var options by remember { mutableStateOf(makeOptions(num1 * num2)) }
+    // A times-sum (ParentGateSum: one digit x one digit), so a young child cannot just count
+    val first = remember { ParentGateSum.next() }
+    var num1 by remember { mutableIntStateOf(first.first) }
+    var num2 by remember { mutableIntStateOf(first.second) }
+    var options by remember { mutableStateOf(ParentGateSum.options(num1 * num2)) }
     var wrongTries by remember { mutableIntStateOf(0) }
     var isShaking by remember { mutableStateOf(false) }
     val shake = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
 
     fun regenerate() {
-        num1 = Random.nextInt(12, 30)
-        num2 = Random.nextInt(6, 10)
-        options = makeOptions(num1 * num2)
+        val (a, b) = ParentGateSum.next()
+        num1 = a
+        num2 = b
+        options = ParentGateSum.options(num1 * num2)
     }
 
     // 4 swings of +-14 (80 ms each, after an 80 ms beat), back to centre, then a new sum 150 ms after the return starts.
@@ -178,9 +180,20 @@ fun AbParentalGate(
 }
 
 /** The right answer plus three near misses (1, 2 or 10 off, never zero or negative), in random order. */
-private fun makeOptions(correct: Int): List<Int> {
+/**
+ * The grown-up question's sum (owner 2026-12-16: easier than the old 12-29 x 6-9): one digit times one digit, 3 to 9, so a
+ * parent answers at a glance and a small child cannot just count. Same as iOS ParentGateSum.
+ */
+object ParentGateSum {
+    fun next(): Pair<Int, Int> = Random.nextInt(3, 10) to Random.nextInt(3, 10)
+
+    /** [count] answers: the right one and near misses (1, 2 or 10 off), none below 1, in random order. */
+    fun options(correct: Int, count: Int = 4): List<Int> = makeOptions(correct, count)
+}
+
+private fun makeOptions(correct: Int, count: Int = 4): List<Int> {
     val set = linkedSetOf(correct)
-    while (set.size < 4) {
+    while (set.size < count) {
         val delta = listOf(1, 2, 10).random() * (if (Random.nextBoolean()) 1 else -1)
         val wrong = correct + delta
         if (wrong > 0) set.add(wrong)

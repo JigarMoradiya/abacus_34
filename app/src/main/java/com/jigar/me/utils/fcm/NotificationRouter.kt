@@ -45,6 +45,19 @@ object NotificationRouter {
     }
 
     /**
+     * The screens added 2026-12-16 (Worksheets, the Grade Test map on a grade, the certificates); null for other types.
+     * [data] carries the push's own values ("grade": 1..10, anything else opens the map as usual).
+     */
+    fun screenRoute(type: String, data: Map<String, String>): String? = when (type) {
+        Constants.notificationTypeWorksheets -> RouteNavigation.WorksheetsHome.route
+        Constants.notificationTypeGradeTest -> RouteNavigation.GradeTest.create(
+            grade = data["grade"]?.takeIf { Regex("^(10|[1-9])$").matches(it) }?.toInt() ?: 0
+        )
+        Constants.notificationTypeCertificates -> RouteNavigation.GradeTest.create(certificates = true)
+        else -> null
+    }
+
+    /**
      * [openRoute] receives in-app destinations; by default they start HomeActivity with the route.
      */
     fun handle(
@@ -58,6 +71,7 @@ object NotificationRouter {
             openRoute(RouteNavigation.Home.route)
             return
         }
+        screenRoute(notification.type, data)?.let { openRoute(it); return }
         when (notification.type) {
             Constants.notificationTypeHome -> openRoute(RouteNavigation.Home.route)
             Constants.notificationTypeFreeMode -> openRoute(RouteNavigation.AbacusFreeMode.route)

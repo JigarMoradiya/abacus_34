@@ -33,6 +33,10 @@ object Constants {
     const val notificationTypeExercise = "exercise"
     const val notificationTypeNumberSequence = "number_sequence"
     const val notificationTypeSettings = "settings"
+    // 2026-12-16: Worksheets, the Grade Test map (optional "grade" 1..10 it opens on), the Grade Test certificates
+    const val notificationTypeWorksheets = "worksheets"
+    const val notificationTypeGradeTest = "grade_test"
+    const val notificationTypeCertificates = "certificates"
     const val notificationTypePurchase = "purchase"
     const val notificationTypeYoutubeVideo = "youtube_video"
     const val notificationTypeYoutubeChannel = "youtube_channel"

@@ -132,6 +132,8 @@ internal data class GTCertText(
     val sealWord: String,
     val sealNumber: String,
     val rtl: Boolean,
+    /** "Awarded by the Vedaavi Abacus app … Not an official qualification." (owner 2026-12-16) */
+    val disclaimer: String = "",
 )
 
 /** The texts of the certificate of [record] for [name] (composable: reads the app's strings and language). */
@@ -155,6 +157,7 @@ internal fun gtCertText(record: GTRecord, name: String): Pair<GTCertText, String
         sealWord = word.ifEmpty { suffix }.uppercase(locale),
         sealNumber = number,
         rtl = LocalLayoutDirection.current == LayoutDirection.Rtl,
+        disclaimer = stringResource(R.string.grade_test_cert_disclaimer),
     )
     return text to name
 }
@@ -318,6 +321,22 @@ internal object GTCertificatePainter {
         text(t.dateLabel, 320f, 376f, 11f, semi, GTInk2, maxW = 150f, lineHeight = 1.2f)
         // seal
         translate(486f, 304f) { seal(grade, t, bold) }
+        // between the QR block and the seal, above the gold frame (as iOS: top 401, 300 wide, 9.5): an app certificate,
+        // not an official one. One line when it fits, else two at the space nearest the middle.
+        if (t.disclaimer.isNotEmpty()) {
+            // up to 10% smaller stays one line (as on iOS, where English fits one line)
+            val lines = if (measure(t.disclaimer, 9.5f, semi, 0f) <= 330f) listOf(t.disclaimer) else twoLines(t.disclaimer)
+            val top = if (lines.size == 1) 407f else 401f
+            lines.forEachIndexed { i, line -> text(line, 320f, top + i * 12f, 9.5f, semi, GTInk2, maxW = 300f, lineHeight = 12f / 9.5f) }
+        }
+    }
+
+    /** [text] in two lines: at the space nearest the middle, else (Chinese, Japanese) at the middle letter. */
+    internal fun twoLines(text: String): List<String> {
+        if (text.length < 2) return listOf(text)
+        val mid = text.length / 2
+        val cut = text.indices.filter { text[it] == ' ' }.minByOrNull { kotlin.math.abs(it - mid) }
+        return if (cut != null) listOf(text.substring(0, cut), text.substring(cut + 1)) else listOf(text.substring(0, mid), text.substring(mid))
     }
 
     private fun DrawScope.rod(x: Float, shift: Int, heavenDown: Boolean, up: Int) {

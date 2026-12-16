@@ -75,6 +75,8 @@ internal fun GradeTestMap(
     onCertificates: () -> Unit,
     onAction: (Int) -> Unit,
     onLockedTap: (Int) -> Unit,
+    /** the ⓘ popup: why the Grade Test helps, the certificate's terms */
+    onInfo: () -> Unit = {},
 ) {
     val grade = GradeTestContent.grade(selected)
     GTPaletteFor(grade) { Box(Modifier.fillMaxSize()) {
@@ -140,6 +142,16 @@ internal fun GradeTestMap(
         // header: where every screen of the app has it (outside the mockup frame)
         GTHeader(stringResource(R.string.grade_test_title), onBack) {
             val u = LocalGTUnits.current
+                    // ⓘ beside "My certificates" (same 40 high pill), as iOS
+                    Box(
+                        Modifier.size(u.d(40f)).gtPill(u, 0.92f, LocalGTPalette.current.glass)
+                            .abSquash(cornerRadius = 50.dp, edgeHeight = 0.dp, onClick = onInfo),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        // a bold "i" like iOS's SF "info" glyph
+                        Text("i", style = u.text(20f, androidx.compose.ui.text.font.FontWeight.ExtraBold), color = LocalGTPalette.current.accent(GTBlue))
+                    }
+                    // the top bar's own 12 gap between the two pills (no extra spacer)
                     Box {
                         GTPillRow(u, Modifier.abSquash(cornerRadius = 50.dp, edgeHeight = 0.dp, onClick = onCertificates), 40f) {
                             Spacer(Modifier.width(u.d(12f)))

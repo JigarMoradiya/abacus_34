@@ -2324,6 +2324,19 @@
     <string name="grade_test_no_certs">ยังไม่มีเกียรติบัตร สอบผ่านสักขั้นเพื่อรับเกียรติบัตรนะ!</string>
     <string name="grade_test_paywall_title">ปลดล็อกทุกขั้น</string>
     <string name="grade_test_paywall_sub">ขั้น 3 ถึง 10 และเกียรติบัตรของแต่ละขั้นอยู่ในพรีเมียม</string>
+    <string name="grade_test_info_title">เกี่ยวกับการสอบเลื่อนขั้น</string>
+    <string name="grade_test_info_why_title">ทำไมควรสอบ</string>
+    <string name="grade_test_info_why_1">ฝึกเตรียมสอบเลื่อนขั้นและการแข่งขันลูกคิด ด้วยโจทย์แบบเดียวกัน</string>
+    <string name="grade_test_info_why_2">แต่ละขั้นจะวัดการดีดลูกคิดและการคิดเลขในใจที่เรียนมาถึงตอนนั้น</string>
+    <string name="grade_test_info_why_3">ส่วนที่จับเวลาช่วยสร้างความเร็วและความมั่นใจก่อนสอบจริง</string>
+    <string name="grade_test_info_why_4">บอกว่าลูกทำอะไรได้ดีแล้ว และควรฝึกอะไรต่อ</string>
+    <string name="grade_test_info_cert_title">เกี่ยวกับเกียรติบัตร</string>
+    <string name="grade_test_info_cert_1">เด็กต้องทำแบบทดสอบเอง ผู้ใหญ่ช่วยตอนฝึกได้ แต่ห้ามช่วยตอนสอบ</string>
+    <string name="grade_test_info_cert_2">เกียรติบัตรนี้ออกโดยแอป Vedaavi Abacus เมื่อสอบเลื่อนขั้นในแอปผ่าน</string>
+    <string name="grade_test_info_cert_3">มีไว้เพื่อให้กำลังใจเท่านั้น ไม่ได้ออกโดยรัฐบาล คณะกรรมการ โรงเรียน หรือหน่วยงานทางการใด ๆ</string>
+    <string name="grade_test_info_cert_4">ไม่ใช่วุฒิที่ได้รับการรับรอง และใช้สมัครเรียนหรือเป็นผลสอบไม่ได้</string>
+    <string name="grade_test_solve_alone">ทำเองนะ ห้ามผู้ใหญ่ช่วย</string>
+    <string name="grade_test_cert_disclaimer">มอบโดยแอป Vedaavi Abacus สำหรับการสอบเลื่อนขั้นในแอป ไม่ใช่วุฒิทางการ</string>
     <!-- m33_free_premium -->
     <string name="ob_free_level1_all">ระดับ 1 ทั้งหมด</string>
     <string name="ob_first_practice">20 หน้าแรกของระดับ 2</string>

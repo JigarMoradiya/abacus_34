@@ -2324,6 +2324,19 @@
     <string name="grade_test_no_certs">まだ合格証はないよ。級に合格してもらおう！</string>
     <string name="grade_test_paywall_title">すべての級を解放</string>
     <string name="grade_test_paywall_sub">8級〜1級とその合格証はプレミアムで受けられます。</string>
+    <string name="grade_test_info_title">そろばん検定について</string>
+    <string name="grade_test_info_why_title">受けるとよいこと</string>
+    <string name="grade_test_info_why_1">本番のそろばん検定や大会と同じような計算で練習できます。</string>
+    <string name="grade_test_info_why_2">各級で、それまでに習った珠の動かし方と暗算を確かめます。</string>
+    <string name="grade_test_info_why_3">時間制限のあるパートで、本番前にスピードと自信がつきます。</string>
+    <string name="grade_test_info_why_4">お子さまの得意なところと、次に練習することがわかります。</string>
+    <string name="grade_test_info_cert_title">合格証について</string>
+    <string name="grade_test_info_cert_1">検定はお子さま一人で解きます。大人は練習を手伝えますが、検定中は手伝えません。</string>
+    <string name="grade_test_info_cert_2">合格証は、Vedaavi Abacusアプリが、アプリ内のそろばん検定に合格したときに出すものです。</string>
+    <string name="grade_test_info_cert_3">はげみのためのものです。国、検定団体、学校などの公的機関が出すものではありません。</string>
+    <string name="grade_test_info_cert_4">公式な資格ではなく、入学や試験の成績には使えません。</string>
+    <string name="grade_test_solve_alone">自分の力でとこう。大人は手伝わないよ。</string>
+    <string name="grade_test_cert_disclaimer">Vedaavi Abacusアプリのアプリ内そろばん検定の合格証です。公式な資格ではありません。</string>
     <!-- m33_free_premium -->
     <string name="ob_free_level1_all">レベル1すべて</string>
     <string name="ob_first_practice">レベル2の最初の20ページ</string>

@@ -2376,6 +2376,19 @@
     <string name="grade_test_no_certs">Henüz sertifika yok. Bir kademeyi geç, sertifikanı kazan!</string>
     <string name="grade_test_paywall_title">Tüm kademelerin kilidini açın</string>
     <string name="grade_test_paywall_sub">3 ile 10 arasındaki kademeler ve sertifikaları Premium\'a dahildir.</string>
+    <string name="grade_test_info_title">Kademe Sınavı hakkında</string>
+    <string name="grade_test_info_why_title">Neden girmeli</string>
+    <string name="grade_test_info_why_1">Aynı türde işlemlerle abaküs kademe sınavlarına ve yarışmalarına hazırlanın.</string>
+    <string name="grade_test_info_why_2">Her kademe, o ana kadar öğrenilen boncuk hareketlerini ve zihinden hesabı ölçer.</string>
+    <string name="grade_test_info_why_3">Süreli bölümler, gerçek bir sınavdan önce hız ve özgüven kazandırır.</string>
+    <string name="grade_test_info_why_4">Çocuğunuzun neyi iyi bildiğini ve sırada neyi çalışması gerektiğini gösterir.</string>
+    <string name="grade_test_info_cert_title">Sertifika hakkında</string>
+    <string name="grade_test_info_cert_1">Sınavı çocuk tek başına çözmelidir. Büyükler alıştırmada yardım edebilir, sınavda edemez.</string>
+    <string name="grade_test_info_cert_2">Sertifika, Vedaavi Abacus uygulaması tarafından uygulama içindeki Kademe Sınavını geçenlere verilir.</string>
+    <string name="grade_test_info_cert_3">Yalnızca teşvik içindir. Hiçbir devlet, kurul, okul veya resmi kurum tarafından verilmez.</string>
+    <string name="grade_test_info_cert_4">Tanınmış bir yeterlilik değildir; okul kaydı veya sınav sonucu için kullanılamaz.</string>
+    <string name="grade_test_solve_alone">Kendin çöz. Büyüklerden yardım yok.</string>
+    <string name="grade_test_cert_disclaimer">Vedaavi Abacus uygulaması tarafından uygulama içi Kademe Sınavı için verilmiştir. Resmi bir yeterlilik değildir.</string>
     <!-- m33_free_premium -->
     <string name="ob_free_level1_all">Seviye 1\'in tamamı</string>
     <string name="ob_first_practice">Seviye 2\'nin ilk 20 sayfası</string>

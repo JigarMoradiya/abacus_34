@@ -27,7 +27,6 @@ import com.jigar.me.ui.view.ab.LocalAbThemed
 import com.jigar.me.ui.view.home.theme.AppDimens
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.random.Random
 import androidx.compose.ui.res.stringResource
 import com.jigar.me.R
 
@@ -48,17 +47,19 @@ fun ParentalGateDialog(
         AbParentalGate(onSuccess = onPassed, onClose = onCancelled)
         return
     }
-    // A times-sum (two digits x one digit), so a young child cannot just add: 12..29 x 6..9
-    var num1 by remember { mutableStateOf(Random.nextInt(12, 30)) }
-    var num2 by remember { mutableStateOf(Random.nextInt(6, 10)) }
+    // A times-sum (ParentGateSum: one digit x one digit), so a young child cannot just count
+    val first = remember { com.jigar.me.ui.view.ab.ParentGateSum.next() }
+    var num1 by remember { mutableStateOf(first.first) }
+    var num2 by remember { mutableStateOf(first.second) }
     var options by remember { mutableStateOf(generateOptions(num1 * num2)) }
     var wrongTries by remember { mutableStateOf(0) }
     val shakeOffset = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
 
     fun regenerate() {
-        num1 = Random.nextInt(12, 30)
-        num2 = Random.nextInt(6, 10)
+        val (a, b) = com.jigar.me.ui.view.ab.ParentGateSum.next()
+        num1 = a
+        num2 = b
         options = generateOptions(num1 * num2)
     }
 

@@ -2376,6 +2376,19 @@
     <string name="grade_test_no_certs">अभी कोई सर्टिफ़िकेट नहीं। कोई ग्रेड पास करो और सर्टिफ़िकेट पाओ!</string>
     <string name="grade_test_paywall_title">सभी ग्रेड खोलें</string>
     <string name="grade_test_paywall_sub">ग्रेड 3 से 10 और उनके सर्टिफ़िकेट प्रीमियम में हैं।</string>
+    <string name="grade_test_info_title">ग्रेड टेस्ट के बारे में</string>
+    <string name="grade_test_info_why_title">क्यों दें</string>
+    <string name="grade_test_info_why_1">अबेकस ग्रेड परीक्षा और प्रतियोगिताओं की तैयारी, उसी तरह के सवालों से।</string>
+    <string name="grade_test_info_why_2">हर ग्रेड अब तक सीखी बीड चालें और मन से गणित जाँचता है।</string>
+    <string name="grade_test_info_why_3">समय वाले हिस्से असली परीक्षा से पहले रफ़्तार और आत्मविश्वास बढ़ाते हैं।</string>
+    <string name="grade_test_info_why_4">दिखाता है कि आपका बच्चा क्या अच्छे से जानता है और आगे क्या अभ्यास करना है।</string>
+    <string name="grade_test_info_cert_title">सर्टिफ़िकेट के बारे में</string>
+    <string name="grade_test_info_cert_1">टेस्ट बच्चे को खुद हल करना है। बड़े अभ्यास में मदद कर सकते हैं, टेस्ट में नहीं।</string>
+    <string name="grade_test_info_cert_2">सर्टिफ़िकेट Vedaavi Abacus ऐप देता है, ऐप के अंदर का ग्रेड टेस्ट पास करने पर।</string>
+    <string name="grade_test_info_cert_3">यह सिर्फ़ प्रोत्साहन के लिए है। इसे कोई सरकार, बोर्ड, स्कूल या आधिकारिक संस्था जारी नहीं करती।</string>
+    <string name="grade_test_info_cert_4">यह कोई मान्य योग्यता नहीं है और इसे दाख़िले या परीक्षा परिणाम के लिए इस्तेमाल नहीं किया जा सकता।</string>
+    <string name="grade_test_solve_alone">खुद हल करो। बड़ों की मदद नहीं।</string>
+    <string name="grade_test_cert_disclaimer">Vedaavi Abacus ऐप द्वारा ऐप के ग्रेड टेस्ट के लिए दिया गया। यह आधिकारिक योग्यता नहीं है।</string>
     <!-- m33_free_premium -->
     <string name="ob_free_level1_all">पूरा लेवल 1</string>
     <string name="ob_first_practice">लेवल 2 के पहले 20 पन्ने</string>

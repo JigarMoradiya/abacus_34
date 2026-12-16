@@ -2593,6 +2593,20 @@
     <string name="grade_test_no_certs">No certificates yet. Pass a grade to get one!</string>
     <string name="grade_test_paywall_title">Unlock every grade</string>
     <string name="grade_test_paywall_sub">Grades 3 to 10 and their certificates are in Premium.</string>
+    <!-- Grade Test info popup, start-page reminder, certificate line (owner 2026-12-16) -->
+    <string name="grade_test_info_title">About the Grade Test</string>
+    <string name="grade_test_info_why_title">Why take it</string>
+    <string name="grade_test_info_why_1">Practise for abacus grade exams and competitions, with the same kinds of sums.</string>
+    <string name="grade_test_info_why_2">Each grade checks the bead moves and mental maths learned so far.</string>
+    <string name="grade_test_info_why_3">Timed parts build speed and confidence before a real exam.</string>
+    <string name="grade_test_info_why_4">Shows what your child knows well and what to practise next.</string>
+    <string name="grade_test_info_cert_title">About the certificate</string>
+    <string name="grade_test_info_cert_1">The child must solve the test alone. Grown-ups may help with practice, not with the test.</string>
+    <string name="grade_test_info_cert_2">The certificate is from the Vedaavi Abacus app, for passing its in-app Grade Test.</string>
+    <string name="grade_test_info_cert_3">It is for encouragement only. It is not issued by any government, board, school or official body.</string>
+    <string name="grade_test_info_cert_4">It is not a recognised qualification and cannot be used for admission or exam results.</string>
+    <string name="grade_test_solve_alone">Solve it by yourself. No help from grown-ups.</string>
+    <string name="grade_test_cert_disclaimer">Awarded by the Vedaavi Abacus app for its in-app Grade Test. Not an official qualification.</string>
     <!-- "How did you find this app?" (asked once on a new install without an ad link) -->
     <string name="found_via_title">How did you find this app?</string>
     <string name="found_via_message">A quick question for parents. It helps us reach more families.</string>

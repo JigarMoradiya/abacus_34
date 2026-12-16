@@ -251,7 +251,7 @@ fun HomeNavGraph(
                     navController.safeNavigate(RouteNavigation.WorksheetsHome.route)
                 },
                 onNavigateToGradeTest = {
-                    navController.safeNavigate(RouteNavigation.GradeTest.route)
+                    navController.safeNavigate(RouteNavigation.GradeTest.create())
                 },
             )
         }
@@ -1055,9 +1055,17 @@ fun HomeNavGraph(
         }
 
         // Grade Test: the grade map, start, test, result and certificates in one screen (its own steps inside)
-        composable(route = RouteNavigation.GradeTest.route) {
+        composable(
+            route = RouteNavigation.GradeTest.route,
+            arguments = listOf(
+                navArgument("grade") { type = NavType.IntType; defaultValue = 0 },
+                navArgument("open") { type = NavType.StringType; defaultValue = "" },
+            )
+        ) { entry ->
             com.jigar.me.ui.view.home.screens.grade_test.GradeTestRoute(
                 homeActivityViewModel = homeActivityViewModel,
+                startGrade = entry.arguments?.getInt("grade") ?: 0,
+                openCertificates = entry.arguments?.getString("open") == RouteNavigation.GradeTest.OPEN_CERTIFICATES,
                 onBack = { navController.safePopBackStack() },
                 onOpenLevel2Lesson = { lesson -> navController.safeNavigate(RouteNavigation.Level2Lesson.create(lesson)) },
                 onOpenLevel2Home = { navController.safeNavigate(RouteNavigation.Level2Home.route) },

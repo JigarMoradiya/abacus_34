@@ -27,6 +27,7 @@ import com.jigar.me.ui.view.ab.AbTone
 import com.jigar.me.ui.view.ab.LocalAbScale
 import com.jigar.me.ui.view.ab.abFixedStyle
 import com.jigar.me.ui.view.home.common_ui.LocalPreferencesHelper
+import com.jigar.me.ui.view.home.common_ui.dialogs.FreemiumLoginBottomSheet
 import com.jigar.me.ui.view.home.common_ui.dialogs.FreemiumPaywallBottomSheet
 import com.jigar.me.ui.view.home.common_ui.dialogs.PaywallContext
 import com.jigar.me.ui.view.home.screens.home.viewmodels.HomeActivityViewModel
@@ -50,12 +51,16 @@ internal sealed class GTScreen {
 /** Popups over the screen. */
 internal sealed class GTOverlay {
     data class Paywall(val grade: Int) : GTOverlay()
+    /** A guest taps a Premium grade: log in first (no grown-up question before it), then the paywall if needed. */
+    data class Login(val grade: Int) : GTOverlay()
     /** The grown-up question, then the name popup, then (when [then] is set) that certificate. */
     data class Gate(val then: GTRecord?) : GTOverlay()
     data class Name(val then: GTRecord?) : GTOverlay()
     /** [previewName]: debug previews only, a sample name that is not saved. */
     data class Certificate(val record: GTRecord, val previewName: String? = null) : GTOverlay()
     data class PracticeDone(val right: Int, val total: Int) : GTOverlay()
+    /** The ⓘ popup of the map. */
+    object Info : GTOverlay()
 }
 
 /**
@@ -68,6 +73,8 @@ internal class GradeTestState : ViewModel() {
     var progress by mutableStateOf(GTProgress())
     var loaded = false
     var opened = false
+    /** A push's grade / certificates (route values) applied once, not again after the screen is built anew. */
+    var linkApplied = false
 }
 
 /** The Grade Test from Home (route `GradeTest`). */
@@ -78,14 +85,25 @@ fun GradeTestRoute(
     onOpenLevel2Lesson: (Int) -> Unit,
     onOpenLevel2Home: () -> Unit,
     onOpenTimesTables: () -> Unit,
+    /** From a push (2026-12-16): the grade the map opens on (0 = the child's next grade, as usual). */
+    startGrade: Int = 0,
+    /** From a push: the certificates list. */
+    openCertificates: Boolean = false,
 ) {
     var isSubscribed by remember { mutableStateOf(homeActivityViewModel.isPurchasedForModule()) }
     LaunchedEffect(Unit) { homeActivityViewModel.isPurchasedFlow.collect { if (it) isSubscribed = true } }
     val state: GradeTestState = viewModel()
+    if (!state.linkApplied) {
+        state.linkApplied = true
+        if (startGrade in 1..GradeTestContent.GRADES) state.selected = startGrade
+        if (openCertificates) state.screen = GTScreen.Certificates
+    }
     GradeTestFlow(
         state = state,
         isSubscribed = isSubscribed,
         onSubscribed = { isSubscribed = true },
+        isLoggedIn = { homeActivityViewModel.isUserLoggedIn() },
+        onLoggedIn = { homeActivityViewModel.refreshPurchaseState(); homeActivityViewModel.isPurchasedForModule() },
         onBack = onBack,
         onLearn = { link ->
             when (link) {
@@ -108,6 +126,9 @@ internal fun GradeTestFlow(
     onSubscribed: () -> Unit,
     onBack: () -> Unit,
     onLearn: (GTLearn) -> Unit,
+    isLoggedIn: () -> Boolean = { true },
+    /** After a login from the Grade Test: refreshes the purchase state; true = the account has Premium. */
+    onLoggedIn: () -> Boolean = { false },
 ) {
     // The app's Light / Dark choice from Settings (owner 2026-12-11: in Dark mode the Grade Test stayed light). Only the colours
     // are passed in, not the whole AbTheme, so the Grade Test's sizes and popups stay exactly as they were checked.
@@ -117,7 +138,7 @@ internal fun GradeTestFlow(
         com.jigar.me.ui.view.ab.AbColors.Light
     }
     androidx.compose.runtime.CompositionLocalProvider(com.jigar.me.ui.view.ab.LocalAbColors provides colors) {
-        GradeTestFlowContent(state, isSubscribed, onSubscribed, onBack, onLearn)
+        GradeTestFlowContent(state, isSubscribed, onSubscribed, onBack, onLearn, isLoggedIn, onLoggedIn)
     }
 }
 
@@ -128,6 +149,8 @@ private fun GradeTestFlowContent(
     onSubscribed: () -> Unit,
     onBack: () -> Unit,
     onLearn: (GTLearn) -> Unit,
+    isLoggedIn: () -> Boolean,
+    onLoggedIn: () -> Boolean,
 ) {
     val prefs: PreferencesHelper = LocalPreferencesHelper.current
     val context = LocalContext.current
@@ -142,8 +165,10 @@ private fun GradeTestFlowContent(
     }
 
     fun open(grade: Int) {
-        when (FreemiumManager.gradeTestGate(grade, isSubscribed)) {
+        when (FreemiumManager.gradeTestGate(grade, isSubscribed, isLoggedIn())) {
             FreemiumManager.GateResult.ALLOW -> state.screen = GTScreen.Start(grade)
+            FreemiumManager.GateResult.REQUIRE_LOGIN, FreemiumManager.GateResult.REQUIRE_LOGIN_THEN_PAYWALL ->
+                state.overlay = GTOverlay.Login(grade)
             else -> state.overlay = GTOverlay.Paywall(grade)
         }
     }
@@ -173,6 +198,7 @@ private fun GradeTestFlowContent(
                     onSelect = { state.selected = it },
                     onBack = { gate.run(onBack) },
                     onCertificates = { gate.run { state.screen = GTScreen.Certificates } },
+                    onInfo = { gate.run { state.overlay = GTOverlay.Info } },
                     onAction = { n -> gate.run { open(n) } },
                     onLockedTap = { n ->
                         AppAnalytics.log(AppAnalytics.GRADE_TEST_LOCKED_TAP, "grade" to n)
@@ -242,9 +268,30 @@ private fun GradeTestFlowContent(
 
         when (val o = state.overlay) {
             null -> Unit
+            GTOverlay.Info -> {
+                BackHandler { state.overlay = null }
+                GTInfoDialog(onClose = { state.overlay = null })
+            }
+            is GTOverlay.Login -> {
+                BackHandler { state.overlay = null }
+                FreemiumLoginBottomSheet(
+                    showContinueWithoutSaving = false,
+                    skipParentalGate = true,
+                    onLoginSuccess = {
+                        if (onLoggedIn()) {
+                            onSubscribed(); state.overlay = null; state.screen = GTScreen.Start(o.grade)
+                        } else {
+                            state.overlay = GTOverlay.Paywall(o.grade)
+                        }
+                    },
+                    onDismiss = { state.overlay = null },
+                )
+            }
             is GTOverlay.Paywall -> {
                 // The sheet has no Back of its own, so Back reached the map and left Grade Test; now it only closes the sheet (as on iOS).
                 BackHandler { state.overlay = null }
+                // Premium found a moment after a login (the store answers late): the test opens
+                LaunchedEffect(isSubscribed) { if (isSubscribed) { state.overlay = null; state.screen = GTScreen.Start(o.grade) } }
                 FreemiumPaywallBottomSheet(
                     paywallContext = PaywallContext.GRADE_TEST,
                     onSubscriptionActivated = { onSubscribed(); state.overlay = null; state.screen = GTScreen.Start(o.grade) },
@@ -338,6 +385,7 @@ object GradeTestPreviews {
                     state.overlay = GTOverlay.Certificate(record, previewName = "Aarav Patel")
                 }
                 "gradetest-certs" -> state.screen = GTScreen.Certificates
+                "gradetest-info" -> state.overlay = GTOverlay.Info
                 "gradetest-name" -> {
                     state.screen = GTScreen.Certificates
                     state.overlay = GTOverlay.Name(null)

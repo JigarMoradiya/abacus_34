@@ -62,6 +62,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material.icons.rounded.HowToReg
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jigar.me.R
@@ -171,6 +172,8 @@ internal fun GradeTestStart(
                     Spacer(Modifier.weight(1f))
                     AppDirection {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(u.d(8f), Alignment.End), verticalAlignment = Alignment.Bottom) {
+                            // the child solves the test alone (owner 2026-12-16; the certificate's terms are in the ⓘ popup)
+                            GTSolveAlone(Modifier.weight(1f).align(Alignment.CenterVertically))
                             // white by day; the raised dark gray in the app's Dark mode, like the other plain Grade Test buttons (owner 2026-12-11)
                             val pal = LocalGTPalette.current
                             GTChunkyButton(
@@ -212,6 +215,43 @@ internal fun GradeTestStart(
                 }
 
     } }
+}
+
+/**
+ * "Solve it by yourself. No help from grown-ups." as iOS: one line at 10.5, 10 or 9.5 (the first that fits), else two
+ * close lines split at the space nearest the middle (owner 2026-12-16: smaller, one line, lines closer).
+ */
+@Composable
+private fun GTSolveAlone(modifier: Modifier) {
+    val u = LocalGTUnits.current
+    val ink = LocalGTPalette.current.accent(GTPurple)
+    val text = stringResource(R.string.grade_test_solve_alone)
+    val measurer = rememberTextMeasurer()
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+        val room = constraints.maxWidth - with(LocalDensity.current) { u.d(16f).roundToPx() }
+        val size = listOf(10.5f, 10f, 9.5f).firstOrNull {
+            measurer.measure(text, u.text(it, FontWeight.Bold), maxLines = 1, softWrap = false).size.width <= room
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.HowToReg, null, Modifier.size(u.d(12f)), tint = ink)
+            Spacer(Modifier.width(u.d(4f)))
+            if (size != null) {
+                Text(text, style = u.text(size, FontWeight.Bold), color = ink, maxLines = 1, softWrap = false)
+            } else {
+                val style = u.text(10.5f, FontWeight.Bold)
+                Text(
+                    GTCertificatePainter.twoLines(text).joinToString("\n"),
+                    style = style.copy(
+                        lineHeight = style.fontSize * 1.2f,
+                        lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
+                            androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.Both,
+                        ),
+                    ),
+                    color = ink, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
 }
 
 @Composable

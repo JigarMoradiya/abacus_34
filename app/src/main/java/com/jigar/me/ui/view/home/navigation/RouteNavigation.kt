@@ -160,7 +160,18 @@ sealed class RouteNavigation(val route: String) {
     /** Worksheets: the 3 cards, then one card's maker ([card] = WSCard.raw: addSub, multiply, divide). */
     object WorksheetsHome : RouteNavigation("WorksheetsHome")
     /** Grade Test: the grade map and everything in it (start, test, result, certificate) as one screen. */
-    object GradeTest : RouteNavigation("GradeTest")
+    /**
+     * Grade Test. Optional (a push, 2026-12-16): [grade] = the grade the map opens on, certificates = the certificates list;
+     * plain "GradeTest" (the Home tile) matches too.
+     */
+    object GradeTest : RouteNavigation("GradeTest?grade={grade}&open={open}") {
+        const val OPEN_CERTIFICATES = "certificates"
+        fun create(grade: Int = 0, certificates: Boolean = false): String = when {
+            certificates -> "GradeTest?open=$OPEN_CERTIFICATES"
+            grade in 1..10 -> "GradeTest?grade=$grade"
+            else -> "GradeTest"
+        }
+    }
     object WorksheetMaker : RouteNavigation("WorksheetMaker/{card}") {
         fun create(card: String): String = "WorksheetMaker/$card"
     }
