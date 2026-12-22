@@ -108,7 +108,11 @@ class MyApplication : Application(), Configuration.Provider {
             }
             // the app came to the front: a new day is reported once (a process can stay alive across days)
             override fun onActivityStarted(activity: Activity) {
-                if (activity is HomeActivity) fcmTokenManager.requestSync()
+                if (activity is HomeActivity) {
+                    fcmTokenManager.requestSync()
+                    // the install report once a day too: guests' "last opened" and push token (2026-12-22)
+                    installSourceManager.requestSync()
+                }
                 if (startedActivities++ == 0) {
                     AppUsageTracker.start()
                     progressSyncManager.requestSync()

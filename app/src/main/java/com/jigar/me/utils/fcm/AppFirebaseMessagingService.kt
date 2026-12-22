@@ -27,9 +27,14 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
     @Inject
     lateinit var fcmTokenManager: FcmTokenManager
 
+    @Inject
+    lateinit var installSourceManager: com.jigar.me.utils.install.InstallSourceManager
+
     override fun onNewToken(token: String) {
         super.onNewToken(token)
         fcmTokenManager.requestSync()
+        // guests too: the install report carries the token (2026-12-22)
+        installSourceManager.requestSync()
     }
 
     // Only invoked while the app is in foreground (or for data-only messages); background

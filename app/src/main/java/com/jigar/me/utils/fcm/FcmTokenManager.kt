@@ -2,7 +2,6 @@ package com.jigar.me.utils.fcm
 
 import android.content.Context
 import android.util.Log
-import com.google.firebase.messaging.FirebaseMessaging
 import com.google.gson.Gson
 import com.jigar.me.BuildConfig
 import com.jigar.me.data.model.data.FcmTokenRequest
@@ -24,12 +23,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.coroutines.resume
 
 /**
  * Keeps the logged-in student's push details on our server: the FCM token plus the country, app language and paid status
@@ -102,19 +99,7 @@ class FcmTokenManager @Inject constructor(
         }
     }
 
-    private suspend fun currentToken(): String? = try {
-        suspendCancellableCoroutine { continuation ->
-            FirebaseMessaging.getInstance().token
-                .addOnSuccessListener { continuation.resume(it?.takeIf { token -> token.isNotEmpty() }) }
-                .addOnFailureListener {
-                    Log.e(TAG, "token fetch failed", it)
-                    continuation.resume(null)
-                }
-        }
-    } catch (e: Exception) {
-        Log.e(TAG, "token fetch failed", e)
-        null
-    }
+    private suspend fun currentToken(): String? = FcmToken.current()
 
     private suspend fun send(request: FcmTokenRequest, accessToken: String? = null): Boolean = try {
         val response = apiRepository.updateFcmToken(request, accessToken)

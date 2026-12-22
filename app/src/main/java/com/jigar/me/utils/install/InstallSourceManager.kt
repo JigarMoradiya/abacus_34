@@ -13,9 +13,13 @@ import com.jigar.me.data.model.data.LoginData
 import com.jigar.me.data.pref.AppPreferencesHelper
 import com.jigar.me.data.repositories.StudentApiRepository
 import com.jigar.me.utils.AppConstants
+import com.jigar.me.utils.CommonUtils
 import com.jigar.me.utils.DeviceCountry
 import com.jigar.me.utils.LanguageManager
 import com.jigar.me.utils.Resource
+import com.jigar.me.utils.RevenueCatHelper
+import com.jigar.me.utils.StreakManager
+import com.jigar.me.utils.fcm.FcmToken
 import com.revenuecat.purchases.Purchases
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -23,6 +27,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -62,6 +68,13 @@ class InstallSourceManager @Inject constructor(
                 }
             }
             if (!store.getBoolean(KEY_REFERRER_DONE, false)) readReferrer() else requestSync()
+            // paid status is in the report (guests' push filter): send again when free / paid really flips
+            scope.launch {
+                RevenueCatHelper.customerInfoFlow
+                    .map { CommonUtils.checkPurchaseForExerciseExamCCM(prefs) }
+                    .distinctUntilChanged()
+                    .collect { requestSync() }
+            }
         } catch (e: Throwable) {
             // e.g. a phone that does not let the app reach the Play Store's service: what is known is still sent
             Log.e(TAG, "start failed", e)
@@ -69,7 +82,10 @@ class InstallSourceManager @Inject constructor(
         }
     }
 
-    /** Asks for a send in [SYNC_DELAY_MS] (app start, the tag read, a login, the parent's answer); asks meanwhile join it. */
+    /**
+     * Asks for a send in [SYNC_DELAY_MS] (app start, Home in front, the tag read, a login, the parent's answer, a new push token,
+     * paid status flips); asks meanwhile join it.
+     */
     fun requestSync() {
         synchronized(this) {
             pending?.cancel()
@@ -137,6 +153,8 @@ class InstallSourceManager @Inject constructor(
         val referrer = store.getString(KEY_REFERRER, null)?.takeIf { it.isNotBlank() }
         val foundVia = store.getString(KEY_FOUND_VIA, null)
         val rcUserId = try { Purchases.sharedInstance.appUserID } catch (_: Throwable) { null }
+        val fcmToken = FcmToken.current()
+        val premium = CommonUtils.checkPurchaseForExerciseExamCCM(prefs)
         val request = InstallRequest(
             install_id = installId,
             referrer = referrer,
@@ -146,10 +164,16 @@ class InstallSourceManager @Inject constructor(
             country = DeviceCountry.code(context),
             language = LanguageManager.currentTag(),
             installed_at = firstInstallTime()?.let { InstallTag.isoUtc(it) },
+            fcm_token = fcmToken,
+            is_premium = premium,
         )
-        // sent again only when something changed (a login, another RevenueCat id, the answer, an update)
-        val key = listOf(loggedIn, studentId(), referrer, foundVia, rcUserId, request.app_version, request.country, request.language)
-            .joinToString("|")
+        // sent again only when something changed (a login, another RevenueCat id, the answer, an update, the push token, paid
+        // status) and once a day (the server's "last opened" for guests)
+        val key = InstallSync.key(
+            day = StreakManager.today(), loggedIn = loggedIn, studentId = studentId(), referrer = referrer, foundVia = foundVia,
+            rcUserId = rcUserId, appVersion = request.app_version, country = request.country, language = request.language,
+            fcmToken = fcmToken, premium = premium,
+        )
         mutex.withLock {
             if (store.getString(KEY_LAST_SENT, "") == key) return@withLock
             tagRevenueCat(installId, InstallTag.parse(referrer), foundVia)

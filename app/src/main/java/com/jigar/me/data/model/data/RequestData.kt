@@ -134,6 +134,9 @@ data class InstallRequest(
     @SerializedName("language") var language: String? = null,
     // when the app was first installed on this phone (UTC, "2026-12-15T04:30:00Z"): an update is not a new install
     @SerializedName("installed_at") var installed_at: String? = null,
+    // this phone's push token and paid status (2026-12-22): guests can get notifications too (older servers ignore them)
+    @SerializedName("fcm_token") var fcm_token: String? = null,
+    @SerializedName("is_premium") var is_premium: Boolean? = null,
 )
 
 // PUT student/progress: the parts of the progress summary that changed since the last send (null parts are left out
