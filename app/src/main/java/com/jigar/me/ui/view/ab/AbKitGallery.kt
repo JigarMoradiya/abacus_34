@@ -44,6 +44,9 @@ object AbDebugScreens {
                 "art" -> AbArtPreview()
                 "board" -> AbBoardPreview()
                 "paywall" -> AbPaywallPreview()
+                // My Premium (2026-12-23), with `--es ab_sub_status renews|ends|lifetime|active` and `--ez ab_before_you_go true`
+                "mypremium" -> com.jigar.me.ui.view.home.screens.subscriber.MyPremiumRoute(
+                    prefs = com.jigar.me.ui.view.home.common_ui.LocalPreferencesHelper.current, onBackClick = {})
                 "paywalloffer" -> AbPaywallPreview(timedOffer = true)
                 "paywallbiggest" -> AbPaywallPreview(campaign = true)
                 "purchasebiggest" -> AbPurchasePreview(campaign = true)

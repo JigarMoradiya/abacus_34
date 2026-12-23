@@ -138,6 +138,9 @@ sealed class RouteNavigation(val route: String) {
 
     object Purchase : RouteNavigation("Purchase")
 
+    // 2026-12-23: the Parent page's Subscription row for a Premium parent
+    object MyPremium : RouteNavigation("MyPremium")
+
     object YoutubeVideo : RouteNavigation("YoutubeVideo")
 
 

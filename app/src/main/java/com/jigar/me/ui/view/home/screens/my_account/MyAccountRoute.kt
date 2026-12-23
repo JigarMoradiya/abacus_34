@@ -72,12 +72,14 @@ fun MyAccountRoute(
     onBackClick: () -> Unit,
     onNavigateToFAQs: () -> Unit,
     onNavigateToPurchase: () -> Unit,
+    onNavigateToMyPremium: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToReportHistory: () -> Unit,
     onNavigateToCredentials: () -> Unit,
 ) {
     val viewModel: MyAccountViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val prefsForPlan = com.jigar.me.ui.view.home.common_ui.LocalPreferencesHelper.current
     val context = LocalContext.current
     // logged out (the button, "Log out anyway" or a delete request): Home starts again as a guest
     LaunchedEffect(uiState.isLoggedOut) {
@@ -133,7 +135,10 @@ fun MyAccountRoute(
                 when (tag) {
                     "login" -> showLoginSheet = true
                     "faqs" -> openWithGate { onNavigateToFAQs() }
-                    "subscription" -> openWithGate { onNavigateToPurchase() }
+                    // a Premium parent sees their plan (My Premium); a free parent the plans screen
+                    "subscription" -> openWithGate {
+                        if (com.jigar.me.utils.CommonUtils.checkPurchaseForExerciseExamCCM(prefsForPlan)) onNavigateToMyPremium() else onNavigateToPurchase()
+                    }
                     "setting" -> onNavigateToSettings()
                     "report_history" -> {
                         if (uiState.isLoggedIn) onNavigateToReportHistory()

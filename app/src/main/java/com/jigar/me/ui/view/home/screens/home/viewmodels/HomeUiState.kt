@@ -46,6 +46,12 @@ data class HomeUiState(
 
     // A failed renewal: the store's "manage subscription" page, set while the payment-problem prompt is due
     val billingIssueUrl: String? = null,
+
+    // Subscriber care (2026-12-23): the "Premium ends on X" chip's date (auto-renew off, paid days left), its dialog, and the
+    // one-time "You're on the free version" message
+    val premiumEndsDate: java.util.Date? = null,
+    val showEndsDialog: Boolean = false,
+    val showFreeVersion: Boolean = false,
 )
 
 // The time-limited Home offer card (Remote Config `home_offer`)

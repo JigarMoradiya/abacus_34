@@ -61,6 +61,7 @@ class HomeFragmentViewModel @Inject constructor(
         initStoreOffer()
         observePremium()
         checkBillingIssue()
+        checkSubscriberCare()
     }
 
     // Time-limited Home offer (Remote Config `home_offer`). `enabled` + `product` is
@@ -143,7 +144,9 @@ class HomeFragmentViewModel @Inject constructor(
     private fun observePremium() {
         viewModelScope.launch {
             RevenueCatHelper.customerInfoFlow.collect {
-                updateState_ { copy(isPremium = CommonUtils.checkPurchaseForExerciseExamCCM(prefs), ownsLifetime = CommonUtils.ownsLifetimePlan(prefs)) }
+                updateState_ { copy(isPremium = CommonUtils.checkPurchaseForExerciseExamCCM(prefs), ownsLifetime = CommonUtils.ownsLifetimePlan(prefs),
+                    // auto-renew turned on or off, Premium ended: the chip follows
+                    premiumEndsDate = com.jigar.me.utils.subscriber.SubscriberCareLive.endsChipDate(prefs)) }
                 // a purchase, a restore or an assigned plan ends the offer's notifications right away
                 if (CommonUtils.checkPurchaseForExerciseExamCCM(prefs)) OfferNotifications.cancelAll(context)
             }
@@ -301,6 +304,39 @@ class HomeFragmentViewModel @Inject constructor(
 
     fun dismissBillingIssue() = updateState_ { copy(billingIssueUrl = null) }
 
+    // Subscriber care: the "Premium ends" chip, and the one-time message when this phone's store Premium has ended. RevenueCat's
+    // customer arrives a moment after launch, so wait for the first one.
+    private fun checkSubscriberCare() {
+        viewModelScope.launch {
+            RevenueCatHelper.customerInfoFlow.first { it != null || (BuildConfig.DEBUG && com.jigar.me.utils.subscriber.SubscriberCareLive.debugStatus != null) }
+            val freeVersion = com.jigar.me.utils.subscriber.SubscriberCareLive.freeVersionDue(prefs)
+            val endsDate = com.jigar.me.utils.subscriber.SubscriberCareLive.endsChipDate(prefs)
+            updateState_ {
+                copy(
+                    premiumEndsDate = endsDate,
+                    showFreeVersion = freeVersion && billingIssueUrl == null,
+                    showEndsDialog = BuildConfig.DEBUG && com.jigar.me.utils.subscriber.SubscriberCareLive.debugEndsDialog && endsDate != null,
+                )
+            }
+        }
+    }
+
+    fun openEndsDialog() = updateState_ { copy(showEndsDialog = true) }
+    fun closeEndsDialog() = updateState_ { copy(showEndsDialog = false) }
+
+    /** "Not now" on the chip's dialog: hidden for 3 days. */
+    fun hideEndsChip() {
+        com.jigar.me.utils.subscriber.SubscriberCareLive.hideEndsChip(prefs)
+        updateState_ { copy(showEndsDialog = false, premiumEndsDate = null) }
+    }
+
+    fun dismissFreeVersion() {
+        com.jigar.me.utils.subscriber.SubscriberCareLive.markFreeVersionShown(prefs)
+        updateState_ { copy(showFreeVersion = false) }
+    }
+
+    fun stillFreeRes(): List<Int> = com.jigar.me.utils.subscriber.SubscriberCareLive.stillFreeRes(prefs)
+
     fun dismissStreakMilestone() {
         updateState_ { copy(streakMilestoneAwarded = null) }
         maybeShowReviewGate()
@@ -311,6 +347,8 @@ class HomeFragmentViewModel @Inject constructor(
     // never both be eligible the same day since the milestone gate's earliest
     // day is 3), so the two overlays never stack.
     private fun maybeShowReviewGate() {
+        // the free-version message is up: the review ask waits for another day (never two popups at once)
+        if (state().showFreeVersion) return
         if (AppReviewManager.shouldShowDay2Review(prefs)) {
             AppReviewManager.onDay2ReviewShown(prefs)
             updateState_ { copy(showDay2Review = true) }

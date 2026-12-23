@@ -971,9 +971,17 @@ fun HomeNavGraph(
                 onBackClick = { navController.safePopBackStack() },
                 onNavigateToFAQs = { navController.safeNavigate(RouteNavigation.FAQs.route) },
                 onNavigateToPurchase = { navController.safeNavigate(RouteNavigation.Purchase.route) },
+                onNavigateToMyPremium = { navController.safeNavigate(RouteNavigation.MyPremium.route) },
                 onNavigateToSettings = { navController.safeNavigate(RouteNavigation.Settings.route) },
                 onNavigateToReportHistory = { navController.safeNavigate(RouteNavigation.ReportHistory.route) },
                 onNavigateToCredentials = { navController.safeNavigate(RouteNavigation.CredentialsLoginLandscape.route) },
+            )
+        }
+
+        composable(route = RouteNavigation.MyPremium.route) {
+            com.jigar.me.ui.view.home.screens.subscriber.MyPremiumRoute(
+                prefs = com.jigar.me.ui.view.home.common_ui.LocalPreferencesHelper.current,
+                onBackClick = { navController.safePopBackStack() },
             )
         }
 

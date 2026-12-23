@@ -171,6 +171,11 @@ class HomeActivity : AppCompatActivity() {   // AppCompat so the chosen app lang
             }
             if (BuildConfig.DEBUG) {
                 com.jigar.me.utils.FreemiumWindow.debugBillingIssue = intent.getBooleanExtra("ab_billing_issue", false)
+                // subscriber care screens without a real plan (2026-12-23)
+                com.jigar.me.utils.subscriber.SubscriberCareLive.debugStatus = intent.getStringExtra("ab_sub_status")
+                com.jigar.me.utils.subscriber.SubscriberCareLive.debugFreeVersion = intent.getBooleanExtra("ab_free_version", false)
+                com.jigar.me.utils.subscriber.SubscriberCareLive.debugBeforeYouGo = intent.getBooleanExtra("ab_before_you_go", false)
+                com.jigar.me.utils.subscriber.SubscriberCareLive.debugEndsDialog = intent.getBooleanExtra("ab_ends_dialog", false)
                 com.jigar.me.utils.FreemiumWindow.debugReturningDay = if (intent.hasExtra("ab_returning_day")) intent.getIntExtra("ab_returning_day", 0) else null
                 if (intent.getBooleanExtra("ab_home_offer", false)) {
                     preferences.setCustomParam(AppConstants.RemoteConfig.homeOffer, "{\"enabled\":true,\"duration_min\":10,\"name\":\"Special offer\",\"product\":\"yearly\"}")

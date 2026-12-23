@@ -403,7 +403,7 @@ fun HomeScreen(
                             onLevel3 = onNavigateToLevel3,
                             onLevel4 = onNavigateToLevel4,
                         )
-                        if (activeOffer != null && !isTablet) {
+                        if ((activeOffer != null || uiState.premiumEndsDate != null) && !isTablet) {
                             WeeklyReportCard(viewModel.weeklyStats()) { showWeeklyReport = true }
                         }
                     }
@@ -432,7 +432,12 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            if (activeOffer != null) {
+                            val endsDate = uiState.premiumEndsDate
+                            if (endsDate != null) {
+                                com.jigar.me.ui.view.home.screens.subscriber.PremiumEndsChip(endsDate) {
+                                    AudioPlayerManager.playSoundBtnClick(); viewModel.openEndsDialog()
+                                }
+                            } else if (activeOffer != null) {
                                 HomeOfferBadge(
                                     title = activeOffer.title,
                                     startedAtMillis = activeOffer.startedAtMillis,
@@ -475,10 +480,15 @@ fun HomeScreen(
                                 .padding(horizontal = Dimens16)
                                 .padding(bottom = Dimens12)
                                 .padding(top = Dimens8),
-                            horizontalArrangement = if (activeOffer != null) Arrangement.SpaceBetween else Arrangement.End,
+                            horizontalArrangement = if (activeOffer != null || uiState.premiumEndsDate != null) Arrangement.SpaceBetween else Arrangement.End,
                             verticalAlignment = Alignment.Bottom
                         ) {
-                            if (activeOffer != null) {
+                            val endsDateTablet = uiState.premiumEndsDate
+                            if (endsDateTablet != null) {
+                                com.jigar.me.ui.view.home.screens.subscriber.PremiumEndsChip(endsDateTablet) {
+                                    AudioPlayerManager.playSoundBtnClick(); viewModel.openEndsDialog()
+                                }
+                            } else if (activeOffer != null) {
                                 HomeOfferSidebarCard(
                                     title = activeOffer.title,
                                     startedAtMillis = activeOffer.startedAtMillis,
@@ -590,7 +600,7 @@ fun HomeScreen(
         )
         // ── "How did you find this app?": once, on a new install without an ad link; one tap answers, Skip closes ──
         // (a payment-problem prompt arriving a moment later takes its place: the two never stack)
-        if (uiState.showFoundVia && uiState.billingIssueUrl == null && !uiState.isShowNotificationSettingPopup) {
+        if (uiState.showFoundVia && uiState.billingIssueUrl == null && !uiState.isShowNotificationSettingPopup && !uiState.showFreeVersion && !uiState.showEndsDialog) {
             com.jigar.me.ui.view.home.common_ui.sheets.FoundViaDialog(
                 onAnswer = { viewModel.answerFoundVia(it) },
                 onSkip = { viewModel.skipFoundVia() },
@@ -648,6 +658,29 @@ fun HomeScreen(
                     viewModel.dismissBillingIssue()
                     openURLWithGate { uriHandler.openUri(url) }
                 },
+            )
+        }
+        // "Premium ends on X" (the chip): Turn on renewal = the grown-up question, then the Play Store page; Not now = 3 days
+        val endsDialogDate = uiState.premiumEndsDate
+        if (uiState.showEndsDialog && endsDialogDate != null) {
+            val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+            com.jigar.me.ui.view.home.screens.subscriber.PremiumEndsDialog(
+                endDate = endsDialogDate,
+                onTurnOn = {
+                    viewModel.closeEndsDialog()
+                    openURLWithGate { uriHandler.openUri(com.jigar.me.utils.subscriber.SubscriberCareLive.managementUrl) }
+                },
+                onNotNow = { viewModel.hideEndsChip() },
+            )
+        }
+        // once, when this phone's store Premium has ended
+        // (it waits while another popup is up: a review ask, a streak milestone, the parent reminder, the notification sheet)
+        if (uiState.showFreeVersion && uiState.billingIssueUrl == null && !uiState.showDay2Review && !uiState.showReviewGate
+            && uiState.streakMilestoneAwarded == null && !uiState.showParentReminder && !uiState.isShowNotificationSettingPopup) {
+            com.jigar.me.ui.view.home.screens.subscriber.FreeVersionDialog(
+                stillFree = viewModel.stillFreeRes(),
+                onSeePlans = { viewModel.dismissFreeVersion(); onNavigateToPurchase() },
+                onClose = { viewModel.dismissFreeVersion() },
             )
         }
         // Parent reminder on day 3 / day 7: the grown-up question, then the plans
