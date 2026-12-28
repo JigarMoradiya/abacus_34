@@ -64,6 +64,8 @@ fun AbFitToSpace(
     modifier: Modifier = Modifier,
     alignment: Alignment = Alignment.Center,
     stretchWidth: Boolean = false,
+    /** Centred content that must keep its own width too (e.g. an abacus, whose canvas stretches into any width it is given). */
+    hugWidth: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     var fitScale by remember { mutableFloatStateOf(1f) }
@@ -95,7 +97,7 @@ fun AbFitToSpace(
             val availH = constraints.maxHeight
             // Start-aligned content hugs its own width (its start edge is the space's start edge); centred content is
             // offered the full width.
-            val hugsWidth = alignment != Alignment.Center && !stretchWidth
+            val hugsWidth = (hugWidth || alignment != Alignment.Center) && !stretchWidth
 
             fun measureAt(width: Int?): Placeable = child.measure(
                 Constraints(
@@ -220,7 +222,7 @@ fun AbFitOnPhone(
     if (LocalAbScale.current.isTablet) {
         Box(modifier) { content() }
     } else {
-        AbFitToSpace(modifier, alignment, stretchWidth, content)
+        AbFitToSpace(modifier, alignment, stretchWidth, content = content)
     }
 }
 

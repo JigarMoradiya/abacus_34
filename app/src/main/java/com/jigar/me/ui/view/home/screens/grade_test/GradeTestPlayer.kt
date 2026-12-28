@@ -52,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -442,7 +443,7 @@ internal fun GradeTestPlayer(
 }
 
 /** Speaks [text] and returns when it is said (at most a few seconds, so a silent phone never hangs the test). */
-private suspend fun speakAndWait(tts: com.jigar.me.ui.jetpack.utils.TextToSpeechManager, text: String, id: String) {
+internal suspend fun speakAndWait(tts: com.jigar.me.ui.jetpack.utils.TextToSpeechManager, text: String, id: String) {
     // normally the voice reports when it is done; the limit is only for a voice that never does (longer for a slow voice)
     val limit = GradeTestContent.speechWaitMs(text.length, tts.speechRate())
     withTimeoutOrNull(limit) {
@@ -454,7 +455,7 @@ private suspend fun speakAndWait(tts: com.jigar.me.ui.jetpack.utils.TextToSpeech
 }
 
 @Composable
-private fun GTPartChip(kind: GTKind, index: Int, count: Int, practice: Boolean, modifier: Modifier) {
+internal fun GTPartChip(kind: GTKind, index: Int, count: Int, practice: Boolean, modifier: Modifier) {
     val s = LocalAbScale.current.factor
     val style = kind.style()
     val name = stringResource(style.name)
@@ -473,7 +474,7 @@ private fun GTPartChip(kind: GTKind, index: Int, count: Int, practice: Boolean, 
 }
 
 @Composable
-private fun GTSmallPill(text: String) {
+internal fun GTSmallPill(text: String) {
     val s = LocalAbScale.current.factor
     Box(Modifier.height(36.dp * s).background(LocalGTPalette.current.glass.copy(alpha = 0.95f), RoundedCornerShape(50)).padding(horizontal = 12.dp * s), contentAlignment = Alignment.Center) {
         Text(text, style = abFixedStyle(16f * s, tabular = true), color = LocalGTPalette.current.ink, maxLines = 1)
@@ -482,7 +483,7 @@ private fun GTSmallPill(text: String) {
 
 /** mm:ss, red and pulsing in the last 15 s. */
 @Composable
-private fun GTTimerPill(remaining: Int) {
+internal fun GTTimerPill(remaining: Int) {
     val s = LocalAbScale.current.factor
     val hurry = remaining <= 15
     val pulse = if (hurry) {
@@ -529,20 +530,31 @@ private fun GTProgressDots(answers: List<String>, current: Int, color: Color, pr
 
 /** The abacus for a visual part: a readout ("735" while the number is shown, "? ? ?" while hidden), Reset, the abacus. */
 @Composable
-private fun GTAbacusPanel(
+internal fun GTAbacusPanel(
     abCalc: AbacusCalculations,
     rods: Int,
     shown: Boolean,
     prefs: com.jigar.me.data.pref.AppPreferencesHelper,
     modifier: Modifier,
     onAbacusRight: (Float) -> Unit,
+    /** The championship hides the rod names (owner 2026-12-28); the Grade Test keeps them. */
+    hideRodNames: Boolean = false,
+    /** The championship uses the plain frame (owner 2026-12-28: "remove abacus frame"); the Grade Test keeps the toy frame. */
+    frameStyle: AbacusFrameStyle = AbacusFrameStyle.Toy,
+    /** The championship's abacus has no frame at all (owner 2026-12-28). */
+    hideFrame: Boolean = false,
+    /** A plain colour behind the abacus itself (the championship: white inside the frame, owner 2026-12-28). */
+    abacusBackground: Color? = null,
+    /**
+     * The readout and the abacus kept together at their real shape and placed at the END of the space (the championship: next to
+     * the hint / keypad, owner 2026-12-28). The abacus is never squeezed narrower than it is drawn.
+     */
+    alignEnd: Boolean = false,
+    /** Where [alignEnd] sets the readout + abacus in its space: the end (default) or, e.g., the centre. */
+    fitAlignment: Alignment = Alignment.CenterEnd,
 ) {
     val s = LocalAbScale.current.factor
-    Column(
-        // no card behind the abacus: the world scene shows through, as on iOS (owner 2026-12-10: "remove background")
-        modifier.padding(8.dp * s),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    val readout = @Composable {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp * s)) {
             Box(
                 Modifier.height(32.dp * s).widthIn(min = 72.dp * s).background(if (shown) (if (LocalGTPalette.current.night) Color(0xFF48484A) else GTInk) else Color(0xFFC7CDEB), RoundedCornerShape(8.dp * s)).padding(horizontal = 12.dp * s),
@@ -558,10 +570,23 @@ private fun GTAbacusPanel(
                 androidx.compose.material3.Icon(Icons.Rounded.Refresh, null, Modifier.size(20.dp * s), tint = Color.White)
             }
         }
-        Spacer(Modifier.height(6.dp * s))
-        AbFitToSpace(Modifier.fillMaxWidth().weight(1f)) {
+    }
+    val abacus = @Composable {
           // its real right edge on screen (after the fit scale), for placing the question card
-          Box(Modifier.onGloballyPositioned { onAbacusRight(it.boundsInRoot().right) }) {
+          Box(
+              Modifier.onGloballyPositioned { onAbacusRight(it.boundsInRoot().right) }
+                  // drawn a little inside the frame's outer edge, so its corners never show outside the rounded frame
+                  .then(
+                      if (abacusBackground != null) Modifier.drawBehind {
+                          val inset = 8.dp.toPx()
+                          drawRoundRect(
+                              abacusBackground, topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+                              size = androidx.compose.ui.geometry.Size(size.width - inset * 2, size.height - inset * 2),
+                              cornerRadius = androidx.compose.ui.geometry.CornerRadius(10.dp.toPx()),
+                          )
+                      } else Modifier,
+                  ),
+          ) {
             AbacusWithDecimalCanvas(
                 // always the wooden Grade Test abacus, whatever theme the child picked in Settings (owner 2026-12-10)
                 selectedTheme = AbacusTheme.GRADE_TEST_WOOD,
@@ -572,7 +597,9 @@ private fun GTAbacusPanel(
                 numberOfColumns = rods,
                 rodMovement = emptyList(),
                 showDirectionHint = false,
-                frameStyle = AbacusFrameStyle.Toy,
+                frameStyle = frameStyle,
+                hideRodNames = hideRodNames,
+                hideFrame = hideFrame,
                 onRodMovementChange = {},
                 onShowDirectionHintsChange = {},
                 onShowHighlighterChange = {},
@@ -580,6 +607,25 @@ private fun GTAbacusPanel(
                 onNext = {},
             )
           }
+    }
+    if (alignEnd) {
+        // readout + abacus scaled together from their natural size (never squeezed) and set at the end of the space
+        AbFitToSpace(modifier.padding(8.dp * s), alignment = fitAlignment, hugWidth = true) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                readout()
+                Spacer(Modifier.height(6.dp * s))
+                abacus()
+            }
+        }
+    } else {
+        Column(
+            // no card behind the abacus: the world scene shows through, as on iOS (owner 2026-12-10: "remove background")
+            modifier.padding(8.dp * s),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            readout()
+            Spacer(Modifier.height(6.dp * s))
+            AbFitToSpace(Modifier.fillMaxWidth().weight(1f)) { abacus() }
         }
     }
 }
@@ -688,16 +734,22 @@ private fun gtQuestionWidth(q: GTQuestion, spec: GTPartSpec, rowH: Dp, s: Float)
     return (font * 0.64f * chars + pad).dp
 }
 
+/** The typed answer's colour, when a screen wants it apart from the question's ink (the championship, owner 2026-12-28); null = ink. */
+internal val LocalGTTypedInk = androidx.compose.runtime.staticCompositionLocalOf<Color?> { null }
+
+/** Digits the answer box keeps room for from the start, so it never grows while typing (the championship); 0 = grows. */
+internal val LocalGTAnswerChars = androidx.compose.runtime.staticCompositionLocalOf { 0 }
+
 /** The answer under a question: what is typed (or "?"); after a practice answer green (right) or a solid red tile (wrong). */
 @Composable
-private fun GTAnswerBox(typed: String, feedback: Boolean, right: Boolean, given: String, size: Float, accent: Color) {
+internal fun GTAnswerBox(typed: String, feedback: Boolean, right: Boolean, given: String, size: Float, accent: Color) {
     val s = LocalAbScale.current.factor
     val gp = LocalGTPalette.current
     // white with a border in the part's colour, so it stands out on the tinted card
     val face = when { !feedback -> gp.paper; right -> GTGreen; else -> GTRed }
-    val ink = if (feedback) Color.White else if (typed.isEmpty()) gp.ink2.copy(alpha = 0.5f) else gp.ink
+    val ink = if (feedback) Color.White else if (typed.isEmpty()) gp.ink2.copy(alpha = 0.5f) else (LocalGTTypedInk.current ?: gp.ink)
     Box(
-        Modifier.heightIn(min = (size * 1.35f).dp).widthIn(min = (size * 2.4f).dp).background(face, RoundedCornerShape(14.dp * s))
+        Modifier.heightIn(min = (size * 1.35f).dp).widthIn(min = (LocalGTAnswerChars.current.let { c -> if (c > 0) maxOf(size * 2.4f, size * 0.64f * c + 30f * s) else size * 2.4f }).dp).background(face, RoundedCornerShape(14.dp * s))
             .border(2.dp, if (feedback) face else lerp(gp.paper, accent, 0.45f), RoundedCornerShape(14.dp * s)).padding(horizontal = 14.dp * s),
         contentAlignment = Alignment.Center,
     ) {
@@ -710,7 +762,7 @@ private fun GTAnswerBox(typed: String, feedback: Boolean, right: Boolean, given:
 
 /** The numbers one under the other, right-aligned, a minus sign on its own row; a line; the answer. Sized to the room. */
 @Composable
-private fun GTSumColumn(numbers: List<Int>, typed: String, feedback: Boolean, right: Boolean, given: String, room: Dp, accent: Color) {
+internal fun GTSumColumn(numbers: List<Int>, typed: String, feedback: Boolean, right: Boolean, given: String, room: Dp, accent: Color) {
     val s = LocalAbScale.current.factor
     val lines = numbers.size + 1.8f
     val lineH = minOf(room.value / lines, 46f * s)

@@ -37,6 +37,8 @@ object Constants {
     const val notificationTypeWorksheets = "worksheets"
     const val notificationTypeGradeTest = "grade_test"
     const val notificationTypeCertificates = "certificates"
+    // 2026-12-28: the championship page
+    const val notificationTypeCompetition = "competition"
     const val notificationTypePurchase = "purchase"
     const val notificationTypeYoutubeVideo = "youtube_video"
     const val notificationTypeYoutubeChannel = "youtube_channel"

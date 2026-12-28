@@ -106,6 +106,10 @@ fun AbacusWithDecimalCanvas(
     hintHand: Boolean = false,
     /** The rod names (Ones, Tens ...) under the frame, which the small Level screens hide (the first-launch tutorial shows them). */
     showRodNames: Boolean = false,
+    /** Never the rod names, on any screen type (the championship, 2026-12-28). Off by default: other screens are unchanged. */
+    hideRodNames: Boolean = false,
+    /** No frame around the rods (the championship, 2026-12-28; the Exam screens never had one). Off by default. */
+    hideFrame: Boolean = false,
     /** Below 1 the whole abacus (beads, rods, frame) is proportionally smaller (the first-launch tutorial). */
     beadScale: Float = 1f,
     onRodMovementChange: (List<RodMovement>) -> Unit,
@@ -197,7 +201,7 @@ fun AbacusWithDecimalCanvas(
         toyTop = toyPreset.abacusTopGradient; toyBase = toyPreset.buttonColor; toyBottom = toyPreset.abacusBottomGradient
     }
     // Small abaci (Level screens, the Settings preview) show just the frame and beads, no tags under it.
-    val isMiniScreen = !showRodNames && (screenType == AppConstants.AbacusScreen.screenTypeLevel1Learn ||
+    val isMiniScreen = hideRodNames || !showRodNames && (screenType == AppConstants.AbacusScreen.screenTypeLevel1Learn ||
         screenType == AppConstants.AbacusScreen.screenTypeLevel1Practice ||
         screenType == AppConstants.AbacusScreen.screenTypeLevel2Learn ||
         screenType == AppConstants.AbacusScreen.screenTypeLevel2LearnMeetFormula ||
@@ -402,7 +406,7 @@ fun AbacusWithDecimalCanvas(
                     .align(Alignment.Center)
                     .spotlightTag(0, highlightSteps[0], toyGeometry.frameCorner)
             )
-        } else if (screenType != AppConstants.AbacusScreen.screenTypeExam && screenType != AppConstants.AbacusScreen.screenTypeExamResult){
+        } else if (!hideFrame && screenType != AppConstants.AbacusScreen.screenTypeExam && screenType != AppConstants.AbacusScreen.screenTypeExamResult){
             val shape = RoundedCornerShape(dim.rectLineCorner)
 
             Box(

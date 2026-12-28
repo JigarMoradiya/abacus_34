@@ -54,6 +54,7 @@ object NotificationRouter {
             grade = data["grade"]?.takeIf { Regex("^(10|[1-9])$").matches(it) }?.toInt() ?: 0
         )
         Constants.notificationTypeCertificates -> RouteNavigation.GradeTest.create(certificates = true)
+        Constants.notificationTypeCompetition -> RouteNavigation.Competition.route
         else -> null
     }
 

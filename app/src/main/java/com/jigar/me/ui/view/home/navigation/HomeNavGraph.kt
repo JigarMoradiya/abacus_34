@@ -253,6 +253,9 @@ fun HomeNavGraph(
                 onNavigateToGradeTest = {
                     navController.safeNavigate(RouteNavigation.GradeTest.create())
                 },
+                onNavigateToCompetition = {
+                    navController.safeNavigate(RouteNavigation.Competition.route)
+                },
             )
         }
 
@@ -976,6 +979,10 @@ fun HomeNavGraph(
                 onNavigateToReportHistory = { navController.safeNavigate(RouteNavigation.ReportHistory.route) },
                 onNavigateToCredentials = { navController.safeNavigate(RouteNavigation.CredentialsLoginLandscape.route) },
             )
+        }
+
+        composable(route = RouteNavigation.Competition.route) {
+            com.jigar.me.ui.view.home.screens.competition.CompetitionRoute(onBack = { navController.safePopBackStack() })
         }
 
         composable(route = RouteNavigation.MyPremium.route) {

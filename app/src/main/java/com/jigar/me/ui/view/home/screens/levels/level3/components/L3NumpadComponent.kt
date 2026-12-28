@@ -46,6 +46,10 @@ fun L3Numpad(
     hint:           (@Composable () -> Unit)? = null,
     /** The digit keys turn dark gray in the app's Dark mode (owner 2026-12-11: Grade Test, then Level 3 too). false = always white. */
     followsDark:    Boolean  = true,
+    /** The typed number's colour (the championship: apart from the question's ink); null = the normal text colour. */
+    typedColor:     androidx.compose.ui.graphics.Color? = null,
+    /** false = no answer display, only the keys (the championship shows the answer in the question card, owner 2026-12-28). */
+    showDisplay:    Boolean = true,
 ) {
     val colors = LocalAbColors.current
     Column(
@@ -53,13 +57,13 @@ fun L3Numpad(
         verticalArrangement = Arrangement.spacedBy(AppDimens.Dimens6)
     ) {
         // Answer display. The text is sized from the room it gets, so the pad never outgrows its panel.
-        AbGlassPanel(Modifier.fillMaxWidth().weight(1f)) {
+        if (showDisplay) AbGlassPanel(Modifier.fillMaxWidth().weight(1f)) {
             BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 if (typedValue.isEmpty() && hint != null) hint() else
                 AbShrinkText(
                     text      = typedValue.ifEmpty { "?" },
                     style     = abFixedStyle(maxOf(1f, min(abResponsive(44f), maxHeight.value * 0.6f)), FontWeight.ExtraBold),
-                    color     = if (typedValue.isEmpty()) colors.textSecondary.copy(alpha = 0.5f) else colors.textPrimary,
+                    color     = if (typedValue.isEmpty()) colors.textSecondary.copy(alpha = 0.5f) else (typedColor ?: colors.textPrimary),
                     minScale  = 0.5f,
                     maxLines  = 1,
                     textAlign = TextAlign.Center,

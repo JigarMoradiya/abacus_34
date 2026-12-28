@@ -42,7 +42,9 @@ import kotlin.math.max
 
 @Composable
 fun UseWhichHandTextUi(highlightColor: Color,
-                       modifier: Modifier = Modifier,) {
+                       modifier: Modifier = Modifier,
+                       /** Another marked line (the championship's "Use the abacus or the keypad", owner 2026-12-28). */
+                       textRes: Int = R.string.exercise_use_keypad_or_abacus,) {
     val colors = LocalAbColors.current
     val s = LocalAbScale.current.factor
 
@@ -55,7 +57,7 @@ fun UseWhichHandTextUi(highlightColor: Color,
         hsv[1] = maxOf(hsv[1], 0.6f); hsv[2] = 1f
         Color(android.graphics.Color.HSVToColor(hsv))
     } else highlightColor
-    val template = stringResource(R.string.exercise_use_keypad_or_abacus)   // the two highlighted parts sit between <b> and </b>
+    val template = stringResource(textRes)   // the two highlighted parts sit between <b> and </b>
     val annotatedText = remember(shown, s, template) {
         buildAnnotatedString {
             val highlight = SpanStyle(fontWeight = FontWeight.Bold, color = shown, fontSize = (13f * s).sp)
@@ -82,16 +84,30 @@ fun UseWhichHandTextUi(highlightColor: Color,
 
 /** "Keypad  or  abacus": two round badges, the two ways to give an answer. */
 @Composable
-fun ExerciseHintBadges(size: Dp, modifier: Modifier = Modifier) {
+fun ExerciseHintBadges(
+    size: Dp,
+    modifier: Modifier = Modifier,
+    /** The abacus badge first (the championship's "Use the abacus or the keypad", owner 2026-12-28); Exercise and CCM keep keypad first. */
+    abacusFirst: Boolean = false,
+    /** Only the keypad badge (a championship set to "Keypad only", owner 2026-12-28). */
+    keypadOnly: Boolean = false,
+) {
     val colors = LocalAbColors.current
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(size * 0.22f), verticalAlignment = Alignment.CenterVertically) {
+    val keypad = @Composable {
         HintBadge(colors.brandPrimary, size) {
             Icon(Icons.Filled.Apps, null, Modifier.size(size * 0.46f * AB_SF_TO_VECTOR), tint = Color.White)
         }
-        Text(stringResource(R.string.or), style = AbTypography.fixed(size.value * 0.42f, FontWeight.ExtraBold), color = colors.textSecondary)
+    }
+    val abacus = @Composable {
         HintBadge(colors.accentOrange, size) {
             AbMenuIcon(AbMenuKind.FreeMode, Modifier.size(size * 0.74f))
         }
+    }
+    if (keypadOnly) { Box(modifier) { keypad() }; return }
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(size * 0.22f), verticalAlignment = Alignment.CenterVertically) {
+        if (abacusFirst) abacus() else keypad()
+        Text(stringResource(R.string.or), style = AbTypography.fixed(size.value * 0.42f, FontWeight.ExtraBold), color = colors.textSecondary)
+        if (abacusFirst) keypad() else abacus()
     }
 }
 

@@ -140,6 +140,8 @@ sealed class RouteNavigation(val route: String) {
 
     // 2026-12-23: the Parent page's Subscription row for a Premium parent
     object MyPremium : RouteNavigation("MyPremium")
+    /** 2026-12-28: the Vedaavi Abacus Championship (gold strip on Home, push `competition`). */
+    object Competition : RouteNavigation("Competition")
 
     object YoutubeVideo : RouteNavigation("YoutubeVideo")
 

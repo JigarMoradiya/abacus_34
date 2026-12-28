@@ -63,6 +63,13 @@ object AppModule {
         return remoteDataSource.buildApi(LocationApi::class.java, context, CommonUtils.getApiBaseUrl()+BuildConfig.LOCATION_MODULE)
     }
 
+    // the Vedaavi Abacus Championship (2026-12-28)
+    @Singleton
+    @Provides
+    fun provideCompetitionApi(@ApplicationContext context: Context, remoteDataSource: RemoteDataSource): com.jigar.me.data.api.CompetitionApi {
+        return remoteDataSource.buildApi(com.jigar.me.data.api.CompetitionApi::class.java, context, CommonUtils.getApiBaseUrl() + BuildConfig.NEW_MODULE)
+    }
+
     @Singleton
     @Provides
     fun provideExamApi(@ApplicationContext context: Context,remoteDataSource: RemoteDataSource): ExamApi {

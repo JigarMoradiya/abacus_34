@@ -220,6 +220,7 @@ fun HomeScreen(
     onNavigateToLevel4: () -> Unit,
     onNavigateToWorksheets: () -> Unit = {},
     onNavigateToGradeTest: () -> Unit = {},
+    onNavigateToCompetition: () -> Unit = {},
 ) {
     val viewModel: HomeFragmentViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -239,6 +240,9 @@ fun HomeScreen(
     var showFreeEndedPaywall by remember { mutableStateOf(false) }   // a locked Free Mode / Level 1 tile after the window ("nothing free" mode)
     var showReminderPaywall by remember { mutableStateOf(false) }    // day 3 / day 7 reminder: the plans, after the grown-up question
     val prefs = com.jigar.me.ui.view.home.common_ui.LocalPreferencesHelper.current
+    // the championship strip (events loaded at most once a minute; guests too)
+    val competitionEvents by com.jigar.me.ui.view.home.screens.competition.CompetitionStore.events.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { com.jigar.me.ui.view.home.screens.competition.CompetitionStore.refresh(context, prefs) }
 
     // Once the free week is over and the setup is "nothing free", Free Mode and Level 1 open the paywall instead
     fun openCore(action: () -> Unit) {
@@ -408,11 +412,21 @@ fun HomeScreen(
                         }
                     }
 
-                    // "Choose your activity" divider: rods fading out to the sides and a coloured pill with the sentence
-                    HomeSectionDivider(
-                        text = stringResource(R.string.home_choose_activity),
-                        modifier = Modifier.padding(horizontal = Dimens16).padding(bottom = Dimens4)
-                    )
+                    // "Choose your activity" divider: rods fading out to the sides and a coloured pill with the sentence. While a
+                    // championship event is on, the gold championship strip takes its place (same height: nothing else moves)
+                    val competitionEvent = com.jigar.me.ui.view.home.screens.competition.CompetitionStore.homeEvent(competitionEvents)
+                    if (competitionEvent != null) {
+                        com.jigar.me.ui.view.home.screens.competition.CompetitionHomeStrip(
+                            event = competitionEvent,
+                            onClick = onNavigateToCompetition,
+                            modifier = Modifier.padding(horizontal = Dimens16).padding(bottom = Dimens4)
+                        )
+                    } else {
+                        HomeSectionDivider(
+                            text = stringResource(R.string.home_choose_activity),
+                            modifier = Modifier.padding(horizontal = Dimens16).padding(bottom = Dimens4)
+                        )
+                    }
 
                     // Horizontal menu list
                     HomeMenuScreen(
