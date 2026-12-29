@@ -1,0 +1,13 @@
+{
+ "status": "SUCCESS",
+ "data": {
+  "events": [
+   { "id": "f76c73aa-2b3a-4c51-8417-8612d2cb0137", "name": "Vedaavi Abacus Championship — January 2027", "is_trial": false,
+     "contest_ends_at": "2027-01-24T18:29:00.000Z", "results_at": "2027-01-25T04:30:00.000Z",
+     "child_name": "Aarav", "paper": "B", "age_group": "9-10", "right": 30, "total": 40, "time_ms": 552000, "rank": 1, "award": "champion" },
+   { "id": "5dc63626-0343-46d1-a51a-45f5faf4ef05", "name": "Vedaavi Abacus Championship — December 2026", "is_trial": false,
+     "contest_ends_at": "2026-12-27T18:29:00.000Z", "results_at": "2026-12-28T04:30:00.000Z",
+     "child_name": "Aarav", "paper": "A", "age_group": "9-10", "right": 20, "total": 30, "time_ms": 400000, "rank": 9, "award": "participation" }
+  ]
+ }
+}

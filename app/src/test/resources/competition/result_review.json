@@ -1,0 +1,159 @@
+{
+ "data": {
+  "event": {
+   "id": "e1",
+   "name": "Vedaavi Abacus Championship",
+   "is_trial": false,
+   "contest_ends_at": "2026-12-29T18:29:00.000Z"
+  },
+  "child_name": "Aarav",
+  "paper": "B",
+  "age_group": "9-10",
+  "right": 3,
+  "total": 40,
+  "time_ms": 240000,
+  "rank": 4,
+  "award": "merit",
+  "group_size": 12,
+  "parts": [
+   {
+    "right": 3,
+    "time_ms": 60000,
+    "late": false
+   },
+   null,
+   {
+    "right": 0,
+    "time_ms": 180000,
+    "late": true
+   }
+  ],
+  "review": [
+   {
+    "kind": "visual",
+    "mode": "shown",
+    "started": true,
+    "sent": true,
+    "late": false,
+    "right": 3,
+    "time_ms": 60000,
+    "questions": [
+     {
+      "type": "sum",
+      "numbers": [
+       45,
+       28,
+       -13
+      ],
+      "mixed": false,
+      "answer": 60,
+      "given": "60",
+      "right": true,
+      "is_abacus": false
+     },
+     {
+      "type": "sum",
+      "numbers": [
+       23,
+       null
+      ],
+      "hide": 1,
+      "hide_minus": false,
+      "result": 58,
+      "beads": "result",
+      "mixed": true,
+      "answer": 35,
+      "given": "34",
+      "right": false,
+      "is_abacus": false
+     },
+     {
+      "type": "read",
+      "numbers": [
+       46
+      ],
+      "mixed": true,
+      "answer": 46,
+      "given": "46",
+      "right": true,
+      "is_abacus": true
+     },
+     {
+      "type": "sum",
+      "numbers": [
+       12,
+       31
+      ],
+      "beads": 0,
+      "mixed": true,
+      "answer": 43,
+      "given": null,
+      "right": false,
+      "is_abacus": false
+     },
+     {
+      "type": "times",
+      "numbers": [
+       47,
+       6
+      ],
+      "mixed": false,
+      "answer": 282,
+      "given": "282",
+      "right": true,
+      "is_abacus": false
+     }
+    ]
+   },
+   {
+    "kind": "mental",
+    "mode": "head",
+    "started": false,
+    "sent": false,
+    "late": false,
+    "right": 0,
+    "time_ms": null,
+    "questions": [
+     {
+      "type": "sum",
+      "numbers": [
+       34,
+       25,
+       -18
+      ],
+      "mixed": false,
+      "answer": 41,
+      "given": null,
+      "right": false,
+      "is_abacus": false
+     }
+    ]
+   },
+   {
+    "kind": "flash",
+    "mode": "head",
+    "started": true,
+    "sent": true,
+    "late": true,
+    "right": 0,
+    "time_ms": 180000,
+    "questions": [
+     {
+      "type": "flash",
+      "numbers": [
+       7,
+       3,
+       9
+      ],
+      "ms": 900,
+      "mixed": false,
+      "answer": 19,
+      "given": "19",
+      "right": false,
+      "is_abacus": false
+     }
+    ]
+   }
+  ]
+ }
+}

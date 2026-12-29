@@ -23,8 +23,27 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.draw.alpha
+import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.foundation.layout.offset
+import kotlinx.coroutines.delay
+import com.jigar.me.ui.view.ab.AbFitToSpace
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Face
+import androidx.compose.material.icons.rounded.Cancel
+import androidx.compose.material.icons.rounded.CheckBox
+import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.RocketLaunch
+import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Schedule
@@ -60,6 +79,9 @@ import com.jigar.me.ui.view.ab.LocalAbScale
 import com.jigar.me.ui.view.ab.abFixedStyle
 import com.jigar.me.ui.view.home.common_ui.LocalPreferencesHelper
 import com.jigar.me.ui.view.home.screens.grade_test.GTGold
+import com.jigar.me.ui.view.home.screens.grade_test.GTBlue
+import com.jigar.me.ui.view.home.screens.grade_test.GTPopup
+import com.jigar.me.ui.view.ab.LocalAbColors
 import com.jigar.me.ui.view.home.screens.grade_test.GTGreen
 import com.jigar.me.ui.view.home.screens.grade_test.GTHeader
 import com.jigar.me.ui.view.home.screens.grade_test.GTInk
@@ -80,7 +102,10 @@ internal sealed class CPScreen {
     object Join : CPScreen()
     data class Play(val part: Int) : CPScreen()
     object Done : CPScreen()
-    data class Result(val result: CPResult) : CPScreen()
+    /** [fromMine]: opened from My championships (Back goes there). */
+    data class Result(val result: CPResult, val fromMine: Boolean = false) : CPScreen()
+    data class Review(val result: CPResult, val fromMine: Boolean = false) : CPScreen()
+    object Mine : CPScreen()
 }
 
 private val GTInkSoft = Color(0xFF5F64A0)
@@ -112,11 +137,57 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
     var error by remember { mutableStateOf<Int?>(null) }
     var showCertificate by remember { mutableStateOf(false) }
     var previewPart by remember { mutableStateOf<CPPart?>(null) }
+    // a part whose answers are still on this phone (no internet when it ended): "Send now" for the parent (owner 2026-12-28)
+    var pending by remember { mutableStateOf<CPPending?>(null) }
+    var sendingNow by remember { mutableStateOf(false) }
+    // "Before you start" (owner 2026-12-28): internet, volume, the child alone (the parent ticks), before part 1
+    var rulesFor by remember { mutableStateOf<Int?>(null) }
+    // My championships (owner 2026-12-29): the child's past championships with a result, kept for ever
+    var past by remember { mutableStateOf<List<CPPastEvent>>(emptyList()) }
+    LaunchedEffect(screen, event?.id) {
+        // checked again every few seconds: a part left running (a closed app) becomes ready when its clock ends; answers sent
+        // meanwhile by the background job -> the event is loaded again (the next part, or waiting)
+        while (true) {
+            val now = event?.let { if (preview == null) CompetitionOutbox.readyFor(prefs, it.id) else null }
+            if (pending != null && now == null) CompetitionStore.refresh(context, prefs, force = true)
+            pending = now
+            delay(4_000)
+        }
+    }
+    // the page changes by itself when the contest starts, ends or the results come (no need to go back and in again)
+    LaunchedEffect(event?.id, event?.stage) {
+        val e = event ?: return@LaunchedEffect
+        if (preview != null) return@LaunchedEffect
+        val next = listOf(e.registrationOpensAt, e.contestStartsAt, e.contestEndsAt, e.resultsAt)
+            .map { CompetitionRules.isoMs(it) }.filter { it > System.currentTimeMillis() }.minOrNull() ?: return@LaunchedEffect
+        delay((next - System.currentTimeMillis() + 2_000).coerceAtLeast(1_000))
+        CompetitionStore.refresh(context, prefs, force = true)
+    }
+    // an error message hides by itself
+    LaunchedEffect(error) { if (error != null) { delay(4_000); error = null } }
+
+    fun sendNow(p: CPPending) {
+        if (sendingNow) return
+        sendingNow = true
+        scope.launch {
+            val r = CompetitionOutbox.send(context, prefs, p, tries = 3)
+            sendingNow = false
+            pending = CompetitionOutbox.readyFor(prefs, p.eventId)
+            if (r is CPCall.Ok) {
+                android.widget.Toast.makeText(context, context.getString(R.string.competition_sent_ok), android.widget.Toast.LENGTH_SHORT).show()
+                CompetitionStore.refresh(context, prefs, force = true)
+            } else if (r is CPCall.Err) {
+                error = cpErrorText(r.code)
+                if (CompetitionOutbox.keeps(r.code)) CompetitionOutbox.scheduleBackground(context)
+            }
+        }
+    }
 
     fun reload() {
         scope.launch {
             CompetitionStore.refresh(context, prefs, force = true)
             loading = false
+            if (CompetitionStore.isLoggedIn(prefs)) (CompetitionStore.mine(context) as? CPCall.Ok)?.let { past = it.value.events }
         }
     }
 
@@ -134,6 +205,8 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
                 "competition-play" -> { CPSamples.previewMode = parts.getOrNull(2) ?: "both"; CPSamples.previewLayout = parts.getOrNull(3) ?: "vertical"; CompetitionStore.setPreview(listOf(CPSamples.event("playing"))); previewPart = CPSamples.part(parts.getOrNull(1) ?: "visual"); screen = CPScreen.Play(1) }
                 "competition-done" -> { CompetitionStore.setPreview(listOf(CPSamples.event("done"))); screen = CPScreen.Done }
                 "competition-result" -> { CompetitionStore.setPreview(listOf(CPSamples.event("results"))); screen = CPScreen.Result(CPSamples.result(parts.getOrNull(1) ?: "champion")) }
+                "competition-mine" -> { CompetitionStore.setPreview(if (parts.getOrNull(1) == "none") emptyList() else listOf(CPSamples.event("register"))); past = CPSamples.mine(); screen = CPScreen.Mine }
+                "competition-review" -> { CompetitionStore.setPreview(listOf(CPSamples.event("results"))); screen = CPScreen.Review(CPSamples.result("merit")) }
             }
         } else reload()
     }
@@ -157,23 +230,33 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
         }
     }
 
-    fun openResult(e: CPEvent) {
+    var opening by remember { mutableStateOf(false) }
+    fun openResult(eventId: String, fromMine: Boolean = false) {
+        // the debug previews' made-up championships are not on the server: a made-up result
+        if (preview != null) { screen = CPScreen.Result(CPSamples.result(if (eventId == "m2") "merit" else if (eventId == "m3") "participation" else "champion"), fromMine); return }
+        if (opening) return
+        opening = true
         scope.launch {
-            when (val r = CompetitionStore.result(context, e.id)) {
-                is CPCall.Ok -> screen = CPScreen.Result(r.value)
+            val r = CompetitionStore.result(context, eventId)
+            opening = false
+            when (r) {
+                is CPCall.Ok -> screen = CPScreen.Result(r.value, fromMine)
                 is CPCall.Err -> show(cpErrorText(r.code))
             }
         }
     }
+    val openMine: (() -> Unit)? = if (past.isNotEmpty()) ({ gate.run { screen = CPScreen.Mine } }) else null
 
     GTPaletteFor(GradeTestContent.grade(10)) {
         Box(Modifier.fillMaxSize()) {
             GTScene(GradeTestContent.grade(10), decorate = false)
             val e = event
-            if (e == null) {
+            // My championships and an old result open even when no championship is on now
+            val needsEvent = screen.let { it == CPScreen.Event || it == CPScreen.Join || it is CPScreen.Play || it == CPScreen.Done }
+            if (e == null && needsEvent) {
                 BackHandler { gate.run(onBack) }
                 Column(Modifier.fillMaxSize()) {
-                    GTHeader(stringResource(R.string.competition_title), onBack = { gate.run(onBack) })
+                    GTHeader(stringResource(R.string.competition_title), onBack = { gate.run(onBack) }, trailing = { openMine?.let { MineButton(it) } })
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         if (loading) CircularProgressIndicator(color = GoldDeep)
                         else Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
@@ -182,14 +265,29 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
                         }
                     }
                 }
+            } else if (e == null) {
+                when (val sc = screen) {
+                    CPScreen.Mine -> MineScreen(past = past, onBack = { screen = CPScreen.Event }, onOpen = { id -> gate.run { openResult(id, fromMine = true) } })
+                    is CPScreen.Result -> {
+                        BackHandler { screen = CPScreen.Mine }
+                        ResultPage(sc.result, onBack = { gate.run { screen = CPScreen.Mine } }, onCertificate = { gate.run { showCertificate = true } },
+                            onAnswers = { gate.run { screen = CPScreen.Review(sc.result, sc.fromMine) } })
+                    }
+                    is CPScreen.Review -> {
+                        BackHandler { screen = CPScreen.Result(sc.result, sc.fromMine) }
+                        CompetitionReviewPage(sc.result, onBack = { gate.run { screen = CPScreen.Result(sc.result, sc.fromMine) } })
+                    }
+                    else -> Unit
+                }
             } else when (val sc = screen) {
                 CPScreen.Event -> {
                     BackHandler { gate.run(onBack) }
-                    EventPage(e, loading, onBack = { gate.run(onBack) },
+                    EventPage(e, loading, openMine, pending, sendingNow, onSendNow = { pending?.let { p -> gate.run { sendNow(p) } } }, onBack = { gate.run(onBack) },
                         onJoin = { gate.run { if (age == null) age = e.myEntry?.age; screen = CPScreen.Join } },
                         onLogin = { gate.run { showLogin = true } },
-                        onPlay = { n -> gate.run { screen = CPScreen.Play(n) } },
-                        onResult = { gate.run { openResult(e) } })
+                        // part 1 not started yet on this phone: the "Before you start" check first; a paper under way goes straight on
+                        onPlay = { n -> gate.run { if (n == 1 && preview == null && CompetitionOutbox.get(prefs, e.id, 1) == null) rulesFor = n else screen = CPScreen.Play(n) } },
+                        onResult = { gate.run { openResult(e.id) } })
                 }
                 CPScreen.Join -> {
                     BackHandler { screen = CPScreen.Event }
@@ -216,12 +314,22 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
                     BackHandler { gate.run(onBack) }
                     DonePage(e, childName.ifEmpty { e.myEntry?.childName.orEmpty() }) { gate.run(onBack) }
                 }
+                CPScreen.Mine -> MineScreen(past = past, onBack = { screen = CPScreen.Event }, onOpen = { id -> gate.run { openResult(id, fromMine = true) } })
                 is CPScreen.Result -> {
-                    BackHandler { screen = CPScreen.Event }
-                    ResultPage(sc.result, onBack = { gate.run { screen = CPScreen.Event } }, onCertificate = { gate.run { showCertificate = true } })
+                    val back = if (sc.fromMine) CPScreen.Mine else CPScreen.Event
+                    BackHandler { screen = back }
+                    ResultPage(sc.result, onBack = { gate.run { screen = back } }, onCertificate = { gate.run { showCertificate = true } },
+                        onAnswers = { gate.run { screen = CPScreen.Review(sc.result, sc.fromMine) } })
+                }
+                is CPScreen.Review -> {
+                    BackHandler { screen = CPScreen.Result(sc.result, sc.fromMine) }
+                    CompetitionReviewPage(sc.result, onBack = { gate.run { screen = CPScreen.Result(sc.result, sc.fromMine) } })
                 }
             }
 
+            rulesFor?.let { n ->
+                BeforeStartPopup(onClose = { rulesFor = null }, onStart = { rulesFor = null; screen = CPScreen.Play(n) })
+            }
             if (showName) {
                 GTNamePopup(initial = childName, onSave = { name -> childName = name.trim(); showName = false }, onClose = { showName = false })
             }
@@ -251,10 +359,10 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
 // ── pages ──
 
 @Composable
-private fun Frame(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
+internal fun Frame(title: String, onBack: () -> Unit, trailing: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {}, content: @Composable () -> Unit) {
     val s = LocalAbScale.current.factor
     Column(Modifier.fillMaxSize()) {
-        GTHeader(title, onBack = onBack)
+        GTHeader(title, onBack = onBack, trailing = trailing)
         AppDirection {
             Box(
                 Modifier.fillMaxSize()
@@ -266,50 +374,198 @@ private fun Frame(title: String, onBack: () -> Unit, content: @Composable () -> 
 }
 
 @Composable
-private fun EventPage(e: CPEvent, loading: Boolean, onBack: () -> Unit, onJoin: () -> Unit, onLogin: () -> Unit, onPlay: (Int) -> Unit, onResult: () -> Unit) {
+private fun EventPage(e: CPEvent, loading: Boolean, onMine: (() -> Unit)?, pending: CPPending?, sendingNow: Boolean, onSendNow: () -> Unit, onBack: () -> Unit, onJoin: () -> Unit, onLogin: () -> Unit, onPlay: (Int) -> Unit, onResult: () -> Unit) {
     val s = LocalAbScale.current.factor
     val prefs = LocalPreferencesHelper.current
-    Frame(stringResource(R.string.competition_title), onBack) {
+    Frame(stringResource(R.string.competition_title), onBack, trailing = { onMine?.let { MineButton(it) } }) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp * s)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
+            // left: the event, its dates (with times), the child's entry and the categories (owner 2026-12-28: "page looks empty")
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
                     CPTrophy(52f)
                     Column {
-                        AbShrinkText(e.name, abFixedStyle(19f * s), GTInk, minScale = 0.6f, maxLines = 2)
+                        // "Championship Dec 2026" (owner 2026-12-29); the certificate keeps the full event name
+                        AbShrinkText(cpTitle(e.contestEndsAt), abFixedStyle(19f * s), GTInk, minScale = 0.6f, maxLines = 2)
                         Text(stringResource(if (e.isTrial) R.string.competition_free_trial else R.string.competition_free), style = abFixedStyle(12.5f * s, FontWeight.Bold), color = GoldDeep)
                     }
                 }
                 Stages(e)
                 e.myEntry?.let { EntryChip(it) }
+                Card(Modifier.fillMaxWidth().weight(1f)) {
+                    Text(stringResource(R.string.competition_categories), style = abFixedStyle(14f * s), color = GTInk)
+                    Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp * s)) {
+                        e.papers.forEach { p -> CategoryTile(p, picked = e.myEntry?.paper == p, Modifier.weight(1f).fillMaxHeight()) }
+                    }
+                }
+            }
+            // right: how it works, and the one action at the bottom right, small (owner 2026-12-28)
+            Column(Modifier.width(260.dp * s).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
+                // the cards keep their own size (owner 2026-12-28: "make it wrap") and shrink a little together only if the room is
+                // short, so the action below always shows
+                AbFitToSpace(Modifier.fillMaxWidth().weight(1f), alignment = Alignment.TopStart) {
+                    Column(Modifier.width(260.dp * s), verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
+                        Card(Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.competition_how_title), style = abFixedStyle(14.5f * s), color = GTInk)
+                            listOf(R.string.competition_how_1, R.string.competition_how_2, R.string.competition_how_3, R.string.competition_how_4).forEachIndexed { i, id ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp * s)) {
+                                    Text("${i + 1}.", style = tight(abFixedStyle(12f * s)), color = Color(0xFF3F5CE0))
+                                    Text(stringResource(id), style = tight(abFixedStyle(12f * s, FontWeight.SemiBold)), color = GTInk)
+                                }
+                            }
+                        }
+                        // the terms before playing, while the paper is still to be done and nothing waits to be sent
+                        if (pending == null && e.myEntry?.finished != true && (e.stage == "register" || e.stage == "contest" || e.stage == "soon")) RulesCard()
+                    }
+                }
                 val stage = e.stage
                 val entry = e.myEntry
+                val button = @Composable { text: String, tone: AbTone, action: () -> Unit ->
+                    AbButton(text, Modifier.fillMaxWidth(), tone = tone, size = AbSize.Medium, fillWidth = true) { action() }
+                }
                 when {
-                    loading -> CircularProgressIndicator(color = GoldDeep)
-                    entry != null && stage == "results" -> AbButton(stringResource(R.string.competition_see_result), tone = AbTone.Success, size = AbSize.Large) { onResult() }
-                    entry != null && entry.finished -> Note(stringResource(R.string.competition_all_sent_wait, CPDates.day(e.resultsAt)))
-                    entry != null && stage == "contest" -> AbButton(
+                    // answers still on this phone come first: the parent sends them (the next part needs them on the server)
+                    pending != null -> PendingCard(pending, sendingNow, onSendNow)
+                    loading -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = GoldDeep) }
+                    entry != null && stage == "results" -> button(stringResource(R.string.competition_see_result), AbTone.Success) { onResult() }
+                    // finished or left: only waiting now (owner 2026-12-28: once done, never again; waiting, then the result)
+                    entry != null && entry.finished -> ResultsWait(e, leftEarly = entry.partsDone < CompetitionRules.partsCount(entry.paper))
+                    entry != null && stage == "contest" -> button(
                         if (entry.partsDone == 0) stringResource(R.string.competition_play) else stringResource(R.string.competition_play_part, entry.partsDone + 1),
-                        tone = AbTone.Success, size = AbSize.Large,
+                        AbTone.Success,
                     ) { onPlay(entry.partsDone + 1) }
                     entry != null && stage == "register" -> Note(stringResource(R.string.competition_joined_wait, CPDates.dayTime(e.contestStartsAt)))
                     entry != null -> Note(stringResource(R.string.competition_over_wait, CPDates.day(e.resultsAt)))
                     stage == "soon" -> Note(stringResource(R.string.competition_opens_on, CPDates.day(e.registrationOpensAt)))
                     stage == "register" || stage == "contest" ->
-                        if (CompetitionStore.isLoggedIn(prefs)) AbButton(stringResource(R.string.competition_join_free), tone = AbTone.Success, size = AbSize.Large) { onJoin() }
-                        else AbButton(stringResource(R.string.competition_login_to_join), tone = AbTone.Primary, size = AbSize.Large) { onLogin() }
+                        if (CompetitionStore.isLoggedIn(prefs)) button(stringResource(R.string.competition_join_free), AbTone.Success) { onJoin() }
+                        else button(stringResource(R.string.competition_login_to_join), AbTone.Primary) { onLogin() }
                     else -> Note(stringResource(R.string.competition_missed))
                 }
             }
-            Card(Modifier.width(260.dp * s)) {
-                Text(stringResource(R.string.competition_how_title), style = abFixedStyle(15f * s), color = GTInk)
-                listOf(R.string.competition_how_1, R.string.competition_how_2, R.string.competition_how_3, R.string.competition_how_4).forEachIndexed { i, id ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp * s)) {
-                        Text("${i + 1}.", style = abFixedStyle(12.5f * s), color = Color(0xFF3F5CE0))
-                        Text(stringResource(id), style = abFixedStyle(12.5f * s, FontWeight.SemiBold), color = GTInk)
-                    }
+        }
+    }
+}
+
+/** "Before you start" on the event page: the three terms, each with its icon (owner 2026-12-28). */
+@Composable
+private fun RulesCard() {
+    val s = LocalAbScale.current.factor
+    Card(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.competition_rules_title), style = abFixedStyle(14.5f * s), color = GTInk)
+        listOf(
+            Icons.Rounded.Wifi to R.string.competition_rule_internet,
+            Icons.Rounded.VolumeUp to R.string.competition_rule_volume,
+            Icons.Rounded.Face to R.string.competition_rule_alone,
+        ).forEach { (icon, text) ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp * s)) {
+                Box(Modifier.size(22.dp * s).background(GTBlue, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, Modifier.size(13.dp * s), tint = Color.White)
                 }
+                AbShrinkText(stringResource(text), tight(abFixedStyle(12.5f * s, FontWeight.Bold)), GTInk, minScale = 0.6f, maxLines = 1)
             }
         }
+    }
+}
+
+/** The internet works (a network that can reach the internet). */
+private fun cpOnline(context: android.content.Context): Boolean {
+    val cm = context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+    val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+    return caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+}
+
+/** The media volume (what reads the Listen questions) is up. */
+private fun cpVolumeOn(context: android.content.Context): Boolean {
+    val am = context.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
+    return am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) > 0
+}
+
+/**
+ * "Before you start" (owner 2026-12-28): the internet and the volume are checked live (Start waits for both), and the parent
+ * confirms the child will do the paper alone. Once started, the paper is played to the end.
+ */
+@Composable
+private fun BeforeStartPopup(onClose: () -> Unit, onStart: () -> Unit) {
+    val s = LocalAbScale.current.factor
+    val context = LocalContext.current
+    var online by remember { mutableStateOf(cpOnline(context)) }
+    var volume by remember { mutableStateOf(cpVolumeOn(context)) }
+    var alone by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { while (true) { online = cpOnline(context); volume = cpVolumeOn(context); delay(800) } }
+    BackHandler { onClose() }
+    GTPopup(tone = GTGold, onDismiss = onClose, widthFraction = 0.6f) { guard ->
+        Text(stringResource(R.string.competition_rules_title), style = abFixedStyle(21f * s), color = LocalAbColors.current.textPrimary)
+        @Composable
+        fun rule(icon: androidx.compose.ui.graphics.vector.ImageVector, title: Int, info: Int, ok: Boolean?, problem: Int?) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
+                Box(Modifier.size(30.dp * s).background(GTBlue, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, Modifier.size(18.dp * s), tint = Color.White)
+                }
+                Column(Modifier.weight(1f)) {
+                    AbShrinkText(stringResource(title), tight(abFixedStyle(13.5f * s)), GTInk, minScale = 0.6f, maxLines = 1)
+                    Text(if (ok == false && problem != null) stringResource(problem) else stringResource(info),
+                        style = tight(abFixedStyle(11.5f * s, FontWeight.SemiBold)), color = if (ok == false) Color(0xFFD32F2F) else GTInkSoft)
+                }
+                if (ok != null) Icon(if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel, null, Modifier.size(22.dp * s), tint = if (ok) GTGreen else Color(0xFFE53935))
+            }
+        }
+        rule(Icons.Rounded.Wifi, R.string.competition_rule_internet, R.string.competition_rule_internet_info, online, R.string.competition_rule_no_internet)
+        rule(Icons.Rounded.VolumeUp, R.string.competition_rule_volume, R.string.competition_rule_volume_info, volume, R.string.competition_rule_muted)
+        rule(Icons.Rounded.Face, R.string.competition_rule_alone, R.string.competition_rule_alone_info, null, null)
+        // the parent confirms (a tick, like a checkbox)
+        Row(
+            Modifier.fillMaxWidth().background(if (alone) Color(0xFFEAFAF3) else Color(0xFFF6F4FF), RoundedCornerShape(12.dp * s))
+                .border(1.5.dp, if (alone) GTGreen else Color(0xFFDDD5F5), RoundedCornerShape(12.dp * s))
+                .clickable { alone = !alone }.padding(horizontal = 10.dp * s, vertical = 7.dp * s),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp * s),
+        ) {
+            Icon(if (alone) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank, null, Modifier.size(22.dp * s), tint = if (alone) GTGreen else GTInkSoft)
+            Text(stringResource(R.string.competition_rule_confirm), style = tight(abFixedStyle(12.5f * s, FontWeight.Bold)), color = GTInk)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
+            AbButton(stringResource(R.string.competition_back), Modifier.weight(1f), tone = AbTone.Ghost, size = AbSize.Medium, fillWidth = true) { guard.run { onClose() } }
+            AbButton(stringResource(R.string.competition_play), Modifier.weight(1f), tone = AbTone.Success, size = AbSize.Medium, fillWidth = true,
+                enabled = online && volume && alone) { guard.run { onStart() } }
+        }
+    }
+}
+
+/** One category on the event page: its icon, name and what is in it; [picked] = the child's category. */
+@Composable
+private fun CategoryTile(p: String, picked: Boolean, modifier: Modifier) {
+    val s = LocalAbScale.current.factor
+    Column(
+        modifier.background(if (picked) Color(0xFFEEF1FF) else Color(0xFFFAF8FF), RoundedCornerShape(12.dp * s))
+            .border(if (picked) 2.dp else 1.dp, if (picked) Color(0xFF3F5CE0) else Color(0xFFE6E0F8), RoundedCornerShape(12.dp * s))
+            .padding(horizontal = 6.dp * s, vertical = 8.dp * s),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp * s, Alignment.CenterVertically),
+    ) {
+        CPCategoryBadge(p, 38.dp * s)
+        AbShrinkText(stringResource(CompetitionRules.categoryName(p)), abFixedStyle(13f * s), GTInk, minScale = 0.6f, maxLines = 1)
+        // shrinks to fit when the card is short (the entry line above takes room): never cut in the middle
+        AbShrinkText(stringResource(CompetitionRules.categoryInfo(p)), tight(abFixedStyle(10.5f * s, FontWeight.SemiBold)), GTInkSoft,
+            Modifier.fillMaxWidth().weight(1f, fill = false), minScale = 0.6f, maxLines = 2, textAlign = TextAlign.Center)
+    }
+}
+
+/** The category's own round badge (owner 2026-12-28: "add icons for championship type"): a colour and an icon per category,
+ *  growing from a sprout (Starter) to a crown (Master). As iOS `CPCategoryBadge`. */
+@Composable
+internal fun CPCategoryBadge(p: String, size: androidx.compose.ui.unit.Dp) {
+    val (icon, tone) = when (p) {
+        "A" -> Icons.Rounded.Spa to Color(0xFF2FBF71)
+        "B" -> Icons.Rounded.Explore to Color(0xFF3F8CF0)
+        "C" -> Icons.Rounded.Star to Color(0xFFFF9F1C)
+        "D" -> Icons.Rounded.RocketLaunch to Color(0xFF8E5CF7)
+        else -> Icons.Rounded.WorkspacePremium to Color(0xFFE5A100)
+    }
+    Box(
+        Modifier.size(size).background(tone.copy(alpha = 0.55f).compositeOver(Color(0xFF5A4A2A)), CircleShape)
+            .padding(bottom = size * 0.07f).background(tone, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, null, Modifier.size(size * 0.56f), tint = Color.White)
     }
 }
 
@@ -336,13 +592,8 @@ private fun JoinPage(
                         AbPickChip(label = "$a", selected = age == a, minWidth = 34.dp * s) { onAge(a) }
                     }
                 }
-                AbButton(
-                    stringResource(if (joining) R.string.competition_joining else R.string.competition_join),
-                    tone = AbTone.Success, size = AbSize.Medium, fillWidth = true,
-                    enabled = !joining && name.isNotEmpty() && age != null && paper != null,
-                ) { onJoin() }
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp * s)) {
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp * s)) {
                 e.papers.chunked(2).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp * s)) {
                         row.forEach { p ->
@@ -360,6 +611,14 @@ private fun JoinPage(
                         )
                     }
                 }
+                // the Join button small, at the bottom right (owner 2026-12-28)
+                Spacer(Modifier.weight(1f))
+                AbButton(
+                    stringResource(if (joining) R.string.competition_joining else R.string.competition_join),
+                    Modifier.align(Alignment.End).width(190.dp * s),
+                    tone = AbTone.Success, size = AbSize.Medium, fillWidth = true,
+                    enabled = !joining && name.isNotEmpty() && age != null && paper != null,
+                ) { onJoin() }
             }
         }
     }
@@ -378,6 +637,7 @@ private fun CategoryCard(p: String, open: Boolean, picked: Boolean, modifier: Mo
     ) {
         val a = if (open) 1f else 0.45f
         Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.padding(end = 8.dp * s).alpha(a)) { CPCategoryBadge(p, 26.dp * s) }
             Text(stringResource(CompetitionRules.categoryName(p)), style = abFixedStyle(14f * s), color = GTInk.copy(alpha = a))
             if (!open) Icon(Icons.Rounded.Lock, null, Modifier.padding(start = 4.dp).size(12.dp * s), tint = GTInk.copy(alpha = a))
             Spacer(Modifier.weight(1f))
@@ -387,23 +647,106 @@ private fun CategoryCard(p: String, open: Boolean, picked: Boolean, modifier: Mo
     }
 }
 
+/** Answers of a part still on this phone: what happened, and "Send now" (owner 2026-12-28: the parent can always send them). */
+@Composable
+private fun PendingCard(p: CPPending, sending: Boolean, onSend: () -> Unit) {
+    val s = LocalAbScale.current.factor
+    Column(
+        Modifier.fillMaxWidth().background(Color(0xFFFFF1F0), RoundedCornerShape(14.dp * s)).border(1.5.dp, Color(0xFFFF8A80), RoundedCornerShape(14.dp * s))
+            .padding(10.dp * s),
+        verticalArrangement = Arrangement.spacedBy(6.dp * s),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp * s)) {
+            Icon(Icons.Rounded.CloudOff, null, Modifier.size(18.dp * s), tint = Color(0xFFD32F2F))
+            AbShrinkText(stringResource(R.string.competition_pending_title), tight(abFixedStyle(14f * s)), Color(0xFFB71C1C), minScale = 0.6f, maxLines = 1)
+        }
+        Text(stringResource(R.string.competition_pending_info, p.part), style = abFixedStyle(11.5f * s, FontWeight.SemiBold), color = GTInkSoft)
+        AbButton(stringResource(if (sending) R.string.competition_sending else R.string.competition_send_now), Modifier.fillMaxWidth(),
+            tone = AbTone.Success, size = AbSize.Medium, fillWidth = true, enabled = !sending) { onSend() }
+    }
+}
+
+/** "Wait for the results announcement", the date and time, and what they will see then (finished popup and event page). */
+@Composable
+private fun ResultsWhen(e: CPEvent) {
+    val s = LocalAbScale.current.factor
+    Row(
+        Modifier.fillMaxWidth().background(Color(0xFFFFF8E1), RoundedCornerShape(14.dp * s)).border(1.5.dp, GTGold, RoundedCornerShape(14.dp * s))
+            .padding(horizontal = 12.dp * s, vertical = 9.dp * s),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp * s),
+    ) {
+        Box(Modifier.size(34.dp * s).background(GTGold, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.Schedule, null, Modifier.size(20.dp * s), tint = Color.White)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(1.dp * s)) {
+            AbShrinkText(stringResource(R.string.competition_done_wait), tight(abFixedStyle(12.5f * s, FontWeight.Bold)), GoldDeep, minScale = 0.6f, maxLines = 1)
+            AbShrinkText(CPDates.dayTime(e.resultsAt), tight(abFixedStyle(17f * s)), GTInk, minScale = 0.6f, maxLines = 1)
+            Text(stringResource(R.string.competition_done_then), style = tight(abFixedStyle(11.5f * s, FontWeight.SemiBold)), color = GTInkSoft)
+        }
+    }
+}
+
+/** The event page once the child finished or left: the results box, and why the rest can't be played if they left. */
+@Composable
+private fun ResultsWait(e: CPEvent, leftEarly: Boolean) {
+    val s = LocalAbScale.current.factor
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp * s)) {
+        if (leftEarly) Text(stringResource(R.string.competition_done_left), style = tight(abFixedStyle(11.5f * s, FontWeight.SemiBold)), color = GTInkSoft)
+        ResultsWhen(e)
+    }
+}
+
+/**
+ * The paper is finished (owner 2026-12-28: "make it with good UI and content; tell them to wait for the results announcement"):
+ * well done, every part is safe with us, WHEN the results come (date and time) and what they will see then.
+ */
 @Composable
 private fun DonePage(e: CPEvent, name: String, onHome: () -> Unit) {
     val s = LocalAbScale.current.factor
+    val entry = e.myEntry
+    val parts = CompetitionRules.partsCount(entry?.paper ?: "A")
     LaunchedEffect(Unit) { com.jigar.me.ui.jetpack.utils.AudioPlayerManager.playSoundSparkle() }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         AppDirection {
             Row(
-                Modifier.background(Color.White.copy(alpha = 0.95f), RoundedCornerShape(24.dp * s)).padding(24.dp * s),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp * s),
+                Modifier.fillMaxWidth(0.74f)
+                    .background(Color(0x55E5A100), RoundedCornerShape(26.dp * s)).padding(bottom = 5.dp * s)
+                    .background(Color.White, RoundedCornerShape(26.dp * s)).border(2.dp, Color(0xFFFFD970), RoundedCornerShape(26.dp * s))
+                    .padding(horizontal = 22.dp * s, vertical = 18.dp * s),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp * s),
             ) {
-                Box(Modifier.size(90.dp * s).background(GTGreen, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.CheckCircle, null, Modifier.size(56.dp * s), tint = Color.White)
+                // a gold trophy with a green tick: finished and sent
+                Box(Modifier.size(104.dp * s)) {
+                    Box(
+                        Modifier.fillMaxSize().background(Color(0xFFB07800), RoundedCornerShape(50)).padding(bottom = 6.dp * s)
+                            .background(GoldDeep, RoundedCornerShape(50)).border(3.dp, Color.White.copy(alpha = 0.8f), RoundedCornerShape(50)),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(Icons.Rounded.EmojiEvents, null, Modifier.size(58.dp * s), tint = Color.White) }
+                    Box(
+                        Modifier.align(Alignment.BottomEnd).size(34.dp * s).background(GTGreen, RoundedCornerShape(50)).border(2.5.dp, Color.White, RoundedCornerShape(50)),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(Icons.Rounded.Check, null, Modifier.size(22.dp * s), tint = Color.White) }
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp * s)) {
-                    Text(stringResource(R.string.competition_all_sent), style = abFixedStyle(26f * s), color = GTInk)
-                    Text(stringResource(R.string.competition_all_sent_info, name, CPDates.day(e.resultsAt)), style = abFixedStyle(14f * s, FontWeight.Bold), color = GTInkSoft, modifier = Modifier.width(360.dp * s))
-                    AbButton(stringResource(R.string.competition_back_home), tone = AbTone.Primary, size = AbSize.Medium) { onHome() }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp * s)) {
+                    AbShrinkText(stringResource(R.string.competition_done_hello, name), tight(abFixedStyle(24f * s)), GTInk, minScale = 0.6f, maxLines = 1)
+                    val leftEarly = entry != null && entry.partsDone < parts
+                    Text(if (leftEarly) stringResource(R.string.competition_done_left) else stringResource(R.string.competition_done_saved, parts),
+                        style = tight(abFixedStyle(13.5f * s, FontWeight.Bold)), color = GTInkSoft)
+                    ResultsWhen(e)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        entry?.let {
+                            Row(
+                                Modifier.background(Color(0xFFF3F0FF), RoundedCornerShape(50)).padding(start = 4.dp * s, end = 10.dp * s, top = 3.dp * s, bottom = 3.dp * s),
+                                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp * s),
+                            ) {
+                                CPCategoryBadge(it.paper, 24.dp * s)
+                                Text("${stringResource(CompetitionRules.categoryName(it.paper))} · ${stringResource(R.string.competition_age_group, CompetitionRules.ageGroupNumbers(it.ageGroup))}",
+                                    style = abFixedStyle(12f * s, FontWeight.Bold), color = GTInk, maxLines = 1)
+                            }
+                        }
+                        Spacer(Modifier.weight(1f))
+                        AbButton(stringResource(R.string.competition_back_home), tone = AbTone.Primary, size = AbSize.Medium) { onHome() }
+                    }
                 }
             }
         }
@@ -411,7 +754,7 @@ private fun DonePage(e: CPEvent, name: String, onHome: () -> Unit) {
 }
 
 @Composable
-private fun ResultPage(r: CPResult, onBack: () -> Unit, onCertificate: () -> Unit) {
+private fun ResultPage(r: CPResult, onBack: () -> Unit, onCertificate: () -> Unit, onAnswers: () -> Unit) {
     val s = LocalAbScale.current.factor
     val context = LocalContext.current
     val bitmap = remember(r) { CPCertificatePainter.render(context, r, CPCertificatePainter.texts(context, r)) }
@@ -421,6 +764,8 @@ private fun ResultPage(r: CPResult, onBack: () -> Unit, onCertificate: () -> Uni
                 bitmap = bitmap.asImageBitmap(), contentDescription = null,
                 modifier = Modifier.weight(1f).fillMaxHeight(0.9f).clickable { onCertificate() },
             )
+            // the column shrinks to the height when the answers button is there too (never grows)
+            AbFitToSpace(Modifier.width(250.dp * s).fillMaxHeight()) {
             Column(Modifier.width(250.dp * s), verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
                 AwardCard(r)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
@@ -428,6 +773,9 @@ private fun ResultPage(r: CPResult, onBack: () -> Unit, onCertificate: () -> Uni
                     Tile(Icons.Rounded.Schedule, Color(0xFF3F5CE0), stringResource(R.string.competition_time), CPDates.timeText(context, r.timeMs), Modifier.weight(1f))
                 }
                 AbButton(stringResource(R.string.competition_certificate), tone = AbTone.Primary, size = AbSize.Medium, fillWidth = true) { onCertificate() }
+                // the answer review (owner 2026-12-29); an older server sends none
+                if (r.review.isNotEmpty()) AbButton(stringResource(R.string.competition_see_answers), tone = AbTone.Secondary, size = AbSize.Medium, fillWidth = true) { onAnswers() }
+            }
             }
         }
     }
@@ -481,7 +829,9 @@ private fun AwardCard(r: CPResult) {
         Box(Modifier.size(52.dp * s).background(main, RoundedCornerShape(50)).border(2.5.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.EmojiEvents, null, Modifier.size(28.dp * s), tint = Color.White)
         }
-        Column {
+        // owner 2026-12-28: "title is only Champion?" -> which championship (its month) over the award; lines close together
+        Column(verticalArrangement = Arrangement.spacedBy((-3).dp * s)) {
+            AbShrinkText(cpTitle(r.event.contestEndsAt), tight(abFixedStyle(12.5f * s, FontWeight.Bold)), dark.copy(alpha = 0.8f), minScale = 0.6f, maxLines = 1)
             AbShrinkText(stringResource(CompetitionRules.award(r.award)), tight(abFixedStyle(21f * s)), dark, minScale = 0.6f, maxLines = 1)
             if (r.award != null && r.rank != null) {
                 AbShrinkText("${stringResource(R.string.competition_rank)} · ${stringResource(R.string.competition_rank_of, r.rank, r.groupSize)}", tight(abFixedStyle(13f * s, FontWeight.Bold)), GTInkSoft, minScale = 0.6f, maxLines = 1)
@@ -498,13 +848,14 @@ private fun Tile(icon: androidx.compose.ui.graphics.vector.ImageVector, tone: Co
     Column(
         modifier.background(tone.copy(alpha = 0.3f), shape).padding(bottom = 4.dp * s)
             .background(Color.White, shape).border(2.dp, tone.copy(alpha = 0.45f), shape).padding(vertical = 10.dp * s, horizontal = 6.dp * s),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp * s),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(0.dp),
     ) {
-        Box(Modifier.padding(bottom = 2.dp * s).size(28.dp * s).background(tone, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+        Box(Modifier.padding(bottom = 4.dp * s).size(28.dp * s).background(tone, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size(16.dp * s), tint = Color.White)
         }
+        // the value and its label close together (owner 2026-12-28, again)
         AbShrinkText(value, tight(abFixedStyle(17f * s)), GTInk, minScale = 0.5f, maxLines = 1)
-        AbShrinkText(label, tight(abFixedStyle(11f * s, FontWeight.Bold)), GTInkSoft, minScale = 0.6f, maxLines = 1)
+        AbShrinkText(label, tight(abFixedStyle(11f * s, FontWeight.Bold)), GTInkSoft, Modifier.offset(y = (-3).dp * s), minScale = 0.6f, maxLines = 1)
     }
 }
 
@@ -537,9 +888,10 @@ private fun Stages(e: CPEvent) {
     val s = LocalAbScale.current.factor
     val stage = e.stage
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp * s)) {
-        StageBox(stringResource(R.string.competition_stage_join), stringResource(R.string.competition_until, CPDates.dayShort(e.contestEndsAt)), stage == "register" || stage == "soon", Modifier.weight(1f))
-        StageBox(stringResource(R.string.competition_stage_contest), "${CPDates.dayShort(e.contestStartsAt)} – ${CPDates.dayShort(e.contestEndsAt)}", stage == "contest", Modifier.weight(1f))
-        StageBox(stringResource(R.string.competition_stage_results), CPDates.dayShort(e.resultsAt), stage == "results" || stage == "closed", Modifier.weight(1f))
+        // with times: a one-day event (like a trial) would show only the same day three times
+        StageBox(stringResource(R.string.competition_stage_join), stringResource(R.string.competition_until, CPDates.dayTime(e.contestEndsAt)), stage == "register" || stage == "soon", Modifier.weight(1f))
+        StageBox(stringResource(R.string.competition_stage_contest), CPDates.range(e.contestStartsAt, e.contestEndsAt), stage == "contest", Modifier.weight(1f))
+        StageBox(stringResource(R.string.competition_stage_results), CPDates.dayTime(e.resultsAt), stage == "results" || stage == "closed", Modifier.weight(1f))
     }
 }
 
@@ -582,6 +934,11 @@ internal object CPDates {
     fun dayShort(iso: String) = format(iso, "EEEdMMM")
     fun day(iso: String) = format(iso, "EEEEdMMMM")
     fun dayTime(iso: String) = format(iso, "EEEdMMMjjmm")
+    fun time(iso: String) = format(iso, "jjmm")
+    fun monthYear(iso: String) = format(iso, "MMMyyyy")
+    /** "Mon, Dec 28, 7:00 PM – 9:00 PM" on one day, else both days with times. */
+    fun range(start: String, end: String): String =
+        if (dayShort(start) == dayShort(end)) "${dayTime(start)} – ${time(end)}" else "${dayTime(start)} – ${dayTime(end)}"
     fun full(iso: String) = format(iso, "dMMMMyyyy")
 
     fun timeText(context: android.content.Context, ms: Int): String {
@@ -643,8 +1000,33 @@ internal object CPSamples {
         return CPPart(1, 4, iso(now), iso(now + 102_000), iso(now), partKind, mode, 180, listOf(first) + rest)
     }
 
+    fun mine() = listOf(
+        CPPastEvent("m1", "Vedaavi Abacus Championship — January 2027", false, iso(System.currentTimeMillis() - 86_400_000L), iso(System.currentTimeMillis()),
+            "Aarav Shah", "B", "9-10", 38, 40, 552_000, 1, "champion"),
+        CPPastEvent("m2", "Vedaavi Abacus Championship — December 2026", false, iso(System.currentTimeMillis() - 34L * 86_400_000L), iso(System.currentTimeMillis() - 33L * 86_400_000L),
+            "Aarav Shah", "B", "9-10", 31, 40, 610_000, 4, "merit"),
+        CPPastEvent("m3", "Vedaavi Abacus Championship — November 2026", false, iso(System.currentTimeMillis() - 64L * 86_400_000L), iso(System.currentTimeMillis() - 63L * 86_400_000L),
+            "Aarav Shah", "A", "9-10", 22, 30, 480_000, 12, "participation"),
+    )
+
     fun result(award: String) = CPResult(
         CPResultEvent("x", "Vedaavi Abacus Championship — January 2027", true, iso(System.currentTimeMillis())),
         "Aarav Shah", "B", "9-10", 38, 40, 552_000, if (award == "participation") 9 else 1, award, 24, emptyList(),
+        review = listOf("visual", "mental", "muldiv", "flash").mapIndexed { pi, kind ->
+            val sample = when (kind) { "visual" -> listOf("plain", "missing", "beads", "read", "missingbeads", "set"); "muldiv" -> listOf("times", "fact"); else -> listOf("plain") }
+            CPReviewPart(kind, "none", true, pi != 3, false, 0, 60_000, (0 until 10).map { i ->
+                val q = part(sample[i % sample.size]).questions[0].let { if (kind == "mental" || kind == "flash") it.copy(type = if (kind == "flash") "flash" else "sum") else it }
+                val right = (i + pi) % 4 != 1
+                val answer = when {
+                    q.hide != null && q.type == "sum" -> (q.result ?: 0) - q.numbers.filterNotNull().sum()
+                    q.hide != null -> q.values[0] / (q.result ?: 1)
+                    q.type == "times" -> q.values[0] * q.values[1]
+                    q.type == "read" || q.type == "set" -> q.values[0]
+                    else -> q.values.sum()
+                }
+                CPReviewQuestion(q.type, q.numbers, q.hide, q.hideMinus, q.result, q.beads, q.ms, q.flashBeads, answer,
+                    given = when { pi == 3 -> null; right -> "$answer"; i % 3 == 0 -> null; else -> "${answer + 1}" }, right = pi != 3 && right)
+            }).let { it.copy(right = it.questions.count { q -> q.right }) }
+        },
     )
 }

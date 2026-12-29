@@ -93,4 +93,52 @@ class CompetitionRulesTest {
         assertEquals(50, result.total)
         assertEquals(5, result.parts.size)
     }
+
+    // owner 2026-12-29: "keypad only in mental": a Mental part never shows the abacus, whatever the event's answer mode
+    @Test fun mentalPartsUseTheKeypad() {
+        assertEquals("keypad", CompetitionRules.answerMode("both", "mental"))
+        assertEquals("keypad", CompetitionRules.answerMode("abacus", "mental"))
+        assertEquals("keypad", CompetitionRules.answerMode("keypad", "mental"))
+        assertEquals("both", CompetitionRules.answerMode("both", "visual"))
+        assertEquals("abacus", CompetitionRules.answerMode("abacus", "flash"))
+        assertEquals("both", CompetitionRules.answerMode("both", null))
+    }
+
+    // owner 2026-12-29: the answer review on the result page
+    @Test fun answerReviewParses() {
+        val r = data("result_review.json", CPResult::class.java)
+        assertEquals(3, r.review.size)
+        val p1 = r.review[0]
+        assertEquals("visual", p1.kind)
+        assertTrue(p1.sent)
+        assertEquals(3, p1.right)
+        assertEquals(listOf(true, false, true, false, true), p1.questions.map { it.right })
+        assertEquals(listOf("60", "34", "46", null, "282"), p1.questions.map { it.given })
+        assertEquals(35, p1.questions[1].answer)
+        // the question part reads as the player's question
+        assertEquals(1, p1.questions[1].question.hide)
+        assertEquals(-1, p1.questions[1].question.beadsRow)
+        assertEquals(0, p1.questions[3].question.beadsRow)
+        assertEquals("read", p1.questions[2].question.type)
+        assertFalse(r.review[1].sent)
+        assertTrue(r.review[2].late)
+        assertEquals(900, r.review[2].questions[0].question.ms)
+        // an older server without the review
+        assertTrue(data("result.json", CPResult::class.java).review.isEmpty())
+    }
+
+    // owner 2026-12-29: My championships (the child's past championships with a result, newest first)
+    @Test fun myChampionshipsParse() {
+        val mine = data("mine.json", com.jigar.me.ui.view.home.screens.competition.CPMineList::class.java)
+        assertEquals(2, mine.events.size)
+        val first = mine.events[0]
+        assertEquals("f76c73aa-2b3a-4c51-8417-8612d2cb0137", first.id)
+        assertEquals("champion", first.award)
+        assertEquals(1, first.rank)
+        assertEquals(30, first.right)
+        assertEquals(40, first.total)
+        assertEquals("B", first.paper)
+        assertEquals("9-10", first.ageGroup)
+        assertEquals("participation", mine.events[1].award)
+    }
 }

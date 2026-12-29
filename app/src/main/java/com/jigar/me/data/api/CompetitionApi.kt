@@ -28,4 +28,8 @@ interface CompetitionApi {
 
     @GET("competition/{id}/result")
     suspend fun result(@Path("id") id: String): MainAPIResponse
+
+    /** The child's past championships with a result (My championships). */
+    @GET("competition/mine")
+    suspend fun mine(): MainAPIResponse
 }

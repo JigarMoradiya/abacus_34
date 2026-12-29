@@ -145,7 +145,57 @@ data class CPResult(
     @SerializedName("award") val award: String? = null,
     @SerializedName("group_size") val groupSize: Int = 0,
     @SerializedName("parts") val parts: List<CPPartScore?> = emptyList(),
+    /** The answer review (owner 2026-12-29): every part of the paper; empty from an older server. */
+    @SerializedName("review") val review: List<CPReviewPart> = emptyList(),
 )
+
+/** My championships (owner 2026-12-29): the child's past championships with a result, newest first. */
+data class CPMineList(@SerializedName("events") val events: List<CPPastEvent> = emptyList())
+
+data class CPPastEvent(
+    @SerializedName("id") val id: String = "",
+    @SerializedName("name") val name: String = "",
+    @SerializedName("is_trial") val isTrial: Boolean = false,
+    @SerializedName("contest_ends_at") val contestEndsAt: String = "",
+    @SerializedName("results_at") val resultsAt: String = "",
+    @SerializedName("child_name") val childName: String = "",
+    @SerializedName("paper") val paper: String = "A",
+    @SerializedName("age_group") val ageGroup: String = "",
+    @SerializedName("right") val right: Int = 0,
+    @SerializedName("total") val total: Int = 0,
+    @SerializedName("time_ms") val timeMs: Int = 0,
+    @SerializedName("rank") val rank: Int? = null,
+    @SerializedName("award") val award: String? = null,
+)
+
+/** One part in the answer review: its kind, sent / late, its score and every question with both answers. */
+data class CPReviewPart(
+    @SerializedName("kind") val kind: String = "visual",
+    @SerializedName("mode") val mode: String = "none",
+    @SerializedName("started") val started: Boolean = false,
+    @SerializedName("sent") val sent: Boolean = false,
+    @SerializedName("late") val late: Boolean = false,
+    @SerializedName("right") val right: Int = 0,
+    @SerializedName("time_ms") val timeMs: Int? = null,
+    @SerializedName("questions") val questions: List<CPReviewQuestion> = emptyList(),
+)
+
+/** A question in the review: the question as the player got it, the right answer, the child's answer ([given], null = none). */
+data class CPReviewQuestion(
+    @SerializedName("type") val type: String = "sum",
+    @SerializedName("numbers") val numbers: List<Int?> = emptyList(),
+    @SerializedName("hide") val hide: Int? = null,
+    @SerializedName("hide_minus") val hideMinus: Boolean? = null,
+    @SerializedName("result") val result: Int? = null,
+    @SerializedName("beads") val beads: Any? = null,
+    @SerializedName("ms") val ms: Int? = null,
+    @SerializedName("flash_beads") val flashBeads: Boolean? = null,
+    @SerializedName("answer") val answer: Int = 0,
+    @SerializedName("given") val given: String? = null,
+    @SerializedName("right") val right: Boolean = false,
+) {
+    val question: CPQuestion get() = CPQuestion(type, numbers, hide, hideMinus, result, beads, ms, flashBeads)
+}
 
 /** The championship rules (the same as the server's rules.js and the iOS CompetitionRules). */
 object CompetitionRules {
@@ -186,6 +236,9 @@ object CompetitionRules {
         if (paper !in eventPapers) return false
         return PAPERS.indexOf(paper) >= PAPERS.indexOf(lowest)
     }
+
+    /** How the child answers in a part: the event's mode, but a Mental part is keypad only (owner 2026-12-29). */
+    fun answerMode(eventMode: String, partKind: String?): String = if (partKind == "mental") "keypad" else eventMode
 
     fun partsCount(paper: String): Int = when (paper) { "A" -> 3; "E" -> 5; else -> 4 }
 

@@ -74,6 +74,10 @@ object CompetitionStore {
         if (loading || (!force && System.currentTimeMillis() - loadedAt < 60_000)) return
         loading = true
         try {
+            // answers that are still on this phone go first (owner 2026-12-28: never lose a child's answers)
+            if (isLoggedIn(prefs) && CompetitionOutbox.all(prefs).any { it.ready() }) {
+                if (!CompetitionOutbox.sendReady(context, prefs)) CompetitionOutbox.scheduleBackground(context)
+            }
             val api = api(context)
             val reply = call(CPEventList::class.java) { if (isLoggedIn(prefs)) api.events() else api.publicEvents() }
             if (reply is CPCall.Ok) {
@@ -105,11 +109,20 @@ object CompetitionStore {
 
     /** Answers as typed (null = not answered); always plain digits. */
     /** [abacus]: for each answer, true = given on the abacus (owner 2026-12-28), shown per question in the admin panel. */
-    suspend fun submitPart(context: Context, eventId: String, part: Int, answers: List<String?>, abacus: List<Boolean>): CPCall<CPSubmitResult> =
-        call(CPSubmitResult::class.java) { api(context).submitPart(eventId, part, mapOf("answers" to answers, "abacus" to abacus)) }
+    /** [usedMs]: the time the child took, measured on the phone: a send that arrives late (no internet) still counts if in time. */
+    /** [leave]: the child left during the paper: the server counts these answers and closes the paper. */
+    suspend fun submitPart(context: Context, eventId: String, part: Int, answers: List<String?>, abacus: List<Boolean>, usedMs: Int? = null, leave: Boolean = false): CPCall<CPSubmitResult> =
+        call(CPSubmitResult::class.java) {
+            api(context).submitPart(eventId, part, buildMap {
+                put("answers", answers); put("abacus", abacus); if (usedMs != null) put("used_ms", usedMs); if (leave) put("leave", true)
+            })
+        }
 
     suspend fun result(context: Context, eventId: String): CPCall<CPResult> =
         call(CPResult::class.java) { api(context).result(eventId) }
+
+    suspend fun mine(context: Context): CPCall<CPMineList> =
+        call(CPMineList::class.java) { api(context).mine() }
 
     private suspend fun <T> call(type: Class<T>, block: suspend () -> MainAPIResponse): CPCall<T> = withContext(Dispatchers.IO) {
         try {
@@ -121,6 +134,8 @@ object CompetitionStore {
             when {
                 body?.error?.error_code == ApiErrors.CODE_NETWORK -> CPCall.Err("network")
                 body?.statusCode == 401 || e.code() == 401 -> CPCall.Err("login_needed")
+                // the server busy or a gateway timeout: worth trying again (answers are never dropped for these)
+                e.code() >= 500 || e.code() == 408 || e.code() == 429 -> CPCall.Err("network")
                 else -> CPCall.Err(body?.error?.message ?: "other")
             }
         } catch (e: Exception) {

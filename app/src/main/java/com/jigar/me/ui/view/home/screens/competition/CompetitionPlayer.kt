@@ -86,6 +86,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
+/** The next part's intro starts it by itself after this (the server closes a paper after 5 minutes away). */
+private const val NEXT_PART_SECONDS = 60
+
 private enum class CPPhase { INTRO, STARTING, PRESENT, ANSWER, SENDING, SEND_FAILED, FAILED }
 
 /**
@@ -131,7 +134,8 @@ internal fun CompetitionPlayer(
     // How children answer, chosen for the event in the admin panel (owner 2026-12-28): "keypad" (the abacus is only a tool),
     // "abacus" (no keypad, then Done) or "both" (beads and keypad show one answer, ✓ sends it). "Set the abacus" is always on the
     // beads. As iOS.
-    val mode = event.answerMode
+    // a Mental part is keypad only, whatever the event's mode (owner 2026-12-29)
+    val mode = CompetitionRules.answerMode(event.answerMode, part?.kind)
     val abacusOnly = mode == "abacus"
     val both = mode == "both"
     val answerOnAbacus = abacusOnly || isSet
@@ -165,16 +169,65 @@ internal fun CompetitionPlayer(
             questions.getOrNull(index)?.type in listOf("flash", "listen")) CPPhase.PRESENT else CPPhase.ANSWER
     }
 
+    /** The part's clock end on this phone's clock, and the time used so far (ms, at most the part's time). */
+    fun endsAtDevice(p: CPPart) = receivedAt + (CompetitionRules.isoMs(p.endsAt) - CompetitionRules.isoMs(p.serverTime))
+    fun usedNow(p: CPPart): Int = (p.seconds * 1000L - (endsAtDevice(p) - System.currentTimeMillis())).coerceIn(0L, p.seconds * 1000L).toInt()
+
+    /**
+     * Owner 2026-12-28: never lose answers. The part is marked "to send" with the time the child took, then sent with 3 tries;
+     * if all fail, the answers stay on the phone: "Couldn't send" (Try again / Send later), a notification for the parent and a
+     * background send as soon as the phone is online.
+     */
+    fun newRecord(p: CPPart) = CPPending(event.id, p.part, p.questions.size, endsAtDevice(p), childName = event.myEntry?.childName.orEmpty())
+
+    /**
+     * Leave (asked first): the answers given so far go to the server with "leave", which closes the paper. Between parts (no
+     * part open) the part before is sent again with "leave" (the server only closes the paper). Through the outbox, so a phone
+     * without internet sends it later.
+     */
+    fun leaveNow() {
+        val p = part
+        val record = if (p != null && previewPart == null) {
+            val before = CompetitionOutbox.get(prefs, event.id, p.part) ?: newRecord(p)
+            before.copy(finished = true, leave = true, usedMs = before.usedMs ?: usedNow(p))
+        } else if (previewPart == null && partNumber > 1) {
+            // the part before may still be waiting to go (no internet): keep its answers, only add "leave"
+            CompetitionOutbox.get(prefs, event.id, partNumber - 1)?.copy(finished = true, leave = true)
+                ?: CPPending(event.id, partNumber - 1, 0, 0L, finished = true, childName = event.myEntry?.childName.orEmpty(), leave = true)
+        } else null
+        if (record == null) { onLeave(); return }
+        CompetitionOutbox.put(prefs, record)
+        phase = CPPhase.SENDING
+        scope.launch {
+            val r = CompetitionOutbox.send(context, prefs, record, tries = 3)
+            if (r is CPCall.Err && CompetitionOutbox.keeps(r.code)) CompetitionOutbox.scheduleBackground(context)
+            onLeave()
+        }
+    }
+
     fun send() {
         val p = part ?: return
         if (phase == CPPhase.SENDING) return
         phase = CPPhase.SENDING
         tts.stop()
         if (previewPart != null) { onSent(if (p.part < p.partsCount) p.part + 1 else null); return }
+        val before = CompetitionOutbox.get(prefs, event.id, p.part)
+        val record = when {
+            before?.finished == true -> before
+            // finished in time: the time used now; the clock ran out (or a closed app): the time of the last answer, at most the part's time
+            remaining > 0 -> (before ?: newRecord(p)).copy(finished = true, usedMs = usedNow(p))
+            else -> (before ?: newRecord(p)).let { it.copy(finished = true, usedMs = (it.usedMs ?: p.seconds * 1000).coerceAtMost(p.seconds * 1000)) }
+        }
+        CompetitionOutbox.put(prefs, record)
         scope.launch {
-            when (val r = CompetitionStore.submitPart(context, event.id, p.part, answers.toList(), byAbacus.toList())) {
-                is CPCall.Ok -> { CompetitionStore.clearAnswers(prefs, event.id, p.part); onSent(r.value.nextPart) }
-                is CPCall.Err -> if (r.code == "network") phase = CPPhase.SEND_FAILED else { failText = cpErrorText(r.code); phase = CPPhase.FAILED }
+            when (val r = CompetitionOutbox.send(context, prefs, record, tries = 3)) {
+                is CPCall.Ok -> onSent(r.value.nextPart)
+                // the answers are still on the phone: "Couldn't send, your answers are safe" + notification + background send
+                is CPCall.Err -> if (CompetitionOutbox.keeps(r.code)) {
+                    phase = CPPhase.SEND_FAILED
+                    CompetitionOutbox.notifyNotSent(context, record.childName)
+                    CompetitionOutbox.scheduleBackground(context)
+                } else { failText = cpErrorText(r.code); phase = CPPhase.FAILED }
             }
         }
     }
@@ -189,6 +242,8 @@ internal fun CompetitionPlayer(
     fun begin(p: CPPart) {
         part = p
         receivedAt = System.currentTimeMillis()
+        // this part is "to send" from now on, until the server has its answers (kept even if the app is closed)
+        if (previewPart == null) CompetitionOutbox.put(prefs, (CompetitionOutbox.get(prefs, event.id, p.part) ?: newRecord(p)).copy(endsAtDeviceMs = endsAtDevice(p)))
         abCalc.resizeColumns(minOf(CompetitionRules.columns(p.questions) + 1, 7))
         abCalc.resetAbacusData()
         answers.clear()
@@ -228,6 +283,8 @@ internal fun CompetitionPlayer(
                 is CPCall.Err -> when (r.code) {
                     // a part already sent (another phone, or a lost answer): carry on with the next one
                     "part_done" -> onSent(if (partNumber < partsCount) partNumber + 1 else null)
+                    // the paper closed (left, or too long away): no more parts, the event page shows waiting / results
+                    "paper_closed" -> onLeave()
                     else -> { failText = cpErrorText(r.code); phase = CPPhase.FAILED }
                 }
             }
@@ -243,6 +300,8 @@ internal fun CompetitionPlayer(
         byAbacus[index] = answerOnAbacus || (both && fromAbacus)
         CompetitionStore.saveAnswers(prefs, event.id, p.part, answers.toList())
         CompetitionStore.saveAbacus(prefs, event.id, p.part, byAbacus.toList())
+        // the time of this answer: if the app closes now, a later send still knows the answers were given in time
+        if (previewPart == null) CompetitionOutbox.get(prefs, event.id, p.part)?.let { CompetitionOutbox.put(prefs, it.copy(usedMs = usedNow(p))) }
         if (index + 1 < questions.size) {
             index += 1
             typed = ""
@@ -285,7 +344,8 @@ internal fun CompetitionPlayer(
         onDispose { tts.stop() }
     }
 
-    BackHandler(enabled = phase == CPPhase.ANSWER || phase == CPPhase.PRESENT) { askLeave = true }
+    // once the paper has started, Back asks first: leaving ends the championship for this child (owner 2026-12-28)
+    BackHandler(enabled = phase == CPPhase.ANSWER || phase == CPPhase.PRESENT || (phase == CPPhase.INTRO && partNumber > 1)) { askLeave = true }
 
     Box(Modifier.fillMaxSize()) {
         val p = part
@@ -484,17 +544,29 @@ internal fun CompetitionPlayer(
         when (phase) {
             CPPhase.INTRO, CPPhase.STARTING -> GTPopup(tone = GTGold, onDismiss = null, widthFraction = 0.5f) { guard ->
                 Text(stringResource(R.string.grade_test_part_of, partNumber, partsCount), style = abFixedStyle(24f * s), color = LocalAbColors.current.textPrimary)
+                // a part already started on this phone (the app was closed): its clock kept running, so no "starts when you tap"
+                val resumed = remember(partNumber) { previewPart == null && CompetitionOutbox.get(prefs, event.id, partNumber) != null }
                 Text(stringResource(R.string.competition_part_info, 10, 3), style = abFixedStyle(15f * s, FontWeight.Bold), color = LocalAbColors.current.textSecondary)
                 AbShrinkText(
-                    stringResource(R.string.competition_intro_rules), abFixedStyle(13f * s, FontWeight.SemiBold), LocalAbColors.current.textSecondary,
+                    stringResource(if (resumed) R.string.competition_resume_info else R.string.competition_intro_rules), abFixedStyle(13f * s, FontWeight.SemiBold), LocalAbColors.current.textSecondary,
                     Modifier.fillMaxWidth(), minScale = 0.7f, maxLines = 3, textAlign = TextAlign.Center,
                 )
+                // parts 2+: the paper is under way (owner 2026-12-28: no leaving), so no "Later" and it starts by itself in a minute
+                val nextPart = !resumed && partNumber > 1
+                if (nextPart) {
+                    var left by remember(partNumber) { mutableStateOf(NEXT_PART_SECONDS) }
+                    LaunchedEffect(partNumber) {
+                        while (left > 0) { delay(1000); left -= 1 }
+                        if (phase == CPPhase.INTRO) start()
+                    }
+                    Text(stringResource(R.string.competition_next_in, "0:%02d".format(left)), style = abFixedStyle(13f * s, FontWeight.Bold), color = GTBlue)
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
-                    AbButton(stringResource(R.string.competition_later), Modifier.weight(1f), tone = AbTone.Ghost, size = AbSize.Medium, fillWidth = true, enabled = phase == CPPhase.INTRO) {
+                    if (!resumed && !nextPart) AbButton(stringResource(R.string.competition_later), Modifier.weight(1f), tone = AbTone.Ghost, size = AbSize.Medium, fillWidth = true, enabled = phase == CPPhase.INTRO) {
                         guard.run { onLeave() }
                     }
                     AbButton(
-                        stringResource(if (phase == CPPhase.STARTING) R.string.competition_starting else R.string.competition_start), Modifier.weight(1f),
+                        stringResource(when { phase == CPPhase.STARTING -> R.string.competition_starting; resumed -> R.string.competition_continue; else -> R.string.competition_start }), Modifier.weight(1f),
                         tone = AbTone.Primary, size = AbSize.Medium, fillWidth = true, enabled = phase == CPPhase.INTRO,
                     ) { guard.run { start() } }
                 }
@@ -509,8 +581,14 @@ internal fun CompetitionPlayer(
                     stringResource(R.string.competition_send_failed_info), abFixedStyle(13f * s, FontWeight.SemiBold), LocalAbColors.current.textSecondary,
                     Modifier.fillMaxWidth(), minScale = 0.7f, maxLines = 3, textAlign = TextAlign.Center,
                 )
-                AbButton(stringResource(R.string.competition_try_again), tone = AbTone.Success, size = AbSize.Medium, fillWidth = true) {
-                    guard.run { phase = CPPhase.ANSWER; send() }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
+                    // the answers stay on the phone: the event page's "Send now", the notification, or the background send
+                    AbButton(stringResource(R.string.competition_send_later), Modifier.weight(1f), tone = AbTone.Ghost, size = AbSize.Medium, fillWidth = true) {
+                        guard.run { onLeave() }
+                    }
+                    AbButton(stringResource(R.string.competition_try_again), Modifier.weight(1f), tone = AbTone.Success, size = AbSize.Medium, fillWidth = true) {
+                        guard.run { phase = CPPhase.ANSWER; send() }
+                    }
                 }
             }
             CPPhase.FAILED -> GTPopup(tone = GTRed, onDismiss = null, widthFraction = 0.42f) { guard ->
@@ -529,7 +607,7 @@ internal fun CompetitionPlayer(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
                     AbButton(stringResource(R.string.competition_stay), Modifier.weight(1f), tone = AbTone.Ghost, size = AbSize.Medium, fillWidth = true) { guard.run { askLeave = false } }
                     AbButton(stringResource(R.string.competition_leave), Modifier.weight(1f), tone = AbTone.Danger, size = AbSize.Medium, fillWidth = true) {
-                        guard.run { askLeave = false; tts.stop(); onLeave() }
+                        guard.run { askLeave = false; tts.stop(); leaveNow() }
                     }
                 }
             }
@@ -803,7 +881,7 @@ private fun CPHintPill(text: String) {
 
 /** Measures [content] at its natural size (no width limit), shrinks it to fit the space (never grows it) and centres it. */
 @Composable
-private fun CPFitCentered(modifier: Modifier, content: @Composable () -> Unit) {
+internal fun CPFitCentered(modifier: Modifier, content: @Composable () -> Unit) {
     androidx.compose.ui.layout.Layout(content, modifier) { measurables, constraints ->
         val p = measurables.first().measure(androidx.compose.ui.unit.Constraints())
         val w = constraints.maxWidth
