@@ -26,7 +26,7 @@ import com.jigar.me.R
 
 /**
  * Debug previews of the two paywalls with sample plans (the real offerings need the store): `ab_screen=paywall|purchase`.
- * [intro] is a paid intro price the store offers for the first year (a Google Play offer on the base plan): formatted + micros.
+ * [intro] is a paid intro price the store offers for the plan's first period (a Google Play offer on the base plan): formatted + micros.
  */
 private fun samplePlan(
     sku: String, formatted: String, micros: Long, type: PackageType, purchased: Boolean = false, intro: Pair<String, Long>? = null,
@@ -37,7 +37,8 @@ private fun samplePlan(
         sku.contains("1month") -> Period(1, Period.Unit.MONTH, "P1M")
         else -> null
     }
-    val introPhase = intro?.let { PricingPhase(Period(1, Period.Unit.YEAR, "P1Y"), RecurrenceMode.FINITE_RECURRING, 1, Price(it.first, it.second, "INR")) }
+    // the intro lasts one period of the plan: the first month of the monthly plan, the first year of the yearly one
+    val introPhase = intro?.let { PricingPhase(period ?: Period(1, Period.Unit.YEAR, "P1Y"), RecurrenceMode.FINITE_RECURRING, 1, Price(it.first, it.second, "INR")) }
     val product = TestStoreProduct(sku, "Plan", "Sample plan", "Sample plan", Price(formatted, micros, "INR"), period, null, introPhase)
     return RcPlanItem(
         sku = sku, price = formatted, price_amount_micros = micros, type = "subs", isPurchase = purchased,
@@ -116,10 +117,10 @@ private fun sampleStoreOfferState(absolute: Boolean): PurchaseUiState {
 }
 
 private fun sampleState(selected: Int = 0, withIntro: Boolean = true): PurchaseUiState {
-    // the India store numbers of the plan page: monthly, the regular yearly (1,200; with a store intro price of 840 for the
-    // first year = 30% off) and lifetime
-    val month = samplePlan("com.abacus.puzzle.1month", "₹199", 199_000_000, PackageType.MONTHLY)
-    val year = samplePlan("com.abacus.puzzle.1year", "₹1,200", 1_200_000_000, PackageType.ANNUAL, intro = if (withIntro) "₹840" to 840_000_000L else null)
+    // the India store numbers of the plan page: monthly (with the store's intro price of ₹49 for the first month, owner
+    // 2026-12-30), the regular yearly (1,200) and lifetime
+    val month = samplePlan("com.abacus.puzzle.1month", "₹199", 199_000_000, PackageType.MONTHLY, intro = if (withIntro) "₹49" to 49_000_000L else null)
+    val year = samplePlan("com.abacus.puzzle.1year", "₹1,200", 1_200_000_000, PackageType.ANNUAL)
     val lifetime = samplePlan("com.abacus.all", "₹4,750", 4_750_000_000, PackageType.LIFETIME)
     return PurchaseUiState(
         isLoading = false,
@@ -201,7 +202,7 @@ fun AbOnboardingPreview(page: Int, campaign: Boolean = false, campaignLifetime: 
         startPage = page - 1,
     ) { left, footer, _ ->
         com.jigar.me.ui.view.home.common_ui.dialogs.PaywallKitEmbeddedLayout(left = left, footer = footer) {
-            // a fresh install: the yearly plan first with the store's intro price (lifetime is hidden on this page)
+            // a fresh install: the yearly plan first, the monthly one with the store's first-month price (lifetime is hidden on this page)
             val fresh = if (campaign) sampleCampaignState(campaignLifetime) else sampleState()
             com.jigar.me.ui.view.home.common_ui.dialogs.PaywallKitPlans(
                 uiState = fresh, onRetry = {}, onSubscribe = {},

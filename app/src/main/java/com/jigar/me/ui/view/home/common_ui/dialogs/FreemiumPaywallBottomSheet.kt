@@ -450,7 +450,8 @@ fun FreemiumPaywallBottomSheet(
                             onClick = { viewModel.loadData() }
                         )
                     } else {
-                        uiState.sortedPlanList.forEachIndexed { index, plan ->
+                        uiState.planDisplayOrder().forEach { index ->
+                            val plan = uiState.sortedPlanList[index]
                             val isYearly = plan.sku.contains("1year")
                             val isWeekly = plan.sku.contains("week")
                             val isLifetime = plan.sku.contains("all")

@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.purchase.components
 
 import com.jigar.me.ui.view.home.theme.AppDimens
+import com.jigar.me.ui.view.home.common_ui.dialogs.planDisplayOrder
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -67,8 +68,10 @@ fun PurchasePlanSection(
                 .verticalScroll(rememberScrollState())
                 .padding(end = AppDimens.Dimens12, top = AppDimens.Dimens2, bottom = AppDimens.Dimens2),
         ) {
-            uiState.sortedPlanList.forEachIndexed { index, plan ->
-                if (index > 0) Spacer(Modifier.height(AppDimens.Dimens8))
+            // a discounted plan on top, then weekly, monthly, yearly, lifetime
+            uiState.planDisplayOrder().forEachIndexed { position, index ->
+                val plan = uiState.sortedPlanList[index]
+                if (position > 0) Spacer(Modifier.height(AppDimens.Dimens8))
                 PurchasePlanCard(
                     uiState = uiState,
                     plan = plan,

@@ -1,6 +1,7 @@
 package com.jigar.me.ui.view.home.screens.purchase.components
 
 import com.jigar.me.ui.view.home.common_ui.dialogs.freeTrialDays
+import com.jigar.me.ui.view.home.common_ui.dialogs.planDisplayOrder
 import com.jigar.me.ui.view.home.common_ui.InlineCountdownPill
 import com.jigar.me.ui.view.home.common_ui.dialogs.storeIntroOffer
 import com.jigar.me.ui.view.home.common_ui.dialogs.badgeText
@@ -252,7 +253,9 @@ private fun PurchaseKitPlans(
             }
         } else {
             Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-                uiState.sortedPlanList.forEachIndexed { index, plan ->
+                // a discounted plan on top, then weekly, monthly, yearly, lifetime
+                uiState.planDisplayOrder().forEach { index ->
+                    val plan = uiState.sortedPlanList[index]
                     PurchaseKitPlanCard(
                         uiState = uiState,
                         plan = plan,

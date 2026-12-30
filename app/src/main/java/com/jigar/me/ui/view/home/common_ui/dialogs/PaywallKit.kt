@@ -178,15 +178,12 @@ internal fun PaywallKitPlans(
                 AbButton(stringResource(R.string.retry), tone = AbTone.Primary, size = AbSize.Small, icon = Icons.Rounded.Refresh, onClick = onRetry)
             }
         } else {
-            // the first-launch page leads with the yearly plan and does not offer lifetime; the index stays the plan's own place in the list.
-            // A lifetime "Biggest offer" turns that around: lifetime is the plan that can be bought, so it is always shown and leads.
+            // a discounted plan on top, then weekly, monthly, yearly, lifetime (planDisplayOrder); the index stays the plan's own place in
+            // the list. The first-launch page does not offer lifetime, except in a lifetime "Biggest offer": then lifetime is the plan
+            // that can be bought, so it is shown (and, being the discounted one, it leads).
             val lifetimeCampaign = uiState.campaignLock && uiState.campaignOnLifetime
-            val order = uiState.sortedPlanList.indices
+            val order = uiState.planDisplayOrder()
                 .filter { lifetimeCampaign || !((firstLaunch || hideLifetime) && uiState.sortedPlanList[it].sku.contains("all")) }
-                .let { all ->
-                    val lead = if (lifetimeCampaign) "all" else "1year"
-                    if (firstLaunch) all.sortedBy { if (uiState.sortedPlanList[it].sku.contains(lead)) 0 else 1 } else all
-                }
         order.forEach { index ->
             val plan = uiState.sortedPlanList[index]
                 val isYearly = plan.sku.contains("1year")
@@ -541,6 +538,30 @@ private fun PaywallKitPlanCard(
     }
 }
 
+
+/** Weekly, monthly, yearly, lifetime: the order of the plans on every subscription page (owner 2026-12-30). */
+internal fun planPeriodRank(sku: String): Int = when {
+    sku.contains("week") -> 0
+    sku.contains("1month") -> 1
+    sku.contains("1year") -> 2
+    else -> 3
+}
+
+/**
+ * The order plans are drawn in, as indices into the list: a plan with a discount right now on top (owner 2026-12-30), then
+ * weekly, monthly, yearly, lifetime. Pure, for tests.
+ */
+internal fun planDisplayOrder(skus: List<String>, discounted: List<Boolean>): List<Int> =
+    skus.indices.sortedWith(compareBy({ if (discounted.getOrElse(it) { false }) 0 else 1 }, { planPeriodRank(skus[it]) }))
+
+/** A discount this parent can get on this plan now: the timed / campaign ".offer" plan, the lifetime Play offer, a store intro price. */
+internal fun RcPlanItem.isDiscounted(uiState: PurchaseUiState): Boolean =
+    !isPurchase && !uiState.isDisabled(this) &&
+        (timedOffer(uiState) != null || storeOffer(uiState) != null || storeIntroOffer() != null)
+
+/** Every subscription page draws its plans in this order (the indices stay the plans' own places, so the selection is unchanged). */
+internal fun PurchaseUiState.planDisplayOrder(): List<Int> =
+    planDisplayOrder(sortedPlanList.map { it.sku }, sortedPlanList.map { it.isDiscounted(this) })
 
 /** Free-trial length of a plan, in days (0 = none). Debug builds can force it for renders. */
 internal fun RcPlanItem.freeTrialDays(): Int {
