@@ -1810,6 +1810,7 @@
     <string name="competition_award_runner_up_1">亚军</string>
     <string name="competition_award_runner_up_2">季军</string>
     <string name="competition_award_merit">优秀奖</string>
+    <string name="competition_award_perfect">满分</string>
     <string name="competition_award_superstar">超级明星</string>
     <string name="competition_award_outstanding">卓越</string>
     <string name="competition_award_excellent">优秀</string>

@@ -13,10 +13,11 @@ import org.junit.Test
 /** The result names (owner 2026-12-30): every child gets one by share right; rank and podium only at 75%+. */
 class CompetitionResultNamesTest {
     @Test fun everyNameHasItsOwnText() {
-        val names = listOf("champion", "runner_up_1", "runner_up_2", "superstar", "outstanding", "excellent", "very_good", "good_effort")
+        val names = listOf("champion", "runner_up_1", "runner_up_2", "perfect", "superstar", "outstanding", "excellent", "very_good", "good_effort")
         val texts = names.map { CompetitionRules.award(it) }
         assertEquals(names.size, texts.toSet().size)
         assertNotEquals(R.string.competition_award_participation, CompetitionRules.award("good_effort"))
+        assertEquals(R.string.competition_award_perfect, CompetitionRules.award("perfect"))
     }
 
     @Test fun podiumOnlyForTheTopThree() {

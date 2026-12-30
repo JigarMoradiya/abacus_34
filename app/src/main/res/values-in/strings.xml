@@ -1810,6 +1810,7 @@
     <string name="competition_award_runner_up_1">Juara 2</string>
     <string name="competition_award_runner_up_2">Juara 3</string>
     <string name="competition_award_merit">Prestasi</string>
+    <string name="competition_award_perfect">Nilai Sempurna</string>
     <string name="competition_award_superstar">Superstar</string>
     <string name="competition_award_outstanding">Istimewa</string>
     <string name="competition_award_excellent">Unggul</string>

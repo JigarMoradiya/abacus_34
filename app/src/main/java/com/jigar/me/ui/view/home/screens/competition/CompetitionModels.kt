@@ -234,6 +234,7 @@ object CompetitionRules {
         "champion" -> R.string.competition_award_champion
         "runner_up_1" -> R.string.competition_award_runner_up_1
         "runner_up_2" -> R.string.competition_award_runner_up_2
+        "perfect" -> R.string.competition_award_perfect
         "superstar" -> R.string.competition_award_superstar
         "outstanding" -> R.string.competition_award_outstanding
         "excellent" -> R.string.competition_award_excellent

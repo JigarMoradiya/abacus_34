@@ -97,6 +97,7 @@ internal object CPCertificatePainter {
         "champion" -> Color(0xFFE0A800) to Color(0xFFA87C00)
         "runner_up_1", "runner_up_2" -> Color(0xFF3F5CE0) to Color(0xFF2A3FB0)
         // the result names (owner 2026-12-30), as the panel's chips
+        "perfect" -> Color(0xFFE0303F) to Color(0xFFAD1F2D)
         "superstar" -> Color(0xFFD63C8F) to Color(0xFFA52470)
         "outstanding" -> Color(0xFF8E5CF7) to Color(0xFF6B3FD1)
         "excellent", "merit" -> Color(0xFF1E9E6E) to Color(0xFF147A54)

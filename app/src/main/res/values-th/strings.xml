@@ -1810,6 +1810,7 @@
     <string name="competition_award_runner_up_1">รองชนะเลิศอันดับ 1</string>
     <string name="competition_award_runner_up_2">รองชนะเลิศอันดับ 2</string>
     <string name="competition_award_merit">ดีเด่น</string>
+    <string name="competition_award_perfect">คะแนนเต็ม</string>
     <string name="competition_award_superstar">ซูเปอร์สตาร์</string>
     <string name="competition_award_outstanding">ยอดเยี่ยม</string>
     <string name="competition_award_excellent">ดีเยี่ยม</string>

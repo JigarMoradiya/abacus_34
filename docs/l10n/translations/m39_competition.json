@@ -1295,6 +1295,22 @@
   "ko": "우수상",
   "ar": "التميّز"
  },
+ "competition_award_perfect": {
+  "fr": "Score parfait",
+  "es": "Puntuación perfecta",
+  "pt": "Pontuação perfeita",
+  "tr": "Tam puan",
+  "ru": "Идеальный результат",
+  "ja": "パーフェクト",
+  "th": "คะแนนเต็ม",
+  "de": "Volle Punktzahl",
+  "id": "Nilai Sempurna",
+  "vi": "Điểm tuyệt đối",
+  "hi": "पूरे अंक",
+  "zh": "满分",
+  "ko": "만점",
+  "ar": "علامة كاملة"
+ },
  "competition_award_superstar": {
   "fr": "Superstar",
   "es": "Superestrella",

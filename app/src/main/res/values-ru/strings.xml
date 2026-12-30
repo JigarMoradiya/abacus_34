@@ -1918,6 +1918,7 @@
     <string name="competition_award_runner_up_1">2-е место</string>
     <string name="competition_award_runner_up_2">3-е место</string>
     <string name="competition_award_merit">За успехи</string>
+    <string name="competition_award_perfect">Идеальный результат</string>
     <string name="competition_award_superstar">Суперзвезда</string>
     <string name="competition_award_outstanding">Превосходно</string>
     <string name="competition_award_excellent">Отлично</string>

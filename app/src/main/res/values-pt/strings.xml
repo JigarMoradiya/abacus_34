@@ -1882,6 +1882,7 @@
     <string name="competition_award_runner_up_1">2º lugar</string>
     <string name="competition_award_runner_up_2">3º lugar</string>
     <string name="competition_award_merit">Mérito</string>
+    <string name="competition_award_perfect">Pontuação perfeita</string>
     <string name="competition_award_superstar">Superestrela</string>
     <string name="competition_award_outstanding">Excepcional</string>
     <string name="competition_award_excellent">Excelente</string>
