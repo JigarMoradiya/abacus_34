@@ -2781,6 +2781,11 @@
     <string name="competition_award_runner_up_1">1st runner-up</string>
     <string name="competition_award_runner_up_2">2nd runner-up</string>
     <string name="competition_award_merit">Merit</string>
+    <string name="competition_award_superstar">Superstar</string>
+    <string name="competition_award_outstanding">Outstanding</string>
+    <string name="competition_award_excellent">Excellent</string>
+    <string name="competition_award_very_good">Very Good</string>
+    <string name="competition_award_good_effort">Good Effort</string>
     <string name="competition_award_participation">Participation</string>
     <string name="competition_err_login">Please log in first.</string>
     <string name="competition_err_closed">This is not open right now.</string>

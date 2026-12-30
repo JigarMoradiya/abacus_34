@@ -1810,6 +1810,11 @@
     <string name="competition_award_runner_up_1">Juara 2</string>
     <string name="competition_award_runner_up_2">Juara 3</string>
     <string name="competition_award_merit">Prestasi</string>
+    <string name="competition_award_superstar">Superstar</string>
+    <string name="competition_award_outstanding">Istimewa</string>
+    <string name="competition_award_excellent">Unggul</string>
+    <string name="competition_award_very_good">Sangat Baik</string>
+    <string name="competition_award_good_effort">Usaha yang Baik</string>
     <string name="competition_award_participation">Peserta</string>
     <string name="competition_err_login">Silakan masuk dulu.</string>
     <string name="competition_err_closed">Belum dibuka sekarang.</string>

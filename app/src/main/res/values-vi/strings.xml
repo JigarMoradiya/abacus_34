@@ -1810,6 +1810,11 @@
     <string name="competition_award_runner_up_1">Á quân</string>
     <string name="competition_award_runner_up_2">Hạng ba</string>
     <string name="competition_award_merit">Xuất sắc</string>
+    <string name="competition_award_superstar">Siêu sao</string>
+    <string name="competition_award_outstanding">Xuất sắc</string>
+    <string name="competition_award_excellent">Giỏi</string>
+    <string name="competition_award_very_good">Rất tốt</string>
+    <string name="competition_award_good_effort">Cố gắng tốt</string>
     <string name="competition_award_participation">Tham gia</string>
     <string name="competition_err_login">Hãy đăng nhập trước.</string>
     <string name="competition_err_closed">Hiện chưa mở.</string>

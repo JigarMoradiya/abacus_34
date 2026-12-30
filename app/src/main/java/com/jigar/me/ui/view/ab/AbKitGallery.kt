@@ -97,7 +97,7 @@ object AbDebugScreens {
                     com.jigar.me.ui.view.home.screens.grade_test.GradeTestPreviews.handles(name) -> com.jigar.me.ui.view.home.screens.grade_test.GradeTestPreviews.Render(name)
                     // Championship: `competition-event:soon|register|guest|joined|contest|done|results`, `competition-join`,
                     // `competition-play:visual|missing|beads|missingbeads|read|set|times|fact|flash|flashbeads|listen|mental`,
-                    // `competition-done`, `competition-result:champion|runner_up_1|merit|participation`
+                    // `competition-done`, `competition-result:champion|runner_up_1|superstar|outstanding|excellent|very_good|good_effort`
                     name.startsWith("competition-") -> com.jigar.me.ui.view.home.screens.competition.CompetitionRoute(onBack = {}, preview = name)
                     else -> AbKitGallery()
                 }

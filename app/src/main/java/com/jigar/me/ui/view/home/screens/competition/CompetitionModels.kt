@@ -31,6 +31,8 @@ data class CPEntry(
     @SerializedName("time_ms") val timeMs: Int? = null,
     @SerializedName("rank") val rank: Int? = null,
     @SerializedName("award") val award: String? = null,
+    /** The result name by share right (owner 2026-12-30), also for the podium ("Champion · Excellent"); null from an older server. */
+    @SerializedName("grade") val grade: String? = null,
 )
 
 data class CPEvent(
@@ -143,6 +145,8 @@ data class CPResult(
     @SerializedName("time_ms") val timeMs: Int = 0,
     @SerializedName("rank") val rank: Int? = null,
     @SerializedName("award") val award: String? = null,
+    /** The result name by share right (owner 2026-12-30), also for the podium ("Champion · Excellent"); null from an older server. */
+    @SerializedName("grade") val grade: String? = null,
     @SerializedName("group_size") val groupSize: Int = 0,
     @SerializedName("parts") val parts: List<CPPartScore?> = emptyList(),
     /** The answer review (owner 2026-12-29): every part of the paper; empty from an older server. */
@@ -166,6 +170,8 @@ data class CPPastEvent(
     @SerializedName("time_ms") val timeMs: Int = 0,
     @SerializedName("rank") val rank: Int? = null,
     @SerializedName("award") val award: String? = null,
+    /** The result name by share right (owner 2026-12-30), also for the podium ("Champion · Excellent"); null from an older server. */
+    @SerializedName("grade") val grade: String? = null,
 )
 
 /** One part in the answer review: its kind, sent / late, its score and every question with both answers. */
@@ -228,9 +234,18 @@ object CompetitionRules {
         "champion" -> R.string.competition_award_champion
         "runner_up_1" -> R.string.competition_award_runner_up_1
         "runner_up_2" -> R.string.competition_award_runner_up_2
+        "superstar" -> R.string.competition_award_superstar
+        "outstanding" -> R.string.competition_award_outstanding
+        "excellent" -> R.string.competition_award_excellent
+        "very_good" -> R.string.competition_award_very_good
+        "good_effort" -> R.string.competition_award_good_effort
+        // results published before 2026-12-30
         "merit" -> R.string.competition_award_merit
         else -> R.string.competition_award_participation
     }
+
+    /** Champion or a runner-up (top 3 with 75%+ right); the others' award is their result name. */
+    fun isPodium(award: String?): Boolean = award == "champion" || award == "runner_up_1" || award == "runner_up_2"
 
     fun ageGroup(age: Int, groups: List<CPAgeGroup>): CPAgeGroup? = groups.firstOrNull { age in it.min..it.max }
 

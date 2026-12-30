@@ -103,7 +103,7 @@ private fun PastCard(p: CPPastEvent, onTap: () -> Unit) {
         Column(Modifier.widthIn(max = 200.dp * s), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy((-2).dp * s)) {
             AbShrinkText(stringResource(CompetitionRules.award(p.award)), abFixedStyle(16f * s), dark, minScale = 0.6f, maxLines = 1)
             AbShrinkText(
-                "${p.right} / ${p.total} · ${stringResource(R.string.competition_rank)} ${p.rank ?: "—"}",
+                "${p.right} / ${p.total}" + (p.rank?.let { " · ${stringResource(R.string.competition_rank)} $it" } ?: ""),
                 abFixedStyle(12.5f * s, FontWeight.Bold, tabular = true), SoftInk, minScale = 0.6f, maxLines = 1,
             )
         }

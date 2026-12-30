@@ -1810,6 +1810,11 @@
     <string name="competition_award_runner_up_1">준우승</string>
     <string name="competition_award_runner_up_2">3위</string>
     <string name="competition_award_merit">우수상</string>
+    <string name="competition_award_superstar">슈퍼스타</string>
+    <string name="competition_award_outstanding">최우수상</string>
+    <string name="competition_award_excellent">우수상</string>
+    <string name="competition_award_very_good">장려상</string>
+    <string name="competition_award_good_effort">노력상</string>
     <string name="competition_award_participation">참가상</string>
     <string name="competition_err_login">먼저 로그인해 주세요.</string>
     <string name="competition_err_closed">지금은 열려 있지 않아요.</string>

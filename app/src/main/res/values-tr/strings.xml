@@ -1846,6 +1846,11 @@
     <string name="competition_award_runner_up_1">İkinci</string>
     <string name="competition_award_runner_up_2">Üçüncü</string>
     <string name="competition_award_merit">Başarı</string>
+    <string name="competition_award_superstar">Süperstar</string>
+    <string name="competition_award_outstanding">Olağanüstü</string>
+    <string name="competition_award_excellent">Mükemmel</string>
+    <string name="competition_award_very_good">Çok iyi</string>
+    <string name="competition_award_good_effort">İyi çaba</string>
     <string name="competition_award_participation">Katılım</string>
     <string name="competition_err_login">Önce giriş yap.</string>
     <string name="competition_err_closed">Şu an açık değil.</string>

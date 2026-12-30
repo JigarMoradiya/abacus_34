@@ -1990,6 +1990,11 @@
     <string name="competition_award_runner_up_1">الوصيف الأول</string>
     <string name="competition_award_runner_up_2">الوصيف الثاني</string>
     <string name="competition_award_merit">التميّز</string>
+    <string name="competition_award_superstar">نجم خارق</string>
+    <string name="competition_award_outstanding">متميّز</string>
+    <string name="competition_award_excellent">ممتاز</string>
+    <string name="competition_award_very_good">جيد جدًا</string>
+    <string name="competition_award_good_effort">مجهود رائع</string>
     <string name="competition_award_participation">المشاركة</string>
     <string name="competition_err_login">سجّل الدخول أولًا.</string>
     <string name="competition_err_closed">غير متاح الآن.</string>

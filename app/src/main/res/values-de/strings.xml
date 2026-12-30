@@ -1846,6 +1846,11 @@
     <string name="competition_award_runner_up_1">2. Platz</string>
     <string name="competition_award_runner_up_2">3. Platz</string>
     <string name="competition_award_merit">Auszeichnung</string>
+    <string name="competition_award_superstar">Superstar</string>
+    <string name="competition_award_outstanding">Hervorragend</string>
+    <string name="competition_award_excellent">Ausgezeichnet</string>
+    <string name="competition_award_very_good">Sehr gut</string>
+    <string name="competition_award_good_effort">Toller Einsatz</string>
     <string name="competition_award_participation">Teilnahme</string>
     <string name="competition_err_login">Bitte zuerst anmelden.</string>
     <string name="competition_err_closed">Gerade nicht geöffnet.</string>

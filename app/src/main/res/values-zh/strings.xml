@@ -1810,6 +1810,11 @@
     <string name="competition_award_runner_up_1">亚军</string>
     <string name="competition_award_runner_up_2">季军</string>
     <string name="competition_award_merit">优秀奖</string>
+    <string name="competition_award_superstar">超级明星</string>
+    <string name="competition_award_outstanding">卓越</string>
+    <string name="competition_award_excellent">优秀</string>
+    <string name="competition_award_very_good">很好</string>
+    <string name="competition_award_good_effort">努力可嘉</string>
     <string name="competition_award_participation">参与奖</string>
     <string name="competition_err_login">请先登录。</string>
     <string name="competition_err_closed">现在未开放。</string>

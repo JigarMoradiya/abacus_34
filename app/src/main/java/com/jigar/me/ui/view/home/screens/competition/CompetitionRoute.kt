@@ -206,7 +206,7 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
                 "competition-done" -> { CompetitionStore.setPreview(listOf(CPSamples.event("done"))); screen = CPScreen.Done }
                 "competition-result" -> { CompetitionStore.setPreview(listOf(CPSamples.event("results"))); screen = CPScreen.Result(CPSamples.result(parts.getOrNull(1) ?: "champion")) }
                 "competition-mine" -> { CompetitionStore.setPreview(if (parts.getOrNull(1) == "none") emptyList() else listOf(CPSamples.event("register"))); past = CPSamples.mine(); screen = CPScreen.Mine }
-                "competition-review" -> { CompetitionStore.setPreview(listOf(CPSamples.event("results"))); screen = CPScreen.Review(CPSamples.result("merit")) }
+                "competition-review" -> { CompetitionStore.setPreview(listOf(CPSamples.event("results"))); screen = CPScreen.Review(CPSamples.result("excellent")) }
             }
         } else reload()
     }
@@ -233,7 +233,7 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
     var opening by remember { mutableStateOf(false) }
     fun openResult(eventId: String, fromMine: Boolean = false) {
         // the debug previews' made-up championships are not on the server: a made-up result
-        if (preview != null) { screen = CPScreen.Result(CPSamples.result(if (eventId == "m2") "merit" else if (eventId == "m3") "participation" else "champion"), fromMine); return }
+        if (preview != null) { screen = CPScreen.Result(CPSamples.result(if (eventId == "m2") "excellent" else if (eventId == "m3") "very_good" else "champion"), fromMine); return }
         if (opening) return
         opening = true
         scope.launch {
@@ -835,8 +835,12 @@ private fun AwardCard(r: CPResult) {
         Column(verticalArrangement = Arrangement.spacedBy((-3).dp * s)) {
             AbShrinkText(cpTitle(r.event.contestEndsAt), tight(abFixedStyle(12.5f * s, FontWeight.Bold)), dark.copy(alpha = 0.8f), minScale = 0.6f, maxLines = 1)
             AbShrinkText(stringResource(CompetitionRules.award(r.award)), tight(abFixedStyle(21f * s)), dark, minScale = 0.6f, maxLines = 1)
-            if (r.award != null && r.rank != null) {
-                AbShrinkText("${stringResource(R.string.competition_rank)} · ${stringResource(R.string.competition_rank_of, r.rank, r.groupSize)}", tight(abFixedStyle(13f * s, FontWeight.Bold)), GTInkSoft, minScale = 0.6f, maxLines = 1)
+            // under the award: a podium child's result name, then the rank (only sent at 75%+ right, owner 2026-12-30)
+            val gradeText = r.grade?.takeIf { CompetitionRules.isPodium(r.award) }?.let { stringResource(CompetitionRules.award(it)) }
+            val rankText = r.rank?.takeIf { r.award != null }?.let { "${stringResource(R.string.competition_rank)} · ${stringResource(R.string.competition_rank_of, it, r.groupSize)}" }
+            val under = listOfNotNull(gradeText, rankText).joinToString(" · ")
+            if (under.isNotEmpty()) {
+                AbShrinkText(under, tight(abFixedStyle(13f * s, FontWeight.Bold)), GTInkSoft, minScale = 0.6f, maxLines = 1)
             }
         }
     }
@@ -1004,16 +1008,17 @@ internal object CPSamples {
 
     fun mine() = listOf(
         CPPastEvent("m1", "Vedaavi Abacus Championship — January 2027", false, iso(System.currentTimeMillis() - 86_400_000L), iso(System.currentTimeMillis()),
-            "Aarav Shah", "B", "9-10", 38, 40, 552_000, 1, "champion"),
+            "Aarav Shah", "B", "9-10", 38, 40, 552_000, 1, "champion", "superstar"),
         CPPastEvent("m2", "Vedaavi Abacus Championship — December 2026", false, iso(System.currentTimeMillis() - 34L * 86_400_000L), iso(System.currentTimeMillis() - 33L * 86_400_000L),
-            "Aarav Shah", "B", "9-10", 31, 40, 610_000, 4, "merit"),
+            "Aarav Shah", "B", "9-10", 31, 40, 610_000, 4, "excellent", "excellent"),
         CPPastEvent("m3", "Vedaavi Abacus Championship — November 2026", false, iso(System.currentTimeMillis() - 64L * 86_400_000L), iso(System.currentTimeMillis() - 63L * 86_400_000L),
-            "Aarav Shah", "A", "9-10", 22, 30, 480_000, 12, "participation"),
+            "Aarav Shah", "A", "9-10", 22, 30, 480_000, null, "very_good", "very_good"),
     )
 
     fun result(award: String) = CPResult(
         CPResultEvent("x", "Vedaavi Abacus Championship — January 2027", true, iso(System.currentTimeMillis())),
-        "Aarav Shah", "B", "9-10", 38, 40, 552_000, if (award == "participation") 9 else 1, award, 24, emptyList(),
+        "Aarav Shah", "B", "9-10", 38, 40, 552_000, if (CompetitionRules.isPodium(award)) 1 else null, award,
+        grade = if (CompetitionRules.isPodium(award)) "superstar" else award, groupSize = 24, parts = emptyList(),
         review = listOf("visual", "mental", "muldiv", "flash").mapIndexed { pi, kind ->
             val sample = when (kind) { "visual" -> listOf("plain", "missing", "beads", "read", "missingbeads", "set"); "muldiv" -> listOf("times", "fact"); else -> listOf("plain") }
             CPReviewPart(kind, "none", true, pi != 3, false, 0, 60_000, (0 until 10).map { i ->

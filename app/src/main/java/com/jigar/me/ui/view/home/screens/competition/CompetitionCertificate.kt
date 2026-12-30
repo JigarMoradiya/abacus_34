@@ -96,7 +96,12 @@ internal object CPCertificatePainter {
     fun tone(award: String?): Pair<Color, Color> = when (award) {
         "champion" -> Color(0xFFE0A800) to Color(0xFFA87C00)
         "runner_up_1", "runner_up_2" -> Color(0xFF3F5CE0) to Color(0xFF2A3FB0)
-        "merit" -> Color(0xFF1E9E6E) to Color(0xFF147A54)
+        // the result names (owner 2026-12-30), as the panel's chips
+        "superstar" -> Color(0xFFD63C8F) to Color(0xFFA52470)
+        "outstanding" -> Color(0xFF8E5CF7) to Color(0xFF6B3FD1)
+        "excellent", "merit" -> Color(0xFF1E9E6E) to Color(0xFF147A54)
+        "very_good" -> Color(0xFF1A9BD7) to Color(0xFF0F7EA8)
+        "good_effort" -> Color(0xFFF08A24) to Color(0xFFB5600F)
         else -> Color(0xFF7E5CF0) to Color(0xFF5A3CC4)
     }
 
@@ -109,7 +114,10 @@ internal object CPCertificatePainter {
             given = context.getString(R.string.grade_test_cert_given),
             name = r.childName,
             category = context.getString(R.string.competition_cert_category, context.getString(CompetitionRules.categoryName(r.paper)), age),
-            score = context.getString(R.string.competition_cert_score, "${r.right} / ${r.total}", CPDates.timeText(context, r.timeMs)),
+            // a podium child's result name goes with the score ("Excellent · 36 / 40 right · 6 min"), owner 2026-12-30
+            score = context.getString(R.string.competition_cert_score, "${r.right} / ${r.total}", CPDates.timeText(context, r.timeMs)).let { sc ->
+                if (CompetitionRules.isPodium(r.award) && r.grade != null) "${context.getString(CompetitionRules.award(r.grade))} · $sc" else sc
+            },
             date = CPDates.full(r.event.contestEndsAt),
             dateLabel = context.getString(R.string.grade_test_cert_date),
             scan = context.getString(R.string.grade_test_cert_scan),
