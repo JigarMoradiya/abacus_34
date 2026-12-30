@@ -268,7 +268,10 @@ fun HomeScreen(
 
     val requestMultiplePermissions = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { /* denial is handled on the next app open, not immediately */ }
+    ) {
+        // denial is handled on the next app open, not immediately; "How did you find us?" may come now
+        viewModel.onNotificationPermissionAnswered()
+    }
 
     fun onMenuClick(level: String, id: String? = null) {
         when (level) {

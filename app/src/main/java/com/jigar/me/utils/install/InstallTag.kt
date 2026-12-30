@@ -45,6 +45,12 @@ data class InstallTag(val source: String?, val medium: String?, val campaign: St
         /** Ask the parent only on a new install whose link had no tag (an ad's link already says where they came from). */
         fun asksFoundVia(freshInstall: Boolean, tag: InstallTag): Boolean = freshInstall && !tag.isAd
 
+        /**
+         * Which Home open asks (owner 2026-12-30): a link with no tag at all (or Play's "(not set)") tells nothing, so the
+         * very first open asks; Play's own search ("google-play" / organic) still waits for the second open.
+         */
+        fun asksFoundViaAtOpen(homeOpens: Int, tag: InstallTag): Boolean = homeOpens >= (if (tag.source == null) 1 else 2)
+
         /** "2026-12-15T04:30:00Z" */
         fun isoUtc(millis: Long): String =
             SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(millis))

@@ -80,16 +80,26 @@ class InstallSourceManager @Inject constructor(
         }
     }
 
-    /** Home opened (once per Home screen made): "How did you find us?" waits for a later open than the very first one. */
+    /** Home opened (once per Home screen made): counts which open this is (see [shouldAskFoundVia]). */
     fun noteHomeOpen() = store.edit { putInt(KEY_HOME_OPENS, store.getInt(KEY_HOME_OPENS, 0) + 1) }
 
-    /** Ask now? Once, on a new install whose link had no ad tag, from the second Home open on. */
+    /** The Play Store's tag has been read (or there is none to read): Home's first open waits a moment for it. */
+    fun referrerKnown(): Boolean = store.getBoolean(KEY_REFERRER_DONE, false)
+
+    /** Still a new install that has not been asked (Home's first open waits for the Play Store's tag only then). */
+    fun mayAskFoundVia(): Boolean = !store.getBoolean(KEY_ASK_DONE, false) && store.getBoolean(KEY_FRESH, false)
+
+    /**
+     * Ask now? Once, on a new install whose link had no ad tag: no tag at all asks on the first Home open, Play's own
+     * search from the second (owner 2026-12-30; see [InstallTag.asksFoundViaAtOpen]).
+     */
     fun shouldAskFoundVia(): Boolean {
-        if (store.getBoolean(KEY_ASK_DONE, false) || !store.getBoolean(KEY_FRESH, false)) return false
+        if (!mayAskFoundVia()) return false
         val opens = store.getInt(KEY_HOME_OPENS, 0)
         // the Play Store's answer is normally there at once; if it never comes, ask anyway from the 4th open
-        if (!store.getBoolean(KEY_REFERRER_DONE, false) && opens < 4) return false
-        return opens >= 2 && InstallTag.asksFoundVia(freshInstall = true, tag = InstallTag.parse(store.getString(KEY_REFERRER, null)))
+        if (!referrerKnown() && opens < 4) return false
+        val tag = InstallTag.parse(store.getString(KEY_REFERRER, null))
+        return InstallTag.asksFoundVia(freshInstall = true, tag = tag) && InstallTag.asksFoundViaAtOpen(opens, tag)
     }
 
     /** Home took the question (stamped at once: closing the app mid-question never asks again). */

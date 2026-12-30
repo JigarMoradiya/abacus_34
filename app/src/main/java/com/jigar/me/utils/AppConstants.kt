@@ -290,7 +290,8 @@ object AppConstants {
             const val nextMilestoneDay = "review_next_milestone_day"
             const val lastAskDate      = "review_last_ask_date"
             const val exhausted        = -1
-            val milestones = intArrayOf(3, 7, 15, 30, 50, 75, 100)
+            // "Enjoying the app?" on these active days (owner 2026-12-30: day 3 removed, nothing after day 30)
+            val milestones = intArrayOf(4, 7, 15, 30)
             // One-time emotional review ask on day 2 -- separate from the milestone gate above.
             const val day2ReviewShown  = "day2_review_shown"
         }

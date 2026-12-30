@@ -45,7 +45,8 @@ object AppReviewManager {
             AppConstants.Review.nextMilestoneDay,
             AppConstants.Review.milestones.first()
         )
-        if (nextMilestone == AppConstants.Review.exhausted) {
+        // an older version saved day 50 / 75 / 100 as the next one: those days are gone, so this phone is done
+        if (nextMilestone == AppConstants.Review.exhausted || nextMilestone > AppConstants.Review.milestones.last()) {
             Log.d(TAG, "shouldShowReviewGate: NO — milestones exhausted")
             return false
         }
@@ -93,7 +94,7 @@ object AppReviewManager {
     // MARK: - Day-2 review ask
     // A separate, one-time-only prompt shown the first time the child has used
     // the app on 2 distinct days -- independent of the milestone gate above so
-    // it never re-fires and never interferes with the day 3/7/15/... gate.
+    // it never re-fires and never interferes with the day 4/7/15/30 gate.
     // Two thumbs: thumb up opens the Play Store listing directly (handled by the
     // caller, which owns the URL); thumb down opens the feedback page, whose
     // answer is written to support by mail (the caller opens it). Tapping outside
@@ -131,7 +132,7 @@ object AppReviewManager {
     }
 
     // The day-2 answer led somewhere (the store after thumb up, the feedback mail after thumb down): the recurring "Enjoying the App?" ask
-    // of day 3 and 7 would only ask the same parent again, so it waits until day 15.
+    // of day 4 and 7 would only ask the same parent again, so it waits until day 15.
     fun deferGateToDay15(prefs: AppPreferencesHelper) {
         val current = prefs.getCustomParamInt(AppConstants.Review.nextMilestoneDay, AppConstants.Review.milestones.first())
         if (current == AppConstants.Review.exhausted) return

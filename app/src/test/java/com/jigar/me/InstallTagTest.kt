@@ -61,6 +61,15 @@ class InstallTagTest {
         assertFalse(InstallTag.asksFoundVia(freshInstall = false, tag = InstallTag.parse(null)))
     }
 
+    @Test fun `no tag asks on the first open, Play search waits for the second`() {
+        assertTrue(InstallTag.asksFoundViaAtOpen(1, InstallTag.parse(null)))
+        assertTrue(InstallTag.asksFoundViaAtOpen(1, InstallTag.parse("")))
+        assertTrue(InstallTag.asksFoundViaAtOpen(1, InstallTag.parse("utm_source=(not%20set)&utm_medium=(not%20set)")))
+        assertFalse(InstallTag.asksFoundViaAtOpen(1, InstallTag.parse("utm_source=google-play&utm_medium=organic")))
+        assertTrue(InstallTag.asksFoundViaAtOpen(2, InstallTag.parse("utm_source=google-play&utm_medium=organic")))
+        assertFalse(InstallTag.asksFoundViaAtOpen(0, InstallTag.parse(null)))
+    }
+
     @Test fun `the install time is sent as UTC`() =
         assertEquals("2026-12-15T04:30:00Z", InstallTag.isoUtc(1797309000000L))
 

@@ -34,6 +34,8 @@ import com.revenuecat.purchases.awaitOfferings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -50,13 +52,19 @@ class HomeFragmentViewModel @Inject constructor(
 
     override fun getInitialState() = HomeUiState()
 
+    // the system's notification question is up (a new install's first open): "How did you find us?" comes after it
+    // (declared before init: init sets it, and a later initializer would set it back)
+    @Volatile private var waitingNotificationAnswer = false
+    private var foundViaWait: Job? = null
+
     init {
         installSourceManager.noteHomeOpen()
+        // first: whether the notification sheet / question is up this launch is known before the review ask is decided (checkStreak)
+        handleNotificationPermission()
         viewModelScope.launch { loadHomeMenu() }
         viewModelScope.launch { checkStreak() }
         // after a login the child's saved streak comes back a moment later: show it then
         viewModelScope.launch { ProgressSyncManager.restored.drop(1).collect { refreshStreak() } }
-        handleNotificationPermission()
         initHomeOffer()
         initStoreOffer()
         observePremium()
@@ -159,6 +167,10 @@ class HomeFragmentViewModel @Inject constructor(
         if (!alreadyAsked) {
             // First ever open — show system dialog, mark asked
             prefs.setCustomParamBoolean(AppConstants.Notifications.permissionAsked, true)
+            // "How did you find us?" waits for the parent's answer here (never under the system's dialog)
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                waitingNotificationAnswer = true
+            }
             updateState_ { copy(checkNotificationPermission = ConsumableCommand.unit()) }
         } else {
             // Already asked — if still denied, show reminder sheet once per day
@@ -252,6 +264,8 @@ class HomeFragmentViewModel @Inject constructor(
     // (it simply waits for the next launch), and each reminder is stamped as shown the moment it is taken.
     private fun maybeShowParentReminder() {
         if (state().showDay2Review || state().showReviewGate || state().streakMilestoneAwarded != null) return
+        // nor over the "Turn on notifications" sheet (same as the iPhone): it waits for the next launch
+        if (state().isShowNotificationSettingPopup) return
         val subscribed = CommonUtils.checkPurchaseForExerciseExamCCM(prefs)
         val reminderDay = FreemiumWindow.takeDueReminderDay(prefs, subscribed)
         if (reminderDay != null) {
@@ -267,8 +281,26 @@ class HomeFragmentViewModel @Inject constructor(
 
     fun dismissParentReminder() = updateState_ { copy(showParentReminder = false) }
 
+    /** The parent answered the system's notification question (HomeScreen). */
+    fun onNotificationPermissionAnswered() {
+        if (!waitingNotificationAnswer) return
+        waitingNotificationAnswer = false
+        maybeAskFoundVia()
+    }
+
     // "How did you find this app?": only when no other popup is up this launch (it waits for a later one otherwise)
     private fun maybeAskFoundVia() {
+        if (waitingNotificationAnswer) return
+        // a new install's first open: the Play Store's tag normally comes within a second; wait up to 5 s for it, then decide
+        if (!installSourceManager.referrerKnown() && installSourceManager.mayAskFoundVia()) {
+            if (foundViaWait?.isActive == true) return
+            foundViaWait = viewModelScope.launch {
+                var waited = 0
+                while (!installSourceManager.referrerKnown() && waited < 5_000) { delay(250); waited += 250 }
+                if (installSourceManager.referrerKnown()) maybeAskFoundVia()
+            }
+            return
+        }
         val st = state()
         if (st.showDay2Review || st.showReviewGate || st.showParentReminder || st.streakMilestoneAwarded != null || st.billingIssueUrl != null) return
         // nor over the notification settings sheet (it comes first on a new install)
@@ -345,10 +377,13 @@ class HomeFragmentViewModel @Inject constructor(
     // Day-2 emotional review ask takes priority (once-ever); falls through to
     // the recurring milestone gate only when day 2 isn't eligible (they can
     // never both be eligible the same day since the milestone gate's earliest
-    // day is 3), so the two overlays never stack.
+    // day is 4), so the two overlays never stack.
     private fun maybeShowReviewGate() {
         // the free-version message is up: the review ask waits for another day (never two popups at once)
         if (state().showFreeVersion) return
+        // the daily "Turn on notifications" sheet is up: the review ask waits for the next launch, unspent (2026-12-30: on
+        // day 2 the two opened together and the one-time ask was used up without being seen)
+        if (state().isShowNotificationSettingPopup) return
         if (AppReviewManager.shouldShowDay2Review(prefs)) {
             AppReviewManager.onDay2ReviewShown(prefs)
             updateState_ { copy(showDay2Review = true) }
