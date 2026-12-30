@@ -1822,6 +1822,7 @@
     <string name="competition_strip_join">daftar gratis</string>
     <string name="competition_strip_joined">sudah terdaftar</string>
     <string name="competition_strip_play">mulai sekarang</string>
+    <string name="competition_strip_continue">lanjutkan sekarang</string>
     <string name="competition_strip_sent">semua terkirim</string>
     <string name="competition_strip_soon">segera</string>
     <string name="competition_strip_results">hasil sudah keluar</string>

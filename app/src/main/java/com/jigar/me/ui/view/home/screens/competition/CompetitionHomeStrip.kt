@@ -45,6 +45,8 @@ fun CompetitionHomeStrip(event: CPEvent, onClick: () -> Unit, modifier: Modifier
         "contest" -> when {
             event.myEntry == null -> R.string.competition_strip_join
             event.myEntry.finished -> R.string.competition_strip_sent
+            // in the middle of the paper: "continue now", not "start now" (owner 2026-12-30)
+            event.myEntry.partsDone > 0 -> R.string.competition_strip_continue
             else -> R.string.competition_strip_play
         }
         "register" -> if (event.myEntry == null) R.string.competition_strip_join else R.string.competition_strip_joined

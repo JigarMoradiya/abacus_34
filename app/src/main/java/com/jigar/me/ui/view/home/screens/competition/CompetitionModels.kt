@@ -199,6 +199,11 @@ data class CPReviewQuestion(
 
 /** The championship rules (the same as the server's rules.js and the iOS CompetitionRules). */
 object CompetitionRules {
+    /** The answer showing now: the beads' number when the answer is on the abacus, else the typed one; null = nothing. Kept by ✓
+     *  and ALSO when the clock runs out before ✓ (owner 2026-12-30: a typed answer counts). */
+    fun shownAnswer(onAbacus: Boolean, abacusValue: String, typed: String): String? =
+        if (onAbacus) (abacusValue.toIntOrNull() ?: 0).takeIf { it > 0 }?.toString() else typed.takeIf { it.isNotEmpty() }
+
     val PAPERS = listOf("A", "B", "C", "D", "E")
     val AGES = (4..14).toList()
 

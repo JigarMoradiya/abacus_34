@@ -1822,6 +1822,7 @@
     <string name="competition_strip_join">無料で参加</string>
     <string name="competition_strip_joined">参加登録済み</string>
     <string name="competition_strip_play">今すぐ始める</string>
+    <string name="competition_strip_continue">今すぐ続ける</string>
     <string name="competition_strip_sent">送信完了</string>
     <string name="competition_strip_soon">まもなく</string>
     <string name="competition_strip_results">結果発表</string>

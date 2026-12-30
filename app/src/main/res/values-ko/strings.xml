@@ -1822,6 +1822,7 @@
     <string name="competition_strip_join">무료 참가</string>
     <string name="competition_strip_joined">참가 완료</string>
     <string name="competition_strip_play">지금 시작</string>
+    <string name="competition_strip_continue">지금 계속하기</string>
     <string name="competition_strip_sent">제출 완료</string>
     <string name="competition_strip_soon">곧 시작</string>
     <string name="competition_strip_results">결과 발표</string>

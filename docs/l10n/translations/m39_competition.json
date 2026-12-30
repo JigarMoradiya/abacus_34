@@ -1487,6 +1487,22 @@
   "ko": "지금 시작",
   "ar": "ابدأ الآن"
  },
+ "competition_strip_continue": {
+  "fr": "continue maintenant",
+  "es": "continúa ahora",
+  "pt": "continue agora",
+  "tr": "şimdi devam et",
+  "ru": "продолжи сейчас",
+  "ja": "今すぐ続ける",
+  "th": "ทำต่อเลย",
+  "de": "jetzt weitermachen",
+  "id": "lanjutkan sekarang",
+  "vi": "tiếp tục ngay",
+  "hi": "अभी जारी रखें",
+  "zh": "继续答题",
+  "ko": "지금 계속하기",
+  "ar": "تابع الآن"
+ },
  "competition_strip_sent": {
   "fr": "tout est envoyé",
   "es": "todo enviado",

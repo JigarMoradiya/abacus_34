@@ -1858,6 +1858,7 @@
     <string name="competition_strip_join">kostenlos anmelden</string>
     <string name="competition_strip_joined">du bist dabei</string>
     <string name="competition_strip_play">jetzt starten</string>
+    <string name="competition_strip_continue">jetzt weitermachen</string>
     <string name="competition_strip_sent">alles gesendet</string>
     <string name="competition_strip_soon">bald</string>
     <string name="competition_strip_results">Ergebnisse sind da</string>

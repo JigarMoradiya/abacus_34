@@ -1930,6 +1930,7 @@
     <string name="competition_strip_join">запишись бесплатно</string>
     <string name="competition_strip_joined">ты участвуешь</string>
     <string name="competition_strip_play">начни сейчас</string>
+    <string name="competition_strip_continue">продолжи сейчас</string>
     <string name="competition_strip_sent">всё отправлено</string>
     <string name="competition_strip_soon">скоро</string>
     <string name="competition_strip_results">итоги объявлены</string>

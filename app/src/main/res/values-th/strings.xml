@@ -1822,6 +1822,7 @@
     <string name="competition_strip_join">สมัครฟรี</string>
     <string name="competition_strip_joined">สมัครแล้ว</string>
     <string name="competition_strip_play">เริ่มเลย</string>
+    <string name="competition_strip_continue">ทำต่อเลย</string>
     <string name="competition_strip_sent">ส่งครบแล้ว</string>
     <string name="competition_strip_soon">เร็ว ๆ นี้</string>
     <string name="competition_strip_results">ประกาศผลแล้ว</string>

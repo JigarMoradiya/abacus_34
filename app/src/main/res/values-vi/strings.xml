@@ -1822,6 +1822,7 @@
     <string name="competition_strip_join">đăng ký miễn phí</string>
     <string name="competition_strip_joined">đã đăng ký</string>
     <string name="competition_strip_play">bắt đầu ngay</string>
+    <string name="competition_strip_continue">tiếp tục ngay</string>
     <string name="competition_strip_sent">đã gửi hết</string>
     <string name="competition_strip_soon">sắp diễn ra</string>
     <string name="competition_strip_results">đã có kết quả</string>

@@ -1858,6 +1858,7 @@
     <string name="competition_strip_join">मुफ़्त जुड़ें</string>
     <string name="competition_strip_joined">आप जुड़ गए</string>
     <string name="competition_strip_play">अभी शुरू करें</string>
+    <string name="competition_strip_continue">अभी जारी रखें</string>
     <string name="competition_strip_sent">सब भेज दिया</string>
     <string name="competition_strip_soon">जल्द आ रहा है</string>
     <string name="competition_strip_results">परिणाम आ गए</string>

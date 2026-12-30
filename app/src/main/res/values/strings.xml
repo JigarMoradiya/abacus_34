@@ -2793,6 +2793,7 @@
     <string name="competition_strip_join">join free</string>
     <string name="competition_strip_joined">you\'re in</string>
     <string name="competition_strip_play">start now</string>
+    <string name="competition_strip_continue">continue now</string>
     <string name="competition_strip_sent">all parts sent</string>
     <string name="competition_strip_soon">coming soon</string>
     <string name="competition_strip_results">results are out</string>

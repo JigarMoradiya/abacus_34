@@ -1858,6 +1858,7 @@
     <string name="competition_strip_join">ücretsiz katıl</string>
     <string name="competition_strip_joined">katıldın</string>
     <string name="competition_strip_play">şimdi başla</string>
+    <string name="competition_strip_continue">şimdi devam et</string>
     <string name="competition_strip_sent">hepsi gönderildi</string>
     <string name="competition_strip_soon">yakında</string>
     <string name="competition_strip_results">sonuçlar açıklandı</string>

@@ -576,7 +576,10 @@ private fun JoinPage(
 ) {
     val s = LocalAbScale.current.factor
     Frame(stringResource(R.string.competition_join_title), onBack) {
-        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp * s)) {
+      Column(Modifier.fillMaxSize()) {
+        // the form in the middle of the room between the top bar and the Join button (owner 2026-12-30)
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp * s)) {
             Column(Modifier.width(260.dp * s), verticalArrangement = Arrangement.spacedBy(8.dp * s)) {
                 Text(stringResource(R.string.competition_child_name), style = abFixedStyle(13f * s), color = GTInk)
                 Row(
@@ -593,7 +596,7 @@ private fun JoinPage(
                     }
                 }
             }
-            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp * s)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp * s)) {
                 e.papers.chunked(2).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp * s)) {
                         row.forEach { p ->
@@ -603,24 +606,23 @@ private fun JoinPage(
                         if (row.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
-                age?.let { a ->
-                    CompetitionRules.ageGroup(a, e.ageGroups)?.let { g ->
-                        Text(
-                            stringResource(R.string.competition_age_rule, stringResource(R.string.competition_age_group, CompetitionRules.ageGroupNumbers(g.id)), stringResource(CompetitionRules.categoryName(g.minPaper))),
-                            style = abFixedStyle(11.5f * s, FontWeight.SemiBold), color = GTInkSoft,
-                        )
-                    }
-                }
-                // the Join button small, at the bottom right (owner 2026-12-28)
-                Spacer(Modifier.weight(1f))
-                AbButton(
-                    stringResource(if (joining) R.string.competition_joining else R.string.competition_join),
-                    Modifier.align(Alignment.End).width(190.dp * s),
-                    tone = AbTone.Success, size = AbSize.Medium, fillWidth = true,
-                    enabled = !joining && name.isNotEmpty() && age != null && paper != null,
-                ) { onJoin() }
+                // the age line keeps its room before an age is picked, so the centred form never jumps
+                val g = age?.let { CompetitionRules.ageGroup(it, e.ageGroups) }
+                Text(
+                    if (g == null) " " else stringResource(R.string.competition_age_rule, stringResource(R.string.competition_age_group, CompetitionRules.ageGroupNumbers(g.id)), stringResource(CompetitionRules.categoryName(g.minPaper))),
+                    style = abFixedStyle(11.5f * s, FontWeight.SemiBold), color = GTInkSoft,
+                )
             }
         }
+        }
+        // the Join button small, at the bottom right (owner 2026-12-28)
+        AbButton(
+            stringResource(if (joining) R.string.competition_joining else R.string.competition_join),
+            Modifier.align(Alignment.End).width(190.dp * s),
+            tone = AbTone.Success, size = AbSize.Medium, fillWidth = true,
+            enabled = !joining && name.isNotEmpty() && age != null && paper != null,
+        ) { onJoin() }
+      }
     }
 }
 

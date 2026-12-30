@@ -64,10 +64,15 @@ object CompetitionStore {
     fun isLoggedIn(prefs: PreferencesHelper): Boolean =
         !previewGuest && prefs.isUserLoggedIn() && !prefs.getAccessToken().isNullOrEmpty()
 
-    /** The event Home shows: running first, then open for joining, then soon, then results. */
+    /** The event Home shows: running first, then open for joining, then soon, then results. Same stage: the soonest coming
+     *  one, but the NEWEST one with results (Trial 4 test 2026-12-30: two with results showed the older one). */
     fun homeEvent(list: List<CPEvent>): CPEvent? {
         val order = listOf("contest", "register", "soon", "results", "closed")
-        return list.filter { it.stage != null }.minByOrNull { order.indexOf(it.stage).let { i -> if (i < 0) 9 else i } }
+        fun rank(e: CPEvent) = order.indexOf(e.stage).let { i -> if (i < 0) 9 else i }
+        fun past(e: CPEvent) = e.stage == "results" || e.stage == "closed"
+        return list.filter { it.stage != null }.sortedWith(
+            compareBy<CPEvent> { rank(it) }.thenBy { CompetitionRules.isoMs(it.contestStartsAt).let { t -> if (past(it)) -t else t } },
+        ).firstOrNull()
     }
 
     suspend fun refresh(context: Context, prefs: PreferencesHelper, force: Boolean = false) {

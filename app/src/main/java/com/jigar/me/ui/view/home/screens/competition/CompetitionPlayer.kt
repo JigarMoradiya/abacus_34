@@ -236,7 +236,19 @@ internal fun CompetitionPlayer(
         val p = part ?: return
         if (previewPart != null) return
         remaining = CompetitionRules.secondsLeft(CompetitionRules.isoMs(p.endsAt), CompetitionRules.isoMs(p.serverTime), receivedAt, System.currentTimeMillis())
-        if (remaining <= 0 && (phase == CPPhase.ANSWER || phase == CPPhase.PRESENT)) send()
+        if (remaining <= 0 && (phase == CPPhase.ANSWER || phase == CPPhase.PRESENT)) {
+            // time is up before ✓: the answer on screen still counts (owner 2026-12-30), given at the very end of the clock
+            if (phase == CPPhase.ANSWER && answers.getOrNull(index) == null) {
+                CompetitionRules.shownAnswer(answerOnAbacus, abCalc.displayValue, typed)?.let { a ->
+                    answers[index] = a
+                    byAbacus[index] = answerOnAbacus || (both && fromAbacus)
+                    CompetitionStore.saveAnswers(prefs, event.id, p.part, answers.toList())
+                    CompetitionStore.saveAbacus(prefs, event.id, p.part, byAbacus.toList())
+                    CompetitionOutbox.get(prefs, event.id, p.part)?.let { CompetitionOutbox.put(prefs, it.copy(usedMs = p.seconds * 1000)) }
+                }
+            }
+            send()
+        }
     }
 
     fun begin(p: CPPart) {
@@ -294,8 +306,7 @@ internal fun CompetitionPlayer(
     fun confirm() {
         val p = part ?: return
         if (phase != CPPhase.ANSWER) return
-        val answer = if (answerOnAbacus) (abCalc.displayValue.toIntOrNull() ?: 0).takeIf { it > 0 }?.toString().orEmpty() else typed
-        if (answer.isEmpty()) return
+        val answer = CompetitionRules.shownAnswer(answerOnAbacus, abCalc.displayValue, typed) ?: return
         answers[index] = answer
         byAbacus[index] = answerOnAbacus || (both && fromAbacus)
         CompetitionStore.saveAnswers(prefs, event.id, p.part, answers.toList())

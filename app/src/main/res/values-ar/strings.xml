@@ -2002,6 +2002,7 @@
     <string name="competition_strip_join">سجّل مجانًا</string>
     <string name="competition_strip_joined">أنت مسجّل</string>
     <string name="competition_strip_play">ابدأ الآن</string>
+    <string name="competition_strip_continue">تابع الآن</string>
     <string name="competition_strip_sent">أُرسل الكل</string>
     <string name="competition_strip_soon">قريبًا</string>
     <string name="competition_strip_results">ظهرت النتائج</string>
