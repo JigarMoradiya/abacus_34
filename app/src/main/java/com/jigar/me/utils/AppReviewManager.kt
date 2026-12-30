@@ -20,7 +20,11 @@ object AppReviewManager {
     fun isPastFirstDay(installedMillis: Long, nowMillis: Long): Boolean =
         installedMillis <= 0L || nowMillis - installedMillis >= MIN_INSTALL_AGE_MS
 
+    /** Debug builds only (`--ez ab_day2_review true`): ask even on a build installed minutes ago, to try the flow on a phone. */
+    @Volatile var ignoreInstallAge = false
+
     private fun installedLongEnough(): Boolean {
+        if (com.jigar.me.BuildConfig.DEBUG && ignoreInstallAge) return true
         val installed = runCatching {
             val app = MyApplication.getInstance()
             app.packageManager.getPackageInfo(app.packageName, 0).firstInstallTime

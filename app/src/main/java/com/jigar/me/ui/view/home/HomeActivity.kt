@@ -219,6 +219,14 @@ class HomeActivity : AppCompatActivity() {   // AppCompat so the chosen app lang
                 work.enqueue(androidx.work.OneTimeWorkRequestBuilder<com.jigar.me.utils.workers.StreakNotificationWorker>().build())
                 work.enqueue(androidx.work.OneTimeWorkRequestBuilder<com.jigar.me.utils.workers.WeeklySummaryWorker>().build())
             }
+            if (BuildConfig.DEBUG && intent.getBooleanExtra("ab_day2_review", false)) {
+                // the day-2 review popup is due again, to try the real flow on a phone (same as the iPhone's -AbDay2Review)
+                com.jigar.me.utils.AppReviewManager.ignoreInstallAge = true
+                preferences.setCustomParamBoolean(com.jigar.me.utils.AppConstants.Review.day2ReviewShown, false)
+                if (preferences.getCustomParamInt(com.jigar.me.utils.AppConstants.Streak.totalActiveDays, 0) < 2) {
+                    preferences.setCustomParamInt(com.jigar.me.utils.AppConstants.Streak.totalActiveDays, 2)
+                }
+            }
             val abScreen = if (BuildConfig.DEBUG) intent.getStringExtra("ab_screen") else null
             if (abScreen != null) {
                 // Debug-only preview of one restyled screen (see AbKitGallery.kt), skipping the normal app shell.
