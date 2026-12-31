@@ -1859,10 +1859,15 @@
     <string name="competition_rule_internet">安定したインターネット</string>
     <string name="competition_rule_volume">音量オン</string>
     <string name="competition_rule_alone">子どもが一人で答える</string>
+    <string name="competition_rule_end">最後まで</string>
+    <string name="competition_rule_end_info">始めたら一時停止はできません。途中でやめると問題は終わり、もう一度始めることはできません。</string>
     <string name="competition_rule_internet_info">問題が終わるまで安定したインターネット。</string>
     <string name="competition_rule_volume_info">音量を上げてミュートしない：読み上げる問題があります。</string>
     <string name="competition_rule_alone_info">子どもだけが、誰の手も借りずに答えます。</string>
     <string name="competition_rule_confirm">子どもが一人で、手助けなしで解くことを確認します。</string>
+    <string name="competition_rule_tick">上のボックスにチェックを入れると始められます。</string>
+    <string name="competition_preview">問題をプレビュー</string>
+    <string name="competition_preview_info">テスト用ログイン：どのカテゴリーも今すぐ試せます。何も保存されません。</string>
     <string name="competition_rule_no_internet">インターネットなし：先につないでね。</string>
     <string name="competition_rule_muted">音量がオフです：上げてね。</string>
     <string name="competition_see_answers">答えを見る</string>

@@ -1859,10 +1859,15 @@
     <string name="competition_rule_internet">网络稳定</string>
     <string name="competition_rule_volume">打开声音</string>
     <string name="competition_rule_alone">孩子独立作答</string>
+    <string name="competition_rule_end">坚持做完</string>
+    <string name="competition_rule_end_info">开始后不能暂停。如果离开，答题就会结束，不能再重新开始。</string>
     <string name="competition_rule_internet_info">整个答题过程中网络稳定。</string>
     <string name="competition_rule_volume_info">打开音量，不要静音：有些题目会读出来。</string>
     <string name="competition_rule_alone_info">只有孩子作答，不能有人帮忙。</string>
     <string name="competition_rule_confirm">我确认孩子会独立完成，不接受任何帮助。</string>
+    <string name="competition_rule_tick">勾选上面的方框即可开始。</string>
+    <string name="competition_preview">预览试卷</string>
+    <string name="competition_preview_info">测试账号：现在可以试做任何类别。不会保存任何内容。</string>
     <string name="competition_rule_no_internet">没有网络：请先连接。</string>
     <string name="competition_rule_muted">声音已关闭：请调大音量。</string>
     <string name="competition_see_answers">查看答案</string>

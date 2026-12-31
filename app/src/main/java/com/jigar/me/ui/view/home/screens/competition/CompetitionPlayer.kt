@@ -135,7 +135,8 @@ internal fun CompetitionPlayer(
     // "abacus" (no keypad, then Done) or "both" (beads and keypad show one answer, ✓ sends it). "Set the abacus" is always on the
     // beads. As iOS.
     // a Mental part is keypad only, whatever the event's mode (owner 2026-12-29)
-    val mode = CompetitionRules.answerMode(event.answerMode, part?.kind)
+    // each question its own mode (owner 2026-12-31)
+    val mode = CompetitionRules.answerMode(event.answerMode, part?.kind, question?.answerMode)
     val abacusOnly = mode == "abacus"
     val both = mode == "both"
     val answerOnAbacus = abacusOnly || isSet
@@ -259,9 +260,14 @@ internal fun CompetitionPlayer(
         abCalc.resizeColumns(minOf(CompetitionRules.columns(p.questions) + 1, 7))
         abCalc.resetAbacusData()
         answers.clear()
-        answers.addAll(CompetitionStore.savedAnswers(prefs, event.id, p.part, p.questions.size))
         byAbacus.clear()
-        byAbacus.addAll(CompetitionStore.savedAbacus(prefs, event.id, p.part, p.questions.size))
+        // a preview (test logins, debug samples) starts fresh and keeps nothing; a real part goes on where it was
+        if (previewPart != null) {
+            repeat(p.questions.size) { answers.add(null); byAbacus.add(false) }
+        } else {
+            answers.addAll(CompetitionStore.savedAnswers(prefs, event.id, p.part, p.questions.size))
+            byAbacus.addAll(CompetitionStore.savedAbacus(prefs, event.id, p.part, p.questions.size))
+        }
         index = answers.indexOfFirst { it == null }.let { if (it < 0) maxOf(p.questions.size - 1, 0) else it }
         tick()
         if (previewPart == null && remaining <= 0) { send(); return }
@@ -306,11 +312,17 @@ internal fun CompetitionPlayer(
     fun confirm() {
         val p = part ?: return
         if (phase != CPPhase.ANSWER) return
-        val answer = CompetitionRules.shownAnswer(answerOnAbacus, abCalc.displayValue, typed) ?: return
-        answers[index] = answer
-        byAbacus[index] = answerOnAbacus || (both && fromAbacus)
-        CompetitionStore.saveAnswers(prefs, event.id, p.part, answers.toList())
-        CompetitionStore.saveAbacus(prefs, event.id, p.part, byAbacus.toList())
+        // a preview (test logins) only looks through the paper: Next moves on with or without an answer (owner 2026-12-31)
+        val answer = CompetitionRules.shownAnswer(answerOnAbacus, abCalc.displayValue, typed)
+        if (answer == null && previewPart == null) return
+        if (answer != null) {
+            answers[index] = answer
+            byAbacus[index] = answerOnAbacus || (both && fromAbacus)
+        }
+        if (previewPart == null) {
+            CompetitionStore.saveAnswers(prefs, event.id, p.part, answers.toList())
+            CompetitionStore.saveAbacus(prefs, event.id, p.part, byAbacus.toList())
+        }
         // the time of this answer: if the app closes now, a later send still knows the answers were given in time
         if (previewPart == null) CompetitionOutbox.get(prefs, event.id, p.part)?.let { CompetitionOutbox.put(prefs, it.copy(usedMs = usedNow(p))) }
         if (index + 1 < questions.size) {
@@ -397,9 +409,11 @@ internal fun CompetitionPlayer(
                         val hintW = minOf(190.dp * s, maxWidth * 0.2f)
                         val cardW = gtSafeClampDp(cpQuestionWidth(question, kind, maxHeight, s, CompetitionRules.maxTyped(questions)), 170.dp * s, maxWidth * 0.45f)
                         val showNumber = p.mode == "shown" && question?.type != "read" && !isSet
-                        if (event.questionLayout == "horizontal") {
+                        if (CompetitionRules.horizontal(event.questionLayout, question?.layout)) {
                             // Owner 2026-12-28 "horizontal": the question in one row across the top, a smaller abacus and keypad below
-                            val bottomH = maxHeight * 0.68f
+                            // keypad only (an abacus picture in the sum, a missing number): a shorter keypad, so the question on top
+                            // gets more room (owner 2026-12-31). As iOS.
+                            val bottomH = maxHeight * (if (showAbacus) 0.68f else 0.5f)
                             val boxH = maxHeight
                             val boxW = maxWidth
                             val smallKeypadW = minOf(keypadW, bottomH * 0.95f)
@@ -426,8 +440,8 @@ internal fun CompetitionPlayer(
                                         )
                                         Column(Modifier.width(200.dp * s), verticalArrangement = Arrangement.spacedBy(8.dp * s), horizontalAlignment = Alignment.CenterHorizontally) {
                                             CPHeading(stringResource(R.string.competition_answer_on_abacus))
-                                            AbButton(stringResource(R.string.competition_done), tone = AbTone.Success, size = AbSize.Medium, fillWidth = true,
-                                                enabled = phase == CPPhase.ANSWER) { confirm() }
+                                            AbButton(stringResource(if (previewPart != null) R.string.grade_test_next_q else R.string.competition_done), tone = AbTone.Success, size = AbSize.Medium, fillWidth = true,
+                                                enabled = phase == CPPhase.ANSWER && (previewPart != null || CompetitionRules.shownAnswer(answerOnAbacus, abCalc.displayValue, typed) != null)) { confirm() }
                                         }
                                     } else {
                                         if (showAbacus) {
@@ -451,7 +465,7 @@ internal fun CompetitionPlayer(
                                         Box(Modifier.padding(start = 12.dp * s).fillMaxHeight().width(smallKeypadW), contentAlignment = Alignment.Center) {
                                             val disabled = phase != CPPhase.ANSWER
                                             if (isSet) {
-                                                AbButton(stringResource(R.string.competition_done), tone = AbTone.Success, size = AbSize.Medium, fillWidth = true, enabled = !disabled) { confirm() }
+                                                AbButton(stringResource(if (previewPart != null) R.string.grade_test_next_q else R.string.competition_done), tone = AbTone.Success, size = AbSize.Medium, fillWidth = true, enabled = !disabled && (previewPart != null || CompetitionRules.shownAnswer(answerOnAbacus, abCalc.displayValue, typed) != null)) { confirm() }
                                             } else {
                                                 L3Numpad(
                                                     typedValue = if (phase == CPPhase.PRESENT) "" else typed,
@@ -459,7 +473,7 @@ internal fun CompetitionPlayer(
                                                     onDelete = { if (!disabled && typed.isNotEmpty()) { typed = typed.dropLast(1); fromAbacus = false; pushToAbacus() } },
                                                     onConfirm = { confirm() },
                                                     modifier = Modifier.fillMaxSize().alpha(if (disabled) 0.5f else 1f),
-                                                    confirmEnabled = !disabled && typed.isNotEmpty(),
+                                                    confirmEnabled = !disabled && (typed.isNotEmpty() || previewPart != null),
                                                     hint = null,
                                                     followsDark = true,
                                                     typedColor = typedInk,
@@ -484,8 +498,8 @@ internal fun CompetitionPlayer(
                                         // the abacus the child works on keeps its frame, white inside it (no card around it)
                                         Modifier.weight(1f).fillMaxWidth(), onAbacusRight = {}, hideRodNames = true, abacusBackground = Color.White,
                                     )
-                                    AbButton(stringResource(R.string.competition_done), Modifier.widthIn(max = 220.dp * s), tone = AbTone.Success, size = AbSize.Medium, fillWidth = true,
-                                        enabled = phase == CPPhase.ANSWER) { confirm() }
+                                    AbButton(stringResource(if (previewPart != null) R.string.grade_test_next_q else R.string.competition_done), Modifier.widthIn(max = 220.dp * s), tone = AbTone.Success, size = AbSize.Medium, fillWidth = true,
+                                        enabled = phase == CPPhase.ANSWER && (previewPart != null || CompetitionRules.shownAnswer(answerOnAbacus, abCalc.displayValue, typed) != null)) { confirm() }
                                 }
                             } else {
                                 if (showAbacus) {
@@ -524,7 +538,7 @@ internal fun CompetitionPlayer(
                                 Box(Modifier.padding(start = 12.dp * s).fillMaxHeight(0.9f).align(Alignment.CenterVertically).width(keypadW), contentAlignment = Alignment.Center) {
                                     val disabled = phase != CPPhase.ANSWER
                                     if (isSet) {
-                                        AbButton(stringResource(R.string.competition_done), tone = AbTone.Success, size = AbSize.Large, fillWidth = true, enabled = !disabled) { confirm() }
+                                        AbButton(stringResource(if (previewPart != null) R.string.grade_test_next_q else R.string.competition_done), tone = AbTone.Success, size = AbSize.Large, fillWidth = true, enabled = !disabled && (previewPart != null || CompetitionRules.shownAnswer(answerOnAbacus, abCalc.displayValue, typed) != null)) { confirm() }
                                     } else {
                                         L3Numpad(
                                             typedValue = if (phase == CPPhase.PRESENT) "" else typed,
@@ -532,7 +546,7 @@ internal fun CompetitionPlayer(
                                             onDelete = { if (!disabled && typed.isNotEmpty()) { typed = typed.dropLast(1); fromAbacus = false; pushToAbacus() } },
                                             onConfirm = { confirm() },
                                             modifier = Modifier.fillMaxSize().alpha(if (disabled) 0.5f else 1f),
-                                            confirmEnabled = !disabled && typed.isNotEmpty(),
+                                            confirmEnabled = !disabled && (typed.isNotEmpty() || previewPart != null),
                                             // how to answer is said beside the keypad, not in its answer box
                                             hint = null,
                                             followsDark = true,

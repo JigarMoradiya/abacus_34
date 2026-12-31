@@ -1859,10 +1859,15 @@
     <string name="competition_rule_internet">Internet lancar</string>
     <string name="competition_rule_volume">Suara menyala</string>
     <string name="competition_rule_alone">Anak menjawab sendiri</string>
+    <string name="competition_rule_end">Sampai selesai</string>
+    <string name="competition_rule_end_info">Setelah mulai, tidak ada jeda. Jika keluar, soal ditutup dan tidak bisa dimulai lagi.</string>
     <string name="competition_rule_internet_info">Koneksi internet stabil selama mengerjakan.</string>
     <string name="competition_rule_volume_info">Suara keras, tidak senyap: beberapa soal dibacakan.</string>
     <string name="competition_rule_alone_info">Hanya anak yang menjawab, tanpa bantuan siapa pun.</string>
     <string name="competition_rule_confirm">Saya pastikan anak saya mengerjakan sendiri, tanpa bantuan.</string>
+    <string name="competition_rule_tick">Centang kotak di atas untuk mulai.</string>
+    <string name="competition_preview">Lihat soal</string>
+    <string name="competition_preview_info">Login uji: mainkan kategori apa saja sekarang. Tidak ada yang disimpan.</string>
     <string name="competition_rule_no_internet">Tidak ada internet: sambungkan dulu.</string>
     <string name="competition_rule_muted">Suara mati: besarkan volume.</string>
     <string name="competition_see_answers">Lihat jawaban</string>

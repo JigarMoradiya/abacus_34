@@ -1931,10 +1931,15 @@
     <string name="competition_rule_internet">Boa conexão com a internet</string>
     <string name="competition_rule_volume">Som ligado</string>
     <string name="competition_rule_alone">A criança responde sozinha</string>
+    <string name="competition_rule_end">Até o fim</string>
+    <string name="competition_rule_end_info">Depois de começar, não há pausa. Se sair, a prova fecha e não pode ser iniciada de novo.</string>
     <string name="competition_rule_internet_info">Uma conexão estável durante toda a prova.</string>
     <string name="competition_rule_volume_info">Volume alto, sem mudo: algumas perguntas são faladas.</string>
     <string name="competition_rule_alone_info">Só a criança responde, sem ajuda de ninguém.</string>
     <string name="competition_rule_confirm">Confirmo que meu filho fará a prova sozinho, sem ajuda.</string>
+    <string name="competition_rule_tick">Marque a caixa acima para começar.</string>
+    <string name="competition_preview">Ver a prova</string>
+    <string name="competition_preview_info">Login de teste: jogue qualquer categoria agora. Nada é salvo.</string>
     <string name="competition_rule_no_internet">Sem internet: conecte-se primeiro.</string>
     <string name="competition_rule_muted">O som está desligado: aumente o volume.</string>
     <string name="competition_see_answers">Ver as respostas</string>

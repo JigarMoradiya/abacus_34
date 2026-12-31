@@ -1859,10 +1859,15 @@
     <string name="competition_rule_internet">Internet ổn định</string>
     <string name="competition_rule_volume">Bật âm lượng</string>
     <string name="competition_rule_alone">Bé tự trả lời</string>
+    <string name="competition_rule_end">Làm đến cuối</string>
+    <string name="competition_rule_end_info">Đã bắt đầu thì không tạm dừng. Nếu thoát ra, bài sẽ đóng và không thể làm lại.</string>
     <string name="competition_rule_internet_info">Kết nối internet ổn định trong suốt bài làm.</string>
     <string name="competition_rule_volume_info">Bật âm lượng, không tắt tiếng: một số câu được đọc to.</string>
     <string name="competition_rule_alone_info">Chỉ bé tự trả lời, không ai giúp.</string>
     <string name="competition_rule_confirm">Tôi xác nhận bé sẽ tự làm bài, không có ai giúp.</string>
+    <string name="competition_rule_tick">Đánh dấu ô ở trên để bắt đầu.</string>
+    <string name="competition_preview">Xem trước bài</string>
+    <string name="competition_preview_info">Tài khoản thử: làm bất kỳ hạng mục nào ngay. Không lưu gì cả.</string>
     <string name="competition_rule_no_internet">Không có internet: hãy kết nối trước.</string>
     <string name="competition_rule_muted">Đang tắt âm lượng: hãy tăng lên.</string>
     <string name="competition_see_answers">Xem đáp án</string>

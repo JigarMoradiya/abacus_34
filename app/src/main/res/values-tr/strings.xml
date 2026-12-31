@@ -1895,10 +1895,15 @@
     <string name="competition_rule_internet">İyi internet</string>
     <string name="competition_rule_volume">Ses açık</string>
     <string name="competition_rule_alone">Çocuk tek başına cevaplar</string>
+    <string name="competition_rule_end">Sonuna kadar</string>
+    <string name="competition_rule_end_info">Başladıktan sonra ara yok. Çıkarsan sınav kapanır ve yeniden başlatılamaz.</string>
     <string name="competition_rule_internet_info">Sınav boyunca sabit bir internet bağlantısı.</string>
     <string name="competition_rule_volume_info">Ses açık, sessizde değil: bazı sorular sesli okunur.</string>
     <string name="competition_rule_alone_info">Yalnızca çocuk cevaplar, kimseden yardım almadan.</string>
     <string name="competition_rule_confirm">Çocuğumun sınavı yardım almadan tek başına yapacağını onaylıyorum.</string>
+    <string name="competition_rule_tick">Başlamak için yukarıdaki kutuyu işaretle.</string>
+    <string name="competition_preview">Sınavı önizle</string>
+    <string name="competition_preview_info">Test girişi: Şimdi istediğin kategoriyi dene. Hiçbir şey kaydedilmez.</string>
     <string name="competition_rule_no_internet">İnternet yok: önce bağlan.</string>
     <string name="competition_rule_muted">Ses kapalı: sesi aç.</string>
     <string name="competition_see_answers">Cevapları gör</string>

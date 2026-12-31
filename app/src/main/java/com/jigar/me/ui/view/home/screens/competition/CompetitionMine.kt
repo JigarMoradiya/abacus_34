@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,7 +50,7 @@ internal fun MineButton(onTap: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Row(
         Modifier.height(40.dp * s).background(Color(0xFFE0A800).copy(alpha = 0.45f), shape).padding(bottom = 3.dp * s)
-            .background(Color.White, shape).border(2.dp, Color(0xFFE0A800), shape).clickable { onTap() }
+            .background(Color.White, shape).border(2.dp, Color(0xFFE0A800), shape).clip(shape).clickable { onTap() }
             .padding(horizontal = 14.dp * s),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp * s),
     ) {
@@ -84,7 +85,7 @@ private fun PastCard(p: CPPastEvent, onTap: () -> Unit) {
     val shape = RoundedCornerShape(16.dp * s)
     Row(
         Modifier.fillMaxWidth().background(main.copy(alpha = 0.3f), shape).padding(bottom = 3.dp * s)
-            .background(Color.White, shape).border(1.5.dp, main.copy(alpha = 0.5f), shape).clickable { onTap() }
+            .background(Color.White, shape).border(1.5.dp, main.copy(alpha = 0.5f), shape).clip(shape).clickable { onTap() }
             .padding(horizontal = 12.dp * s, vertical = 8.dp * s),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp * s),
     ) {

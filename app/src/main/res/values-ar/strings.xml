@@ -2039,10 +2039,15 @@
     <string name="competition_rule_internet">إنترنت جيد</string>
     <string name="competition_rule_volume">الصوت مفعّل</string>
     <string name="competition_rule_alone">يجيب الطفل وحده</string>
+    <string name="competition_rule_end">حتى النهاية</string>
+    <string name="competition_rule_end_info">بعد البدء لا يوجد توقف. إذا خرجت، يُغلق الاختبار ولا يمكن بدؤه من جديد.</string>
     <string name="competition_rule_internet_info">اتصال إنترنت ثابت طوال الاختبار.</string>
     <string name="competition_rule_volume_info">ارفع الصوت ولا تكتمه: بعض الأسئلة تُقرأ بصوت.</string>
     <string name="competition_rule_alone_info">يجيب الطفل وحده دون مساعدة من أحد.</string>
     <string name="competition_rule_confirm">أؤكد أن طفلي سيحل الاختبار وحده دون مساعدة.</string>
+    <string name="competition_rule_tick">ضع علامة في المربع أعلاه للبدء.</string>
+    <string name="competition_preview">معاينة الاختبار</string>
+    <string name="competition_preview_info">حساب تجريبي: جرّب أي فئة الآن. لا يُحفظ شيء.</string>
     <string name="competition_rule_no_internet">لا يوجد إنترنت: اتصل أولًا.</string>
     <string name="competition_rule_muted">الصوت مغلق: ارفعه.</string>
     <string name="competition_see_answers">عرض الإجابات</string>

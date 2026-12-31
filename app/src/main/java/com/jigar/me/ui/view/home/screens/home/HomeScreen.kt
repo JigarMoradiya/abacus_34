@@ -422,7 +422,8 @@ fun HomeScreen(
                         com.jigar.me.ui.view.home.screens.competition.CompetitionHomeStrip(
                             event = competitionEvent,
                             onClick = onNavigateToCompetition,
-                            modifier = Modifier.padding(horizontal = Dimens16).padding(bottom = Dimens4)
+                            // a slight space before the activity cards' badges (owner 2026-12-31). As iOS.
+                            modifier = Modifier.padding(horizontal = Dimens16).padding(bottom = Dimens4 + 6.dp)
                         )
                     } else {
                         HomeSectionDivider(

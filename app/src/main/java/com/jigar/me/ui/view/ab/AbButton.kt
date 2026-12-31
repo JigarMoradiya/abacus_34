@@ -15,6 +15,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -86,6 +91,10 @@ fun AbButton(
     /** A bigger label (in kit units x the kit factor) and/or a heavier weight than the size's own; the face height is not changed. */
     labelSize: Float? = null,
     labelWeight: FontWeight? = null,
+    /** The moving light band over the face every 2.4 s (main actions; as iOS `AbButton.shine`). */
+    shine: Boolean = false,
+    /** A small spinner beside the label while the tap's work runs; taps meanwhile are ignored (the face keeps its colour). */
+    loading: Boolean = false,
     onClick: () -> Unit,
 ) {
     val colors = LocalAbColors.current
@@ -102,12 +111,26 @@ fun AbButton(
     val iconPx = when (size) { AbSize.Compact -> 13; AbSize.Small -> 16; else -> 22 }
     val edge = (if (size == AbSize.Compact) 3.5f else AbShapes.buttonEdge.value).dp * s
 
+    val shineT = if (shine) {
+        val loop = androidx.compose.animation.core.rememberInfiniteTransition(label = "abShine")
+        val v by loop.animateFloat(
+            0f, 1f,
+            androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(2400, easing = androidx.compose.animation.core.LinearEasing)),
+            label = "abShineT",
+        )
+        v
+    } else 0f
     Row(
         modifier = modifier
             .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
             .abSquash(
                 face = palette.face, edge = palette.edge, stroke = palette.stroke,
-                cornerRadius = AbShapes.pill, edgeHeight = edge, enabled = enabled, sound = sound, onClick = onClick,
+                cornerRadius = AbShapes.pill, edgeHeight = edge, enabled = enabled, sound = sound, onClick = { if (!loading) onClick() },
+            )
+            .then(
+                if (shine) Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(AbShapes.pill))
+                    .drawWithContent { drawContent(); abShineBand(shineT) }
+                else Modifier,
             )
             .heightIn(min = minHeight.dp * s)
             .padding(horizontal = (horizontalPaddingOverride ?: hPad.toFloat()).dp * s),
@@ -122,9 +145,23 @@ fun AbButton(
             }
         }
         val hasIcon = icon != null || painterIcon != null
-        if (hasIcon && !iconAtEnd) { glyph(); Spacer(Modifier.width((if (size == AbSize.Compact) 5 else 8).dp * s)) }
+        if (loading) {
+            androidx.compose.material3.CircularProgressIndicator(Modifier.size(iconPx.dp * s), color = palette.content, strokeWidth = 2.5.dp * s)
+            Spacer(Modifier.width(8.dp * s))
+        }
+        if (hasIcon && !iconAtEnd && !loading) { glyph(); Spacer(Modifier.width((if (size == AbSize.Compact) 5 else 8).dp * s)) }
         Text(text, style = style, color = palette.content, maxLines = 1, overflow = TextOverflow.Clip, textAlign = TextAlign.Center)
         if (hasIcon && iconAtEnd) { Spacer(Modifier.width((if (size == AbSize.Compact) 5 else 8).dp * s)); glyph() }
+    }
+}
+
+/** The light band: in the first 60% of the beat it moves from -40% to 130% of the width, then it waits (as Grade Test's). */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.abShineBand(t: Float) {
+    val p = (t / 0.6f).coerceAtMost(1f)
+    val x = (-0.4f + 1.7f * p) * size.width
+    val w = size.width * 0.3f
+    withTransform({ translate(x, 0f); transform(androidx.compose.ui.graphics.Matrix().apply { values[4] = -0.36f }) }) {
+        drawRect(Color.White.copy(alpha = 0.35f), Offset.Zero, androidx.compose.ui.geometry.Size(w, size.height))
     }
 }
 

@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,6 +49,8 @@ import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.PersonAdd
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -60,6 +64,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -124,9 +130,19 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
     val gate = rememberTapGate()
     val s = LocalAbScale.current.factor
     val events by CompetitionStore.events.collectAsState()
+    // test logins (owner 2026-12-31): "Preview paper" plays any category's real paper now, without joining; nothing is saved
+    val canPreview by CompetitionStore.canPreview.collectAsState()
+    var paperPreview by remember { mutableStateOf<List<CPPart>?>(null) }
+    var pickPreview by remember { mutableStateOf(false) }
     val event = CompetitionStore.homeEvent(events)
 
     var screen by remember { mutableStateOf<CPScreen>(CPScreen.Event) }
+    // no background music while the paper is played; it plays again when the paper ends or is left (owner 2026-12-31). As iOS.
+    val playing = screen is CPScreen.Play
+    androidx.compose.runtime.DisposableEffect(playing) {
+        if (playing) com.jigar.me.ui.view.home.screens.home.interator.BackgroundMusicController.hold(true)
+        onDispose { if (playing) com.jigar.me.ui.view.home.screens.home.interator.BackgroundMusicController.hold(false) }
+    }
     var loading by remember { mutableStateOf(preview == null) }
     var showLogin by remember { mutableStateOf(false) }
     var showName by remember { mutableStateOf(false) }
@@ -231,16 +247,25 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
     }
 
     var opening by remember { mutableStateOf(false) }
+    // the result is fetched as soon as the page shows "See your result", so the tap opens it at once (owner 2026-12-31: on a
+    // slow phone internet the tap seemed to do nothing for up to 5 s)
+    var readyResult by remember { mutableStateOf<Pair<String, CPResult>?>(null) }
+    LaunchedEffect(event?.id, event?.stage, event?.myEntry != null) {
+        val ev = event ?: return@LaunchedEffect
+        if (preview != null || ev.stage != "results" || ev.myEntry == null || readyResult?.first == ev.id) return@LaunchedEffect
+        (CompetitionStore.result(context, ev.id) as? CPCall.Ok)?.let { readyResult = ev.id to it.value }
+    }
     fun openResult(eventId: String, fromMine: Boolean = false) {
         // the debug previews' made-up championships are not on the server: a made-up result
         if (preview != null) { screen = CPScreen.Result(CPSamples.result(if (eventId == "m2") "excellent" else if (eventId == "m3") "very_good" else "champion"), fromMine); return }
+        readyResult?.takeIf { it.first == eventId }?.let { screen = CPScreen.Result(it.second, fromMine); return }
         if (opening) return
         opening = true
         scope.launch {
             val r = CompetitionStore.result(context, eventId)
             opening = false
             when (r) {
-                is CPCall.Ok -> screen = CPScreen.Result(r.value, fromMine)
+                is CPCall.Ok -> { readyResult = eventId to r.value; screen = CPScreen.Result(r.value, fromMine) }
                 is CPCall.Err -> show(cpErrorText(r.code))
             }
         }
@@ -282,7 +307,8 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
             } else when (val sc = screen) {
                 CPScreen.Event -> {
                     BackHandler { gate.run(onBack) }
-                    EventPage(e, loading, openMine, pending, sendingNow, onSendNow = { pending?.let { p -> gate.run { sendNow(p) } } }, onBack = { gate.run(onBack) },
+                    EventPage(e, loading, openMine, opening, pending, sendingNow, onSendNow = { pending?.let { p -> gate.run { sendNow(p) } } }, onBack = { gate.run(onBack) },
+                        onPreview = if (canPreview && preview == null) { { gate.run { pickPreview = true } } } else null,
                         onJoin = { gate.run { if (age == null) age = e.myEntry?.age; screen = CPScreen.Join } },
                         onLogin = { gate.run { showLogin = true } },
                         // part 1 not started yet on this phone: the "Before you start" check first; a paper under way goes straight on
@@ -305,9 +331,17 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
                 is CPScreen.Play -> androidx.compose.runtime.key(sc.part) {
                     CompetitionPlayer(
                         event = e, partNumber = sc.part, partsCount = CompetitionRules.partsCount(e.myEntry?.paper ?: "A"),
-                        previewPart = previewPart?.copy(part = sc.part),
-                        onLeave = { reload(); screen = CPScreen.Event },
-                        onSent = { next -> if (next != null) screen = CPScreen.Play(next) else { reload(); screen = CPScreen.Done } },
+                        previewPart = paperPreview?.let { list -> list.getOrNull(sc.part - 1)?.copy(part = sc.part, partsCount = list.size) }
+                            ?: previewPart?.copy(part = sc.part),
+                        onLeave = { paperPreview = null; reload(); screen = CPScreen.Event },
+                        onSent = { next ->
+                            when {
+                                next != null -> screen = CPScreen.Play(next)
+                                // a test login's preview: back to the event page, nothing saved
+                                paperPreview != null -> { paperPreview = null; screen = CPScreen.Event }
+                                else -> { reload(); screen = CPScreen.Done }
+                            }
+                        },
                     )
                 }
                 CPScreen.Done -> {
@@ -327,6 +361,17 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
                 }
             }
 
+            val ev = e
+            if (pickPreview && ev != null) {
+                PreviewPickPopup(ev.papers, onClose = { pickPreview = false }) { paperId ->
+                    scope.launch {
+                        when (val r = CompetitionStore.previewPaper(context, ev.id, paperId)) {
+                            is CPCall.Ok -> if (r.value.parts.isNotEmpty()) { pickPreview = false; paperPreview = r.value.parts; screen = CPScreen.Play(1) }
+                            is CPCall.Err -> show(cpErrorText(r.code))
+                        }
+                    }
+                }
+            }
             rulesFor?.let { n ->
                 BeforeStartPopup(onClose = { rulesFor = null }, onStart = { rulesFor = null; screen = CPScreen.Play(n) })
             }
@@ -349,7 +394,7 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
             error?.let { text ->
                 Box(Modifier.fillMaxSize().padding(bottom = 16.dp * s), contentAlignment = Alignment.BottomCenter) {
                     Text(stringResource(text), style = abFixedStyle(14f * s), color = Color.White,
-                        modifier = Modifier.background(Color(0xFFE53935), RoundedCornerShape(50)).clickable { error = null }.padding(horizontal = 16.dp * s, vertical = 8.dp * s))
+                        modifier = Modifier.background(Color(0xFFE53935), RoundedCornerShape(50)).clip(RoundedCornerShape(50)).clickable { error = null }.padding(horizontal = 16.dp * s, vertical = 8.dp * s))
                 }
             }
         }
@@ -374,19 +419,34 @@ internal fun Frame(title: String, onBack: () -> Unit, trailing: @Composable andr
 }
 
 @Composable
-private fun EventPage(e: CPEvent, loading: Boolean, onMine: (() -> Unit)?, pending: CPPending?, sendingNow: Boolean, onSendNow: () -> Unit, onBack: () -> Unit, onJoin: () -> Unit, onLogin: () -> Unit, onPlay: (Int) -> Unit, onResult: () -> Unit) {
+private fun EventPage(e: CPEvent, loading: Boolean, onMine: (() -> Unit)?, openingResult: Boolean, pending: CPPending?, sendingNow: Boolean, onSendNow: () -> Unit, onBack: () -> Unit, onPreview: (() -> Unit)? = null, onJoin: () -> Unit, onLogin: () -> Unit, onPlay: (Int) -> Unit, onResult: () -> Unit) {
     val s = LocalAbScale.current.factor
     val prefs = LocalPreferencesHelper.current
-    Frame(stringResource(R.string.competition_title), onBack, trailing = { onMine?.let { MineButton(it) } }) {
-        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp * s)) {
-            // left: the event, its dates (with times), the child's entry and the categories (owner 2026-12-28: "page looks empty")
-            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
+    val insets = WindowInsets.safeDrawing.exclude(WindowInsets.ime)
+    // the top bar and the event on the left; on the right, from the top of the screen to the bottom, how it works, the terms and
+    // the one action as one group in the middle (owner 2026-12-31). As iOS.
+    AppDirection {
+    Row(Modifier.fillMaxSize()) {
+        Column(Modifier.weight(1f).fillMaxHeight()) {
+            GTHeader(stringResource(R.string.competition_title), onBack = onBack, trailing = { onMine?.let { MineButton(it) } })
+            Box(
+                Modifier.fillMaxSize()
+                    .windowInsetsPadding(insets.only(androidx.compose.foundation.layout.WindowInsetsSides.Start + androidx.compose.foundation.layout.WindowInsetsSides.Vertical))
+                    .padding(start = com.jigar.me.data.local.data.DeviceInfo.screenHorizontalPadding(), top = 8.dp * s, bottom = 8.dp * s),
+            ) {
+            // left: the event, its dates (with times), the child's entry and the categories (owner 2026-12-28: "page looks empty").
+            // Full width; the categories card takes the height that is left, so nothing is cut and nothing shrinks
+            // (owner 2026-12-31). As iOS.
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
                     CPTrophy(52f)
                     Column {
                         // "Championship Dec 2026" (owner 2026-12-29); the certificate keeps the full event name
-                        AbShrinkText(cpTitle(e.contestEndsAt), abFixedStyle(19f * s), GTInk, minScale = 0.6f, maxLines = 2)
-                        Text(stringResource(if (e.isTrial) R.string.competition_free_trial else R.string.competition_free), style = abFixedStyle(12.5f * s, FontWeight.Bold), color = GoldDeep)
+                        // close together (owner 2026-12-31: "too much space between title and sub title"). As iOS.
+                        AbShrinkText(cpTitle(e.contestEndsAt), abFixedStyle(19f * s), GTInk, Modifier.cpTrim(19f * s), minScale = 0.6f, maxLines = 2)
+                        Spacer(Modifier.height(3.dp * s))
+                        Text(stringResource(if (e.isTrial) R.string.competition_free_trial else R.string.competition_free), Modifier.cpTrim(12.5f * s),
+                            style = abFixedStyle(12.5f * s, FontWeight.Bold), color = GoldDeep)
                     }
                 }
                 Stages(e)
@@ -398,12 +458,20 @@ private fun EventPage(e: CPEvent, loading: Boolean, onMine: (() -> Unit)?, pendi
                     }
                 }
             }
-            // right: how it works, and the one action at the bottom right, small (owner 2026-12-28)
-            Column(Modifier.width(260.dp * s).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
-                // the cards keep their own size (owner 2026-12-28: "make it wrap") and shrink a little together only if the room is
-                // short, so the action below always shows
-                AbFitToSpace(Modifier.fillMaxWidth().weight(1f), alignment = Alignment.TopStart) {
-                    Column(Modifier.width(260.dp * s), verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
+            }
+        }
+        // right: the cards keep their own size (owner 2026-12-28: "make it wrap") and shrink a little together only if the room
+        // is short; the group sits in the middle of the full height (owner 2026-12-31)
+        AbFitToSpace(
+            Modifier.fillMaxHeight()
+                // only the screen's end edge: the start edge's room (the camera cutout) is the left side's (owner 2026-12-31:
+                // "lots of space in center between 2 sections")
+                .windowInsetsPadding(insets.only(androidx.compose.foundation.layout.WindowInsetsSides.End + androidx.compose.foundation.layout.WindowInsetsSides.Vertical))
+                .padding(start = 14.dp * s, end = 16.dp * s, top = 8.dp * s, bottom = 8.dp * s).width(310.dp * s),
+            alignment = Alignment.Center,
+        ) {
+                    // wider (owner 2026-12-31: "right side content width increase"). As iOS.
+                    Column(Modifier.width(310.dp * s), verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
                         Card(Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.competition_how_title), style = abFixedStyle(14.5f * s), color = GTInk)
                             listOf(R.string.competition_how_1, R.string.competition_how_2, R.string.competition_how_3, R.string.competition_how_4).forEachIndexed { i, id ->
@@ -415,18 +483,19 @@ private fun EventPage(e: CPEvent, loading: Boolean, onMine: (() -> Unit)?, pendi
                         }
                         // the terms before playing, while the paper is still to be done and nothing waits to be sent
                         if (pending == null && e.myEntry?.finished != true && (e.stage == "register" || e.stage == "contest" || e.stage == "soon")) RulesCard()
-                    }
-                }
                 val stage = e.stage
                 val entry = e.myEntry
                 val button = @Composable { text: String, tone: AbTone, action: () -> Unit ->
-                    AbButton(text, Modifier.fillMaxWidth(), tone = tone, size = AbSize.Medium, fillWidth = true) { action() }
+                    AbButton(text, Modifier.fillMaxWidth(), tone = tone, size = AbSize.Medium, fillWidth = true, shine = true) { action() }
                 }
                 when {
                     // answers still on this phone come first: the parent sends them (the next part needs them on the server)
                     pending != null -> PendingCard(pending, sendingNow, onSendNow)
                     loading -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = GoldDeep) }
-                    entry != null && stage == "results" -> button(stringResource(R.string.competition_see_result), AbTone.Success) { onResult() }
+                    entry != null && stage == "results" ->
+                        // a spinner on the button while the result comes (owner 2026-12-31)
+                        AbButton(stringResource(R.string.competition_see_result), Modifier.fillMaxWidth(), tone = AbTone.Success, size = AbSize.Medium,
+                            fillWidth = true, shine = true, loading = openingResult) { onResult() }
                     // finished or left: only waiting now (owner 2026-12-28: once done, never again; waiting, then the result)
                     entry != null && entry.finished -> ResultsWait(e, leftEarly = entry.partsDone < CompetitionRules.partsCount(entry.paper))
                     entry != null && stage == "contest" -> button(
@@ -441,29 +510,71 @@ private fun EventPage(e: CPEvent, loading: Boolean, onMine: (() -> Unit)?, pendi
                         else button(stringResource(R.string.competition_login_to_join), AbTone.Primary) { onLogin() }
                     else -> Note(stringResource(R.string.competition_missed))
                 }
-            }
+                // test logins only (owner 2026-12-31)
+                onPreview?.let { AbButton(stringResource(R.string.competition_preview), Modifier.fillMaxWidth(), tone = AbTone.Ghost, size = AbSize.Small, fillWidth = true) { it() } }
+                    }
         }
+    }
     }
 }
 
-/** "Before you start" on the event page: the three terms, each with its icon (owner 2026-12-28). */
+/** Test logins: pick the category whose paper to play as a preview (owner 2026-12-31). */
+@Composable
+private fun PreviewPickPopup(papers: List<String>, onClose: () -> Unit, onPick: (String) -> Unit) {
+    val s = LocalAbScale.current.factor
+    BackHandler { onClose() }
+    GTPopup(tone = GTBlue, onDismiss = onClose, widthFraction = 0.6f) { guard ->
+        Text(stringResource(R.string.competition_preview), style = abFixedStyle(21f * s), color = LocalAbColors.current.textPrimary)
+        Text(stringResource(R.string.competition_preview_info), style = tight(abFixedStyle(13f * s, FontWeight.SemiBold)), color = GTInkSoft, textAlign = TextAlign.Center)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp * s)) {
+            papers.forEach { p ->
+                Column(
+                    Modifier.weight(1f)
+                        .background(Color(0xFFFAF8FF), RoundedCornerShape(12.dp * s)).border(1.dp, Color(0xFFE6E0F8), RoundedCornerShape(12.dp * s))
+                        .clip(RoundedCornerShape(12.dp * s)).clickable { guard.run { onPick(p) } }
+                        .padding(vertical = 8.dp * s),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp * s),
+                ) {
+                    CPCategoryBadge(p, 34.dp * s)
+                    Text(stringResource(CompetitionRules.categoryName(p)), style = abFixedStyle(12.5f * s), color = GTInk, maxLines = 1)
+                }
+            }
+        }
+        AbButton(stringResource(R.string.competition_back), Modifier.fillMaxWidth(), tone = AbTone.Ghost, size = AbSize.Medium, fillWidth = true) { guard.run { onClose() } }
+    }
+}
+
+/** The "play to the end" rule's colour: a warning, apart from the blue checks. As iOS `CPColor.warn`. */
+private val CPWarn = Color(0xFFE5533D)
+
+/** "Before you start" on the event page: the terms, each with its icon (owner 2026-12-28). */
 @Composable
 private fun RulesCard() {
     val s = LocalAbScale.current.factor
-    Card(Modifier.fillMaxWidth()) {
+    // stands out from the other cards (owner 2026-12-31: "before you start card should be focusable"): warm, with a gold edge
+    Column(
+        Modifier.fillMaxWidth().background(Color(0xFFFFF8E1), RoundedCornerShape(16.dp * s)).border(2.dp, GTGold, RoundedCornerShape(16.dp * s))
+            .padding(12.dp * s),
+        verticalArrangement = Arrangement.spacedBy(5.dp * s),
+    ) {
         Text(stringResource(R.string.competition_rules_title), style = abFixedStyle(14.5f * s), color = GTInk)
         listOf(
             Icons.Rounded.Wifi to R.string.competition_rule_internet,
             Icons.Rounded.VolumeUp to R.string.competition_rule_volume,
             Icons.Rounded.Face to R.string.competition_rule_alone,
+            // once started, played to the end; leaving closes the paper (owner 2026-12-31)
+            Icons.Rounded.Lock to R.string.competition_rule_end,
         ).forEach { (icon, text) ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp * s)) {
-                Box(Modifier.size(22.dp * s).background(GTBlue, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(22.dp * s).background(if (icon == Icons.Rounded.Lock) CPWarn else GTBlue, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
                     Icon(icon, null, Modifier.size(13.dp * s), tint = Color.White)
                 }
                 AbShrinkText(stringResource(text), tight(abFixedStyle(12.5f * s, FontWeight.Bold)), GTInk, minScale = 0.6f, maxLines = 1)
             }
         }
+        // the most important rule in full words on the page too (owner 2026-12-31: "show all the important things")
+        Text(stringResource(R.string.competition_rule_end_info), Modifier.padding(start = 30.dp * s),
+            style = tight(abFixedStyle(11f * s, FontWeight.Bold)), color = CPWarn)
     }
 }
 
@@ -493,34 +604,58 @@ private fun BeforeStartPopup(onClose: () -> Unit, onStart: () -> Unit) {
     var alone by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { while (true) { online = cpOnline(context); volume = cpVolumeOn(context); delay(800) } }
     BackHandler { onClose() }
-    GTPopup(tone = GTGold, onDismiss = onClose, widthFraction = 0.6f) { guard ->
-        Text(stringResource(R.string.competition_rules_title), style = abFixedStyle(21f * s), color = LocalAbColors.current.textPrimary)
+    // big: most of the screen (owner 2026-12-31: "too small popup, there is lots of space"). As iOS.
+    GTPopup(tone = GTGold, onDismiss = onClose, widthFraction = 0.74f, maxWidth = 680.dp, maxHeightFraction = 0.94f) { guard ->
+        Text(stringResource(R.string.competition_rules_title), style = abFixedStyle(24f * s), color = LocalAbColors.current.textPrimary)
         @Composable
-        fun rule(icon: androidx.compose.ui.graphics.vector.ImageVector, title: Int, info: Int, ok: Boolean?, problem: Int?) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
-                Box(Modifier.size(30.dp * s).background(GTBlue, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
-                    Icon(icon, null, Modifier.size(18.dp * s), tint = Color.White)
+        fun rule(icon: androidx.compose.ui.graphics.vector.ImageVector, title: Int, info: Int, ok: Boolean?, problem: Int?, tone: Color = GTBlue) {
+            // a failing check stands out in red: it is why Start is not on yet (owner 2026-12-31: "highlight it")
+            val bad = ok == false
+            Row(
+                Modifier.fillMaxWidth()
+                    .background(if (bad) Color(0xFFFFEBEE) else Color.Transparent, RoundedCornerShape(12.dp * s))
+                    .border(1.5.dp, if (bad) Color(0xFFE53935) else Color.Transparent, RoundedCornerShape(12.dp * s))
+                    .padding(horizontal = 8.dp * s, vertical = 5.dp * s),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp * s),
+            ) {
+                Box(Modifier.size(36.dp * s).background(tone, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, Modifier.size(21.dp * s), tint = Color.White)
                 }
                 Column(Modifier.weight(1f)) {
-                    AbShrinkText(stringResource(title), tight(abFixedStyle(13.5f * s)), GTInk, minScale = 0.6f, maxLines = 1)
-                    Text(if (ok == false && problem != null) stringResource(problem) else stringResource(info),
-                        style = tight(abFixedStyle(11.5f * s, FontWeight.SemiBold)), color = if (ok == false) Color(0xFFD32F2F) else GTInkSoft)
+                    // the title and its line close together (owner 2026-12-31). As iOS.
+                    AbShrinkText(stringResource(title), abFixedStyle(16f * s), GTInk, Modifier.cpTrim(16f * s), minScale = 0.6f, maxLines = 1)
+                    Spacer(Modifier.height(4.dp * s))
+                    Text(if (ok == false && problem != null) stringResource(problem) else stringResource(info), Modifier.cpTrim(13.5f * s),
+                        style = tight(abFixedStyle(13.5f * s, FontWeight.SemiBold)), color = if (ok == false) Color(0xFFD32F2F) else GTInkSoft)
                 }
-                if (ok != null) Icon(if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel, null, Modifier.size(22.dp * s), tint = if (ok) GTGreen else Color(0xFFE53935))
+                if (ok != null) Icon(if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel, null, Modifier.size(26.dp * s), tint = if (ok) GTGreen else Color(0xFFE53935))
             }
         }
         rule(Icons.Rounded.Wifi, R.string.competition_rule_internet, R.string.competition_rule_internet_info, online, R.string.competition_rule_no_internet)
         rule(Icons.Rounded.VolumeUp, R.string.competition_rule_volume, R.string.competition_rule_volume_info, volume, R.string.competition_rule_muted)
         rule(Icons.Rounded.Face, R.string.competition_rule_alone, R.string.competition_rule_alone_info, null, null)
+        // owner 2026-12-31: say it before the start: no pause, and leaving closes the paper for good
+        rule(Icons.Rounded.Lock, R.string.competition_rule_end, R.string.competition_rule_end_info, null, null, CPWarn)
         // the parent confirms (a tick, like a checkbox)
         Row(
             Modifier.fillMaxWidth().background(if (alone) Color(0xFFEAFAF3) else Color(0xFFF6F4FF), RoundedCornerShape(12.dp * s))
                 .border(1.5.dp, if (alone) GTGreen else Color(0xFFDDD5F5), RoundedCornerShape(12.dp * s))
-                .clickable { alone = !alone }.padding(horizontal = 10.dp * s, vertical = 7.dp * s),
+                .clip(RoundedCornerShape(12.dp * s)).clickable { alone = !alone }.padding(horizontal = 12.dp * s, vertical = 10.dp * s),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp * s),
         ) {
-            Icon(if (alone) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank, null, Modifier.size(22.dp * s), tint = if (alone) GTGreen else GTInkSoft)
-            Text(stringResource(R.string.competition_rule_confirm), style = tight(abFixedStyle(12.5f * s, FontWeight.Bold)), color = GTInk)
+            Icon(if (alone) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank, null, Modifier.size(26.dp * s), tint = if (alone) GTGreen else GTInkSoft)
+            Text(stringResource(R.string.competition_rule_confirm), style = tight(abFixedStyle(14.5f * s, FontWeight.Bold)), color = GTInk)
+        }
+        // why Start is not on yet, one thing at a time (owner 2026-12-31: "not getting clear idea why the button is disabled")
+        val missing = when {
+            !online -> R.string.competition_rule_no_internet
+            !volume -> R.string.competition_rule_muted
+            !alone -> R.string.competition_rule_tick
+            else -> null
+        }
+        if (missing != null) {
+            Text(stringResource(missing), Modifier.fillMaxWidth().cpTrim(14f * s), style = abFixedStyle(14f * s, FontWeight.Bold),
+                color = Color(0xFFD32F2F), textAlign = TextAlign.Center)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
             AbButton(stringResource(R.string.competition_back), Modifier.weight(1f), tone = AbTone.Ghost, size = AbSize.Medium, fillWidth = true) { guard.run { onClose() } }
@@ -539,13 +674,16 @@ private fun CategoryTile(p: String, picked: Boolean, modifier: Modifier) {
             .border(if (picked) 2.dp else 1.dp, if (picked) Color(0xFF3F5CE0) else Color(0xFFE6E0F8), RoundedCornerShape(12.dp * s))
             .padding(horizontal = 6.dp * s, vertical = 8.dp * s),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp * s, Alignment.CenterVertically),
     ) {
-        CPCategoryBadge(p, 38.dp * s)
-        AbShrinkText(stringResource(CompetitionRules.categoryName(p)), abFixedStyle(13f * s), GTInk, minScale = 0.6f, maxLines = 1)
-        // shrinks to fit when the card is short (the entry line above takes room): never cut in the middle
-        AbShrinkText(stringResource(CompetitionRules.categoryInfo(p)), tight(abFixedStyle(10.5f * s, FontWeight.SemiBold)), GTInkSoft,
-            Modifier.fillMaxWidth().weight(1f, fill = false), minScale = 0.6f, maxLines = 2, textAlign = TextAlign.Center)
+        // the tile's content shrinks a little when the tile is short: never cut, never "…" (owner 2026-12-31). As iOS.
+        AbFitToSpace(Modifier.fillMaxSize()) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp * s)) {
+                CPCategoryBadge(p, 38.dp * s)
+                Text(stringResource(CompetitionRules.categoryName(p)), Modifier.cpTrim(13f * s), style = abFixedStyle(13f * s), color = GTInk, maxLines = 1)
+                Text(stringResource(CompetitionRules.categoryInfo(p)), style = tight(abFixedStyle(10.5f * s, FontWeight.SemiBold)),
+                    color = GTInkSoft, textAlign = TextAlign.Center, minLines = 2)
+            }
+        }
     }
 }
 
@@ -584,7 +722,7 @@ private fun JoinPage(
                 Text(stringResource(R.string.competition_child_name), style = abFixedStyle(13f * s), color = GTInk)
                 Row(
                     Modifier.fillMaxWidth().height(40.dp * s).background(Color.White, RoundedCornerShape(12.dp * s))
-                        .border(1.5.dp, Color(0xFFC9D2FF), RoundedCornerShape(12.dp * s)).clickable { onName() }.padding(horizontal = 12.dp * s),
+                        .border(1.5.dp, Color(0xFFC9D2FF), RoundedCornerShape(12.dp * s)).clip(RoundedCornerShape(12.dp * s)).clickable { onName() }.padding(horizontal = 12.dp * s),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AbShrinkText(name.ifEmpty { stringResource(R.string.competition_tap_name) }, abFixedStyle(16f * s), if (name.isEmpty()) GTInkSoft else GTInk, Modifier.weight(1f), minScale = 0.6f, maxLines = 1)
@@ -633,7 +771,7 @@ private fun CategoryCard(p: String, open: Boolean, picked: Boolean, modifier: Mo
         modifier.heightIn(min = 48.dp * s)
             .background(if (picked) Color(0xFFEEF1FF) else Color.White, RoundedCornerShape(12.dp * s))
             .border(if (picked) 2.dp else 1.dp, if (picked) Color(0xFF3F5CE0) else Color(0xFFC9D2FF), RoundedCornerShape(12.dp * s))
-            .clickable(enabled = open) { onClick() }
+            .clip(RoundedCornerShape(12.dp * s)).clickable(enabled = open) { onClick() }
             .padding(horizontal = 10.dp * s, vertical = 6.dp * s)
             .then(if (open) Modifier else Modifier.background(Color.Transparent)),
     ) {
@@ -868,6 +1006,16 @@ private fun Tile(icon: androidx.compose.ui.graphics.vector.ImageVector, tone: Co
 private fun lerpColor(a: Color, b: Color, t: Float) = androidx.compose.ui.graphics.lerp(a, b, t)
 
 /** Baloo's own line box is ~1.6x the text: lines close together (the card's rows, owner 2026-12-28 "too much space"). */
+/**
+ * One line of Baloo without the empty band above and below it (the font's line box is ~1.6x the text): a quarter of the size is
+ * cut from the top and the bottom of the space it takes; the text is drawn as before. As iOS `cpTight`.
+ */
+private fun Modifier.cpTrim(sizeSp: Float) = this.layout { measurable, constraints ->
+    val p = measurable.measure(constraints)
+    val t = (sizeSp * 0.25f).sp.roundToPx()
+    layout(p.width, (p.height - 2 * t).coerceAtLeast(0)) { p.place(0, -t) }
+}
+
 private fun tight(style: androidx.compose.ui.text.TextStyle) = style.copy(
     lineHeight = style.fontSize * 1.1f,
     lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
@@ -895,22 +1043,28 @@ private fun Stages(e: CPEvent) {
     val stage = e.stage
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp * s)) {
         // with times: a one-day event (like a trial) would show only the same day three times
-        StageBox(stringResource(R.string.competition_stage_join), stringResource(R.string.competition_until, CPDates.dayTime(e.contestEndsAt)), stage == "register" || stage == "soon", Modifier.weight(1f))
-        StageBox(stringResource(R.string.competition_stage_contest), CPDates.range(e.contestStartsAt, e.contestEndsAt), stage == "contest", Modifier.weight(1f))
-        StageBox(stringResource(R.string.competition_stage_results), CPDates.dayTime(e.resultsAt), stage == "results" || stage == "closed", Modifier.weight(1f))
+        StageBox(stringResource(R.string.competition_stage_join), Icons.Rounded.PersonAdd, stringResource(R.string.competition_until, CPDates.dayTime(e.contestEndsAt)), stage == "register" || stage == "soon", Modifier.weight(1f))
+        StageBox(stringResource(R.string.competition_stage_contest), Icons.Rounded.Timer, CPDates.range(e.contestStartsAt, e.contestEndsAt), stage == "contest", Modifier.weight(1f))
+        StageBox(stringResource(R.string.competition_stage_results), Icons.Rounded.EmojiEvents, CPDates.dayTime(e.resultsAt), stage == "results" || stage == "closed", Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun StageBox(title: String, value: String, now: Boolean, modifier: Modifier) {
+private fun StageBox(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, value: String, now: Boolean, modifier: Modifier) {
     val s = LocalAbScale.current.factor
+    val labelInk = if (now) Color(0xFF1E9E6E) else GTInkSoft
+    // a small icon before the label (owner 2026-12-31), the label and the date close together. As iOS.
     Column(
         modifier.background(if (now) Color(0xFFEAFAF3) else Color.White, RoundedCornerShape(12.dp * s))
             .border(if (now) 2.dp else 1.dp, if (now) GTGreen else Color(0xFFDDD5F5), RoundedCornerShape(12.dp * s))
-            .padding(horizontal = 8.dp * s, vertical = 6.dp * s),
+            .padding(horizontal = 8.dp * s, vertical = 8.dp * s),
+        verticalArrangement = Arrangement.spacedBy(3.dp * s),
     ) {
-        Text(title.uppercase(), style = abFixedStyle(10f * s), color = if (now) Color(0xFF1E9E6E) else GTInkSoft, maxLines = 1)
-        AbShrinkText(value, abFixedStyle(12.5f * s), GTInk, minScale = 0.6f, maxLines = 1)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp * s)) {
+            Icon(icon, null, Modifier.size(12.dp * s), tint = labelInk)
+            Text(title.uppercase(), Modifier.cpTrim(10f * s), style = abFixedStyle(10f * s), color = labelInk, maxLines = 1)
+        }
+        AbShrinkText(value, abFixedStyle(12.5f * s), GTInk, Modifier.cpTrim(12.5f * s), minScale = 0.6f, maxLines = 1)
     }
 }
 

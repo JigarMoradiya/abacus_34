@@ -1895,10 +1895,15 @@
     <string name="competition_rule_internet">Gutes Internet</string>
     <string name="competition_rule_volume">Ton an</string>
     <string name="competition_rule_alone">Das Kind antwortet allein</string>
+    <string name="competition_rule_end">Bis zum Ende</string>
+    <string name="competition_rule_end_info">Nach dem Start gibt es keine Pause. Wenn du gehst, werden die Aufgaben geschlossen und können nicht neu gestartet werden.</string>
     <string name="competition_rule_internet_info">Eine stabile Internetverbindung für die ganzen Aufgaben.</string>
     <string name="competition_rule_volume_info">Ton laut, nicht stumm: manche Fragen werden vorgelesen.</string>
     <string name="competition_rule_alone_info">Nur das Kind antwortet, ohne Hilfe.</string>
     <string name="competition_rule_confirm">Ich bestätige, dass mein Kind die Aufgaben allein und ohne Hilfe löst.</string>
+    <string name="competition_rule_tick">Setze oben das Häkchen, um zu starten.</string>
+    <string name="competition_preview">Aufgaben ansehen</string>
+    <string name="competition_preview_info">Test-Login: Spiele jetzt jede Kategorie. Nichts wird gespeichert.</string>
     <string name="competition_rule_no_internet">Kein Internet: zuerst verbinden.</string>
     <string name="competition_rule_muted">Der Ton ist aus: lauter stellen.</string>
     <string name="competition_see_answers">Antworten ansehen</string>

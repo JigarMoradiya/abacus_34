@@ -55,6 +55,10 @@ object CompetitionStore {
     private var loadedAt = 0L
     @Volatile private var loading = false
 
+    /** A test login: "Preview paper" on the event page (owner 2026-12-31). */
+    private val _canPreview = MutableStateFlow(false)
+    val canPreview: StateFlow<Boolean> = _canPreview
+
     /** Debug previews: a made-up guest. */
     @Volatile var previewGuest = false
 
@@ -87,6 +91,7 @@ object CompetitionStore {
             val reply = call(CPEventList::class.java) { if (isLoggedIn(prefs)) api.events() else api.publicEvents() }
             if (reply is CPCall.Ok) {
                 _events.value = reply.value.events
+                _canPreview.value = isLoggedIn(prefs) && reply.value.canPreview
                 loadedAt = System.currentTimeMillis()
             }
         } finally {
@@ -108,6 +113,10 @@ object CompetitionStore {
 
     suspend fun join(context: Context, eventId: String, name: String, age: Int, paper: String): CPCall<CPJoinResult> =
         call(CPJoinResult::class.java) { api(context).register(eventId, mapOf("child_name" to name, "age" to age, "paper" to paper)) }
+
+    /** A whole paper to play as a preview (test logins only); never saved. */
+    suspend fun previewPaper(context: Context, eventId: String, paper: String): CPCall<CPPaperPreview> =
+        call(CPPaperPreview::class.java) { api(context).preview(eventId, paper) }
 
     suspend fun startPart(context: Context, eventId: String, part: Int): CPCall<CPPart> =
         call(CPPart::class.java) { api(context).startPart(eventId, part) }

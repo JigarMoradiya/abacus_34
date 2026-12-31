@@ -2735,10 +2735,15 @@
     <string name="competition_my_title">My championships</string>
     <string name="competition_rule_no_internet">No internet: connect first.</string>
     <string name="competition_rule_confirm">I confirm my child will do the paper alone, without help.</string>
+    <string name="competition_rule_tick">Tick the box above to start.</string>
+    <string name="competition_preview">Preview paper</string>
+    <string name="competition_preview_info">Test login: play any category now. Nothing is saved.</string>
     <string name="competition_rule_alone_info">Only the child answers, without help from anyone.</string>
     <string name="competition_rule_volume_info">Volume up, not muted: some questions are spoken.</string>
     <string name="competition_rule_internet_info">A steady internet connection for the whole paper.</string>
     <string name="competition_rule_alone">Child answers alone</string>
+    <string name="competition_rule_end">Play to the end</string>
+    <string name="competition_rule_end_info">Once started, there is no pause. If you leave, the paper closes and cannot be started again.</string>
     <string name="competition_rule_volume">Volume on</string>
     <string name="competition_rule_internet">Good internet</string>
     <string name="competition_rules_title">Before you start</string>

@@ -1859,10 +1859,15 @@
     <string name="competition_rule_internet">อินเทอร์เน็ตดี</string>
     <string name="competition_rule_volume">เปิดเสียง</string>
     <string name="competition_rule_alone">เด็กตอบเอง</string>
+    <string name="competition_rule_end">ทำให้จบ</string>
+    <string name="competition_rule_end_info">เริ่มแล้วหยุดพักไม่ได้ ถ้าออก ข้อสอบจะปิดและเริ่มใหม่ไม่ได้</string>
     <string name="competition_rule_internet_info">อินเทอร์เน็ตที่เสถียรตลอดการทำข้อสอบ</string>
     <string name="competition_rule_volume_info">เปิดเสียง ไม่ปิดเสียง: บางข้อจะอ่านออกเสียง</string>
     <string name="competition_rule_alone_info">เด็กตอบเองคนเดียว ไม่มีใครช่วย</string>
     <string name="competition_rule_confirm">ฉันยืนยันว่าลูกจะทำข้อสอบเองโดยไม่มีใครช่วย</string>
+    <string name="competition_rule_tick">ติ๊กช่องด้านบนเพื่อเริ่ม</string>
+    <string name="competition_preview">ดูตัวอย่างข้อสอบ</string>
+    <string name="competition_preview_info">บัญชีทดสอบ: ลองทำได้ทุกหมวดตอนนี้ ไม่มีการบันทึก</string>
     <string name="competition_rule_no_internet">ไม่มีอินเทอร์เน็ต: เชื่อมต่อก่อน</string>
     <string name="competition_rule_muted">ปิดเสียงอยู่: เปิดเสียงขึ้น</string>
     <string name="competition_see_answers">ดูคำตอบ</string>

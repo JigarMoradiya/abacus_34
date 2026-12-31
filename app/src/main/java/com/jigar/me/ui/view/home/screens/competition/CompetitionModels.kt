@@ -56,7 +56,15 @@ data class CPEvent(
 
 data class CPEventList(
     @SerializedName("server_time") val serverTime: String = "",
+    /** A test login (owner 2026-12-31): the event page shows "Preview paper". */
+    @SerializedName("can_preview") val canPreview: Boolean = false,
     @SerializedName("events") val events: List<CPEvent> = emptyList(),
+)
+
+/** A whole paper for a test login to play as a preview (owner 2026-12-31): its parts, no answers. */
+data class CPPaperPreview(
+    @SerializedName("paper") val paper: String = "",
+    @SerializedName("parts") val parts: List<CPPart> = emptyList(),
 )
 
 data class CPJoinResult(@SerializedName("event") val event: CPEvent = CPEvent())
@@ -75,6 +83,10 @@ data class CPQuestion(
     @SerializedName("beads") val beads: Any? = null,
     @SerializedName("ms") val ms: Int? = null,
     @SerializedName("flash_beads") val flashBeads: Boolean? = null,
+    // how this question is answered (keypad / abacus / both) and shown (vertical / horizontal): the admin's choice per
+    // question, else Auto (owner 2026-12-31). Null from an older server: the event's settings.
+    @SerializedName("answer_mode") val answerMode: String? = null,
+    @SerializedName("layout") val layout: String? = null,
 ) {
     /** The row drawn as an abacus (null = none, -1 = the result). */
     val beadsRow: Int?
@@ -258,8 +270,19 @@ object CompetitionRules {
         return PAPERS.indexOf(paper) >= PAPERS.indexOf(lowest)
     }
 
-    /** How the child answers in a part: the event's mode, but a Mental part is keypad only (owner 2026-12-29). */
-    fun answerMode(eventMode: String, partKind: String?): String = if (partKind == "mental") "keypad" else eventMode
+    /**
+     * How the child answers a question: the question's own mode (owner 2026-12-31, chosen in the admin panel, else Auto);
+     * without one, the event's mode, but a Mental part is keypad only (owner 2026-12-29).
+     */
+    fun answerMode(eventMode: String, partKind: String?, questionMode: String? = null): String = when {
+        questionMode in listOf("keypad", "abacus", "both") -> questionMode!!
+        partKind == "mental" -> "keypad"
+        else -> eventMode
+    }
+
+    /** The sum in one row on top: the question's own layout (owner 2026-12-31), else the event's. */
+    fun horizontal(eventLayout: String, questionLayout: String?): Boolean =
+        (if (questionLayout == "vertical" || questionLayout == "horizontal") questionLayout else eventLayout) == "horizontal"
 
     fun partsCount(paper: String): Int = when (paper) { "A" -> 3; "E" -> 5; else -> 4 }
 

@@ -1967,10 +1967,15 @@
     <string name="competition_rule_internet">Хороший интернет</string>
     <string name="competition_rule_volume">Звук включён</string>
     <string name="competition_rule_alone">Ребёнок отвечает сам</string>
+    <string name="competition_rule_end">До конца</string>
+    <string name="competition_rule_end_info">После начала паузы нет. Если выйти, работа закроется и начать её заново будет нельзя.</string>
     <string name="competition_rule_internet_info">Стабильный интернет на всё время работы.</string>
     <string name="competition_rule_volume_info">Звук включён, не на беззвучном: некоторые вопросы звучат вслух.</string>
     <string name="competition_rule_alone_info">Отвечает только ребёнок, без чьей-либо помощи.</string>
     <string name="competition_rule_confirm">Подтверждаю: мой ребёнок выполнит работу сам, без помощи.</string>
+    <string name="competition_rule_tick">Отметь галочку выше, чтобы начать.</string>
+    <string name="competition_preview">Просмотр работы</string>
+    <string name="competition_preview_info">Тестовый вход: пройди любую категорию сейчас. Ничего не сохраняется.</string>
     <string name="competition_rule_no_internet">Нет интернета: сначала подключись.</string>
     <string name="competition_rule_muted">Звук выключен: сделай громче.</string>
     <string name="competition_see_answers">Посмотреть ответы</string>

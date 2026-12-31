@@ -1859,10 +1859,15 @@
     <string name="competition_rule_internet">안정적인 인터넷</string>
     <string name="competition_rule_volume">소리 켜기</string>
     <string name="competition_rule_alone">아이가 혼자 풀어요</string>
+    <string name="competition_rule_end">끝까지 풀기</string>
+    <string name="competition_rule_end_info">시작하면 멈출 수 없어요. 나가면 시험이 닫히고 다시 시작할 수 없어요.</string>
     <string name="competition_rule_internet_info">시험 내내 안정적인 인터넷.</string>
     <string name="competition_rule_volume_info">소리를 켜고 무음으로 두지 마세요: 읽어 주는 문제가 있어요.</string>
     <string name="competition_rule_alone_info">아이 혼자, 누구의 도움도 없이 풀어요.</string>
     <string name="competition_rule_confirm">아이가 도움 없이 혼자 푼다는 것을 확인합니다.</string>
+    <string name="competition_rule_tick">시작하려면 위의 상자에 체크하세요.</string>
+    <string name="competition_preview">시험 미리 보기</string>
+    <string name="competition_preview_info">테스트 로그인: 지금 어떤 카테고리든 풀어 보세요. 아무것도 저장되지 않아요.</string>
     <string name="competition_rule_no_internet">인터넷 없음: 먼저 연결해요.</string>
     <string name="competition_rule_muted">소리가 꺼져 있어요: 소리를 키워요.</string>
     <string name="competition_see_answers">답 보기</string>

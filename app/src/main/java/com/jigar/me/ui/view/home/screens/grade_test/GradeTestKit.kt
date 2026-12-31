@@ -210,6 +210,8 @@ internal fun GTPopup(
     aboveKeyboard: Boolean = false,
     padding: Dp = 16.dp,
     spacing: Dp = 12.dp,
+    /** The most of the screen's height the card may take (it shrinks to fit inside). */
+    maxHeightFraction: Float = 0.68f,
     content: @Composable ColumnScope.(GTPopupGuard) -> Unit,
 ) {
     val s = LocalAbScale.current.factor
@@ -238,7 +240,7 @@ internal fun GTPopup(
             if (aboveKeyboard) Modifier.fillMaxSize().windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.ime) else Modifier,
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.heightIn(max = layerH * 0.68f)) {
+            Box(Modifier.heightIn(max = layerH * maxHeightFraction)) {
                 com.jigar.me.ui.view.ab.AbFitToSpace(alignment = Alignment.Center) {
                     AbPopupCard(
                         width = minOf(layerW * widthFraction, maxWidth * s),

@@ -17,6 +17,10 @@ interface CompetitionApi {
     @GET("competition/public")
     suspend fun publicEvents(): MainAPIResponse
 
+    /** Test logins only (owner 2026-12-31): a whole paper to play as a preview, never saved. */
+    @GET("competition/{id}/preview/{paper}")
+    suspend fun preview(@Path("id") id: String, @Path("paper") paper: String): MainAPIResponse
+
     @POST("competition/{id}/register")
     suspend fun register(@Path("id") id: String, @Body body: Map<String, @JvmSuppressWildcards Any>): MainAPIResponse
 

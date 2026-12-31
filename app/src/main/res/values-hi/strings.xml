@@ -1895,10 +1895,15 @@
     <string name="competition_rule_internet">अच्छा इंटरनेट</string>
     <string name="competition_rule_volume">आवाज़ चालू</string>
     <string name="competition_rule_alone">बच्चा खुद जवाब दे</string>
+    <string name="competition_rule_end">अंत तक करें</string>
+    <string name="competition_rule_end_info">शुरू करने के बाद कोई रुकावट नहीं। बाहर निकले तो पेपर बंद हो जाएगा और दोबारा शुरू नहीं होगा।</string>
     <string name="competition_rule_internet_info">पूरे पेपर के दौरान स्थिर इंटरनेट।</string>
     <string name="competition_rule_volume_info">आवाज़ तेज़ रखें, म्यूट नहीं: कुछ सवाल बोलकर पूछे जाते हैं।</string>
     <string name="competition_rule_alone_info">सिर्फ़ बच्चा जवाब दे, किसी की मदद के बिना।</string>
     <string name="competition_rule_confirm">मैं पुष्टि करता/करती हूँ कि मेरा बच्चा पेपर खुद, बिना मदद के करेगा।</string>
+    <string name="competition_rule_tick">शुरू करने के लिए ऊपर वाले बॉक्स पर टिक करें।</string>
+    <string name="competition_preview">पेपर देखें</string>
+    <string name="competition_preview_info">टेस्ट लॉगिन: अभी कोई भी श्रेणी खेलें। कुछ भी सेव नहीं होगा।</string>
     <string name="competition_rule_no_internet">इंटरनेट नहीं है: पहले कनेक्ट करें।</string>
     <string name="competition_rule_muted">आवाज़ बंद है: आवाज़ बढ़ाएँ।</string>
     <string name="competition_see_answers">उत्तर देखें</string>

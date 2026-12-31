@@ -3,6 +3,7 @@ package com.jigar.me.ui.view.home.screens.competition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -119,7 +120,7 @@ private fun PartTab(n: Int, p: CPReviewPart, selected: Boolean, modifier: Modifi
         modifier.height(44.dp * s)
             .background(if (selected) st.color else Color.White, shape)
             .border(if (selected) 2.dp else 1.dp, if (selected) st.color else Line, shape)
-            .clickable { onTap() }
+            .clip(shape).clickable { onTap() }
             .padding(horizontal = 10.dp * s),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp * s),
     ) {

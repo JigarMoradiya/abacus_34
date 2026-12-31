@@ -104,6 +104,26 @@ class CompetitionRulesTest {
         assertEquals("both", CompetitionRules.answerMode("both", null))
     }
 
+    // owner 2026-12-31: each question has its own answer style and layout (the admin's choice, else Auto): the question wins
+    @Test fun questionStyleWins() {
+        assertEquals("abacus", CompetitionRules.answerMode("both", "visual", "abacus"))
+        assertEquals("both", CompetitionRules.answerMode("keypad", "mental", "both"))
+        assertEquals("keypad", CompetitionRules.answerMode("both", "visual", "keypad"))
+        // an old server (no style per question) or an unknown value: the event's mode as before
+        assertEquals("keypad", CompetitionRules.answerMode("both", "mental", null))
+        assertEquals("both", CompetitionRules.answerMode("both", "visual", "sideways"))
+        assertTrue(CompetitionRules.horizontal("vertical", "horizontal"))
+        assertFalse(CompetitionRules.horizontal("horizontal", "vertical"))
+        assertTrue(CompetitionRules.horizontal("horizontal", null))
+        assertFalse(CompetitionRules.horizontal("vertical", null))
+        val q = Gson().fromJson(
+            "{\"type\":\"sum\",\"numbers\":[3,4,1],\"answer_mode\":\"keypad\",\"layout\":\"horizontal\"}",
+            com.jigar.me.ui.view.home.screens.competition.CPQuestion::class.java,
+        )
+        assertEquals("keypad", q.answerMode)
+        assertEquals("horizontal", q.layout)
+    }
+
     // owner 2026-12-29: the answer review on the result page
     @Test fun answerReviewParses() {
         val r = data("result_review.json", CPResult::class.java)
