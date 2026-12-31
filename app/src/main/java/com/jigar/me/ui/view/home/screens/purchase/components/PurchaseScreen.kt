@@ -289,7 +289,8 @@ private fun PurchaseKitPlans(
                     )
                 }
                 // billing / cancel wording and the privacy link (Google Play subscription disclosure)
-                PaywallKitLegal(privacyUrl, onOpenLink, showRenewal = !selected.isLifeTimeOffer(), showLifetimeNote = selected.isLifeTimeOffer())
+                PaywallKitLegal(privacyUrl, onOpenLink, showRenewal = !selected.isLifeTimeOffer(), showLifetimeNote = selected.isLifeTimeOffer(),
+                    weeklyShown = selected.sku.contains("week"))
             }
         }
     }

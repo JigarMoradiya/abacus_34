@@ -2369,6 +2369,7 @@
     <string name="purchase_headline">升级高级版</string>
     <string name="purchase_subline">解锁全部内容，畅学无限</string>
     <string name="paywall_billing_note">按月和按年订阅会自动续订，直至取消。您可随时在 Google Play 设置中取消。</string>
+    <string name="paywall_billing_note_all">订阅会自动续订，直至取消。您可随时在 Google Play 设置中取消。</string>
     <string name="paywall_billing_note_lifetime">终身版为一次性购买，不会续订。</string>
     <string name="paywall_privacy_link">隐私政策</string>
     <string name="paywall_trial_then">免费%1$d天，之后</string>

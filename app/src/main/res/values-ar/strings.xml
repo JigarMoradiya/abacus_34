@@ -2589,6 +2589,7 @@
     <string name="purchase_headline">انتقل إلى Premium</string>
     <string name="purchase_subline">افتح كل شيء وتعلّم بلا حدود</string>
     <string name="paywall_billing_note">تتجدد الباقات الشهرية والسنوية تلقائيًا حتى يتم إلغاؤها. يمكنك الإلغاء في أي وقت من إعدادات Google Play.</string>
+    <string name="paywall_billing_note_all">تتجدد الاشتراكات تلقائيًا حتى يتم إلغاؤها. يمكنك الإلغاء في أي وقت من إعدادات Google Play.</string>
     <string name="paywall_billing_note_lifetime">باقة مدى الحياة عملية شراء لمرة واحدة، ولا تتجدد.</string>
     <string name="paywall_privacy_link">سياسة الخصوصية</string>
     <string name="paywall_trial_then">%1$d أيام مجانًا، ثم</string>

@@ -2369,6 +2369,7 @@
     <string name="purchase_headline">Nâng cấp lên Premium</string>
     <string name="purchase_subline">Mở khóa mọi thứ, thỏa sức học tập</string>
     <string name="paywall_billing_note">Gói theo tháng và theo năm sẽ tự động gia hạn cho đến khi bạn hủy. Bạn có thể hủy bất cứ lúc nào trong phần cài đặt Google Play.</string>
+    <string name="paywall_billing_note_all">Các gói đăng ký sẽ tự động gia hạn cho đến khi bạn hủy. Bạn có thể hủy bất cứ lúc nào trong phần cài đặt Google Play.</string>
     <string name="paywall_billing_note_lifetime">Gói trọn đời là giao dịch mua một lần và không tự động gia hạn.</string>
     <string name="paywall_privacy_link">Chính sách quyền riêng tư</string>
     <string name="paywall_trial_then">Miễn phí %1$d ngày, sau đó</string>

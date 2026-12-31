@@ -679,6 +679,7 @@
     <string name="purchase_headline">Go Premium</string>
     <string name="purchase_subline">Unlock everything, learn without limits</string>
     <string name="paywall_billing_note">Monthly and yearly plans renew automatically until cancelled. Cancel anytime in your Google Play settings.</string>
+    <string name="paywall_billing_note_all">Subscriptions renew automatically until cancelled. Cancel anytime in your Google Play settings.</string>
     <string name="paywall_billing_note_lifetime">Lifetime is a one-time purchase. It does not renew.</string>
     <string name="paywall_privacy_link">Privacy Policy</string>
     <string name="paywall_trial_then">%1$d Days Free, then </string>

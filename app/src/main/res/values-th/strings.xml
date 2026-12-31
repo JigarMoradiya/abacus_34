@@ -2369,6 +2369,7 @@
     <string name="purchase_headline">อัปเกรดเป็น Premium</string>
     <string name="purchase_subline">ปลดล็อกทุกอย่าง เรียนได้ไม่จำกัด</string>
     <string name="paywall_billing_note">แพ็กเกจรายเดือนและรายปีจะต่ออายุอัตโนมัติจนกว่าจะยกเลิก ยกเลิกได้ทุกเมื่อในการตั้งค่า Google Play</string>
+    <string name="paywall_billing_note_all">การสมัครสมาชิกจะต่ออายุอัตโนมัติจนกว่าจะยกเลิก ยกเลิกได้ทุกเมื่อในการตั้งค่า Google Play</string>
     <string name="paywall_billing_note_lifetime">แพ็กเกจตลอดชีพเป็นการซื้อครั้งเดียว ไม่มีการต่ออายุ</string>
     <string name="paywall_privacy_link">นโยบายความเป็นส่วนตัว</string>
     <string name="paywall_trial_then">ฟรี %1$d วัน หลังจากนั้น</string>

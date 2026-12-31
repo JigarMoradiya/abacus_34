@@ -220,6 +220,7 @@ internal fun PaywallKitPlans(
                 privacyUrl, onOpenLink,
                 showRenewal = shown.any { !it.sku.contains("all") },
                 showLifetimeNote = shown.any { it.sku.contains("all") },
+                weeklyShown = shown.any { it.sku.contains("week") },
             )
         }
     }
@@ -679,11 +680,12 @@ internal fun PaywallKitLegal(
     onOpenLink: (String) -> Unit,
     showRenewal: Boolean = true,
     showLifetimeNote: Boolean = false,
+    weeklyShown: Boolean = false,   // a weekly plan on the page: the renewal sentence names every subscription, not only monthly + yearly
 ) {
     val colors = LocalAbColors.current
     val k = responsive
     val text = listOfNotNull(
-        if (showRenewal) stringResource(R.string.paywall_billing_note) else null,
+        if (showRenewal) stringResource(if (weeklyShown) R.string.paywall_billing_note_all else R.string.paywall_billing_note) else null,
         if (showLifetimeNote) stringResource(R.string.paywall_billing_note_lifetime) else null,
     ).joinToString(" ")
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {

@@ -2369,6 +2369,7 @@
     <string name="purchase_headline">Dapatkan Premium</string>
     <string name="purchase_subline">Buka semuanya, belajar tanpa batas</string>
     <string name="paywall_billing_note">Paket bulanan dan tahunan diperpanjang otomatis hingga dibatalkan. Batalkan kapan saja di pengaturan Google Play Anda.</string>
+    <string name="paywall_billing_note_all">Langganan diperpanjang otomatis hingga dibatalkan. Batalkan kapan saja di pengaturan Google Play Anda.</string>
     <string name="paywall_billing_note_lifetime">Paket Seumur Hidup adalah pembelian satu kali. Paket ini tidak diperpanjang.</string>
     <string name="paywall_privacy_link">Kebijakan Privasi</string>
     <string name="paywall_trial_then">Gratis %1$d Hari, lalu</string>

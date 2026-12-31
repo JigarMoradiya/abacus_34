@@ -2369,6 +2369,7 @@
     <string name="purchase_headline">프리미엄 시작하기</string>
     <string name="purchase_subline">모든 기능을 열고 제한 없이 배워요</string>
     <string name="paywall_billing_note">월간 및 연간 요금제는 취소하기 전까지 자동 갱신됩니다. Google Play 설정에서 언제든지 취소할 수 있습니다.</string>
+    <string name="paywall_billing_note_all">구독은 취소하기 전까지 자동 갱신됩니다. Google Play 설정에서 언제든지 취소할 수 있습니다.</string>
     <string name="paywall_billing_note_lifetime">평생 요금제는 1회 결제이며 자동 갱신되지 않습니다.</string>
     <string name="paywall_privacy_link">개인정보처리방침</string>
     <string name="paywall_trial_then">%1$d일 무료, 이후</string>

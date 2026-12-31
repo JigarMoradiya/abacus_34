@@ -2413,6 +2413,7 @@
     <string name="purchase_headline">प्रीमियम लें</string>
     <string name="purchase_subline">सब कुछ खोलें, बिना सीमा के सीखें</string>
     <string name="paywall_billing_note">मासिक और वार्षिक प्लान रद्द करने तक अपने आप रीन्यू होते हैं। Google Play की सेटिंग में कभी भी रद्द करें।</string>
+    <string name="paywall_billing_note_all">सब्सक्रिप्शन रद्द करने तक अपने आप रीन्यू होते हैं। Google Play की सेटिंग में कभी भी रद्द करें।</string>
     <string name="paywall_billing_note_lifetime">लाइफ़टाइम एक बार की खरीदारी है। यह रीन्यू नहीं होता।</string>
     <string name="paywall_privacy_link">प्राइवेसी पॉलिसी</string>
     <string name="paywall_trial_then">%1$d दिन फ़्री, फिर</string>

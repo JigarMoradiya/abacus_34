@@ -2457,6 +2457,7 @@
     <string name="purchase_headline">Hazte Premium</string>
     <string name="purchase_subline">Desbloquea todo y aprende sin límites</string>
     <string name="paywall_billing_note">Los planes mensuales y anuales se renuevan automáticamente hasta que los canceles. Cancela cuando quieras en los ajustes de Google Play.</string>
+    <string name="paywall_billing_note_all">Las suscripciones se renuevan automáticamente hasta que las canceles. Cancela cuando quieras en los ajustes de Google Play.</string>
     <string name="paywall_billing_note_lifetime">El plan de por vida es una compra única. No se renueva.</string>
     <string name="paywall_privacy_link">Política de privacidad</string>
     <string name="paywall_trial_then">%1$d días gratis, luego</string>

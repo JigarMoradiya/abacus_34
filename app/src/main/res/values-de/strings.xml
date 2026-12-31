@@ -2413,6 +2413,7 @@
     <string name="purchase_headline">Holen Sie sich Premium</string>
     <string name="purchase_subline">Alles freischalten, grenzenlos lernen</string>
     <string name="paywall_billing_note">Monats- und Jahresabos verlängern sich automatisch, bis sie gekündigt werden. Sie können jederzeit in den Einstellungen von Google Play kündigen.</string>
+    <string name="paywall_billing_note_all">Abos verlängern sich automatisch, bis sie gekündigt werden. Sie können jederzeit in den Einstellungen von Google Play kündigen.</string>
     <string name="paywall_billing_note_lifetime">Der lebenslange Zugang ist ein einmaliger Kauf und verlängert sich nicht.</string>
     <string name="paywall_privacy_link">Datenschutzerklärung</string>
     <string name="paywall_trial_then">%1$d Tage gratis, danach</string>

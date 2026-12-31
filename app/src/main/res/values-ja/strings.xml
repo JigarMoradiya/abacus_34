@@ -2369,6 +2369,7 @@
     <string name="purchase_headline">Premiumにしよう</string>
     <string name="purchase_subline">すべて解放して、自由に学ぼう</string>
     <string name="paywall_billing_note">月額・年額プランは、解約するまで自動で更新されます。Google Playの設定からいつでも解約できます。</string>
+    <string name="paywall_billing_note_all">サブスクリプションは、解約するまで自動で更新されます。Google Playの設定からいつでも解約できます。</string>
     <string name="paywall_billing_note_lifetime">永久プランは買い切りです。更新はありません。</string>
     <string name="paywall_privacy_link">プライバシーポリシー</string>
     <string name="paywall_trial_then">%1$d日間無料、その後</string>

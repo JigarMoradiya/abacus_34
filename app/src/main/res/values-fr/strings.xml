@@ -2457,6 +2457,7 @@
     <string name="purchase_headline">Passez à Premium</string>
     <string name="purchase_subline">Tout débloquer, apprendre sans limites</string>
     <string name="paywall_billing_note">Les offres mensuelles et annuelles se renouvellent automatiquement jusqu\'à leur résiliation. Résiliez à tout moment dans les paramètres de Google Play.</string>
+    <string name="paywall_billing_note_all">Les abonnements se renouvellent automatiquement jusqu\'à leur résiliation. Résiliez à tout moment dans les paramètres de Google Play.</string>
     <string name="paywall_billing_note_lifetime">L\'offre à vie est un achat unique. Elle ne se renouvelle pas.</string>
     <string name="paywall_privacy_link">Politique de confidentialité</string>
     <string name="paywall_trial_then">%1$d jours gratuits, puis</string>

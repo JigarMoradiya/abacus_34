@@ -2413,6 +2413,7 @@
     <string name="purchase_headline">Premium\'a Geçin</string>
     <string name="purchase_subline">Her şeyi açın, sınırsız öğrenin</string>
     <string name="paywall_billing_note">Aylık ve yıllık planlar iptal edilene kadar otomatik yenilenir. İstediğiniz zaman Google Play ayarlarından iptal edebilirsiniz.</string>
+    <string name="paywall_billing_note_all">Abonelikler iptal edilene kadar otomatik yenilenir. İstediğiniz zaman Google Play ayarlarından iptal edebilirsiniz.</string>
     <string name="paywall_billing_note_lifetime">Ömür boyu plan tek seferlik bir satın alımdır. Yenilenmez.</string>
     <string name="paywall_privacy_link">Gizlilik Politikası</string>
     <string name="paywall_trial_then">%1$d gün ücretsiz, sonra</string>

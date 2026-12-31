@@ -2501,6 +2501,7 @@
     <string name="purchase_headline">Перейдите на Premium</string>
     <string name="purchase_subline">Откройте всё и учитесь без ограничений</string>
     <string name="paywall_billing_note">Месячные и годовые тарифы продлеваются автоматически, пока вы их не отмените. Отменить можно в любой момент в настройках Google Play.</string>
+    <string name="paywall_billing_note_all">Подписки продлеваются автоматически, пока вы их не отмените. Отменить можно в любой момент в настройках Google Play.</string>
     <string name="paywall_billing_note_lifetime">Пожизненный тариф — разовая покупка. Он не продлевается.</string>
     <string name="paywall_privacy_link">Политика конфиденциальности</string>
     <string name="paywall_trial_then">%1$d дн. бесплатно, затем</string>

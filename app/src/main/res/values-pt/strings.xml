@@ -2457,6 +2457,7 @@
     <string name="purchase_headline">Seja Premium</string>
     <string name="purchase_subline">Desbloqueie tudo e aprenda sem limites</string>
     <string name="paywall_billing_note">Os planos mensais e anuais são renovados automaticamente até serem cancelados. Cancele quando quiser nas configurações do Google Play.</string>
+    <string name="paywall_billing_note_all">As assinaturas são renovadas automaticamente até serem canceladas. Cancele quando quiser nas configurações do Google Play.</string>
     <string name="paywall_billing_note_lifetime">O plano vitalício é uma compra única. Não é renovado.</string>
     <string name="paywall_privacy_link">Política de privacidade</string>
     <string name="paywall_trial_then">%1$d dias grátis, depois</string>
