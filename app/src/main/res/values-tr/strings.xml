@@ -1920,6 +1920,7 @@
     <string name="competition_practice_title">Şampiyonadan önce çalış</string>
     <string name="competition_practice_info">Abaküs alıştırması, pratik ve seviye testi</string>
     <string name="competition_practice_go">Şimdi çalış</string>
+    <string name="competition_practice_pick">Şampiyonadaki ile aynı sorular. Çalışmak için birini seç.</string>
     <string name="competition_strip_join_now">hemen katıl</string>
     <string name="competition_rule_no_internet">İnternet yok: önce bağlan.</string>
     <string name="competition_rule_muted">Ses kapalı: sesi aç.</string>

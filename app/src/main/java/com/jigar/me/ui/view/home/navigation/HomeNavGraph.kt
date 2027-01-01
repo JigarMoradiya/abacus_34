@@ -13,6 +13,7 @@ import com.jigar.me.ui.view.home.screens.math_game_zone.common.GameFrame
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -982,9 +983,22 @@ fun HomeNavGraph(
         }
 
         composable(route = RouteNavigation.Competition.route) {
+            // the practice popup opens the modules as Home does (owner 2027-01-01); Abacus Practice by Home's server menu row
+            val homeEntry = remember { runCatching { navController.getBackStackEntry(RouteNavigation.Home.route) }.getOrNull() }
+            val homeVm: com.jigar.me.ui.view.home.screens.home.viewmodels.HomeFragmentViewModel? = homeEntry?.let { hiltViewModel(it) }
+            val practiceId = homeVm?.uiState?.collectAsStateWithLifecycle()?.value?.menuLevels
+                ?.firstOrNull { it.name == com.jigar.me.utils.AppConstants.HomeClicks.Menu_Practice_Abacus }?.id
             com.jigar.me.ui.view.home.screens.competition.CompetitionRoute(onBack = { navController.safePopBackStack() },
-                // "Practice before the championship" for a premium child (owner 2027-01-01)
-                onOpenExercise = { navController.safeNavigate(RouteNavigation.Exercise.route) })
+                practiceReady = practiceId != null,
+                onOpenPractice = { key ->
+                    when (key) {
+                        "practice" -> practiceId?.let { navController.safeNavigate(RouteNavigation.LevelCategory.levelCategory(it)) }
+                        "exercise" -> navController.safeNavigate(RouteNavigation.Exercise.route)
+                        "exam" -> navController.safeNavigate(RouteNavigation.ExamHome.route)
+                        "ccm" -> navController.safeNavigate(RouteNavigation.CCMHome.route)
+                        "anzan" -> navController.safeNavigate(RouteNavigation.Level3Home.route)
+                    }
+                })
         }
 
         composable(route = RouteNavigation.MyPremium.route) {

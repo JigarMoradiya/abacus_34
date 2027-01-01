@@ -1884,6 +1884,7 @@
     <string name="competition_practice_title">챔피언십 전에 연습하기</string>
     <string name="competition_practice_info">주산 연습, 실습, 급수 시험</string>
     <string name="competition_practice_go">연습하기</string>
+    <string name="competition_practice_pick">챔피언십과 같은 문제예요. 연습할 것을 골라요.</string>
     <string name="competition_strip_join_now">지금 참가</string>
     <string name="competition_rule_no_internet">인터넷 없음: 먼저 연결해요.</string>
     <string name="competition_rule_muted">소리가 꺼져 있어요: 소리를 키워요.</string>

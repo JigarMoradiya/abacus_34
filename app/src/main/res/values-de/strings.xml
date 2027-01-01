@@ -1920,6 +1920,7 @@
     <string name="competition_practice_title">Vor der Meisterschaft üben</string>
     <string name="competition_practice_info">Abakus-Übungen, Training und Stufentest</string>
     <string name="competition_practice_go">Jetzt üben</string>
+    <string name="competition_practice_pick">Dieselben Aufgaben wie in der Meisterschaft. Wähle eine zum Üben.</string>
     <string name="competition_strip_join_now">jetzt anmelden</string>
     <string name="competition_rule_no_internet">Kein Internet: zuerst verbinden.</string>
     <string name="competition_rule_muted">Der Ton ist aus: lauter stellen.</string>

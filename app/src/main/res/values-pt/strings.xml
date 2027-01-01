@@ -1956,6 +1956,7 @@
     <string name="competition_practice_title">Pratique antes do campeonato</string>
     <string name="competition_practice_info">Exercícios, prática e teste de nível</string>
     <string name="competition_practice_go">Praticar agora</string>
+    <string name="competition_practice_pick">As mesmas perguntas do campeonato. Escolha uma para praticar.</string>
     <string name="competition_strip_join_now">inscreva-se agora</string>
     <string name="competition_rule_no_internet">Sem internet: conecte-se primeiro.</string>
     <string name="competition_rule_muted">O som está desligado: aumente o volume.</string>

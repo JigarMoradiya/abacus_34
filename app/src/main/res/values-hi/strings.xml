@@ -1920,6 +1920,7 @@
     <string name="competition_practice_title">चैंपियनशिप से पहले अभ्यास करें</string>
     <string name="competition_practice_info">अबेकस एक्सरसाइज़, प्रैक्टिस और ग्रेड टेस्ट</string>
     <string name="competition_practice_go">अभ्यास करें</string>
+    <string name="competition_practice_pick">चैंपियनशिप जैसे ही सवाल। अभ्यास के लिए एक चुनें।</string>
     <string name="competition_strip_join_now">अभी जुड़ें</string>
     <string name="competition_rule_no_internet">इंटरनेट नहीं है: पहले कनेक्ट करें।</string>
     <string name="competition_rule_muted">आवाज़ बंद है: आवाज़ बढ़ाएँ।</string>

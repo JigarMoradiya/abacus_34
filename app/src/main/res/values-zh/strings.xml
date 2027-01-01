@@ -1884,6 +1884,7 @@
     <string name="competition_practice_title">赛前练习</string>
     <string name="competition_practice_info">珠算练习、实战和等级测试</string>
     <string name="competition_practice_go">去练习</string>
+    <string name="competition_practice_pick">和比赛一样的题型。选一个来练习。</string>
     <string name="competition_strip_join_now">立即报名</string>
     <string name="competition_rule_no_internet">没有网络：请先连接。</string>
     <string name="competition_rule_muted">声音已关闭：请调大音量。</string>

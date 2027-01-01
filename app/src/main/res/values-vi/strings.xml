@@ -1884,6 +1884,7 @@
     <string name="competition_practice_title">Luyện tập trước giải</string>
     <string name="competition_practice_info">Bài tập bàn tính, luyện tập và thi cấp độ</string>
     <string name="competition_practice_go">Luyện ngay</string>
+    <string name="competition_practice_pick">Cùng dạng câu hỏi như giải đấu. Chọn một mục để luyện tập.</string>
     <string name="competition_strip_join_now">tham gia ngay</string>
     <string name="competition_rule_no_internet">Không có internet: hãy kết nối trước.</string>
     <string name="competition_rule_muted">Đang tắt âm lượng: hãy tăng lên.</string>

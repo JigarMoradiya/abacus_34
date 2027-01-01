@@ -1992,6 +1992,7 @@
     <string name="competition_practice_title">Потренируйся перед чемпионатом</string>
     <string name="competition_practice_info">Упражнения, практика и тест уровня</string>
     <string name="competition_practice_go">Тренироваться</string>
+    <string name="competition_practice_pick">Такие же задания, как на чемпионате. Выбери, что потренировать.</string>
     <string name="competition_strip_join_now">участвуй</string>
     <string name="competition_rule_no_internet">Нет интернета: сначала подключись.</string>
     <string name="competition_rule_muted">Звук выключен: сделай громче.</string>

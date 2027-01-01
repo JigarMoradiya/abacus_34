@@ -1884,6 +1884,7 @@
     <string name="competition_practice_title">ฝึกก่อนการแข่งขัน</string>
     <string name="competition_practice_info">แบบฝึกลูกคิด ฝึกซ้อม และสอบระดับ</string>
     <string name="competition_practice_go">ฝึกเลย</string>
+    <string name="competition_practice_pick">โจทย์แบบเดียวกับการแข่งขัน เลือกหนึ่งอย่างเพื่อฝึก</string>
     <string name="competition_strip_join_now">สมัครเลย</string>
     <string name="competition_rule_no_internet">ไม่มีอินเทอร์เน็ต: เชื่อมต่อก่อน</string>
     <string name="competition_rule_muted">ปิดเสียงอยู่: เปิดเสียงขึ้น</string>

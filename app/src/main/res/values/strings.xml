@@ -2756,6 +2756,7 @@
     <string name="competition_practice_title">Practice before the championship</string>
     <string name="competition_practice_info">Abacus Exercise, Practice and Grade Test</string>
     <string name="competition_practice_go">Practice now</string>
+    <string name="competition_practice_pick">Same kinds of questions as the championship. Pick one to practice.</string>
     <string name="competition_strip_join_now">join now</string>
     <string name="competition_rule_alone_info">Only the child answers, without help from anyone.</string>
     <string name="competition_rule_volume_info">Volume up, not muted: some questions are spoken.</string>

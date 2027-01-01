@@ -1884,6 +1884,7 @@
     <string name="competition_practice_title">チャンピオンシップ前に練習</string>
     <string name="competition_practice_info">そろばん練習・演習・級テスト</string>
     <string name="competition_practice_go">練習する</string>
+    <string name="competition_practice_pick">チャンピオンシップと同じ問題です。練習するものを選んでね。</string>
     <string name="competition_strip_join_now">今すぐ参加</string>
     <string name="competition_rule_no_internet">インターネットなし：先につないでね。</string>
     <string name="competition_rule_muted">音量がオフです：上げてね。</string>

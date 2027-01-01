@@ -2064,6 +2064,7 @@
     <string name="competition_practice_title">تدرّب قبل البطولة</string>
     <string name="competition_practice_info">تمارين العداد والتدريب واختبار المستوى</string>
     <string name="competition_practice_go">تدرّب الآن</string>
+    <string name="competition_practice_pick">نفس نوع الأسئلة في البطولة. اختر واحدًا للتدرّب.</string>
     <string name="competition_strip_join_now">انضم الآن</string>
     <string name="competition_rule_no_internet">لا يوجد إنترنت: اتصل أولًا.</string>
     <string name="competition_rule_muted">الصوت مغلق: ارفعه.</string>

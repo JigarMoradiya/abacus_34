@@ -1884,6 +1884,7 @@
     <string name="competition_practice_title">Latihan sebelum kejuaraan</string>
     <string name="competition_practice_info">Latihan Sempoa, Praktik, dan Tes Tingkat</string>
     <string name="competition_practice_go">Latihan sekarang</string>
+    <string name="competition_practice_pick">Soal yang sama seperti kejuaraan. Pilih satu untuk berlatih.</string>
     <string name="competition_strip_join_now">daftar sekarang</string>
     <string name="competition_rule_no_internet">Tidak ada internet: sambungkan dulu.</string>
     <string name="competition_rule_muted">Suara mati: besarkan volume.</string>

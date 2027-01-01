@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckBox
 import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Explore
@@ -128,7 +129,13 @@ private val GoldDeep = Color(0xFFE0A800)
  * Login is needed to join (one entry per login). [preview]: debug previews only.
  */
 @Composable
-fun CompetitionRoute(onBack: () -> Unit, preview: String? = null, onOpenExercise: () -> Unit = {}) {
+fun CompetitionRoute(
+    onBack: () -> Unit, preview: String? = null,
+    /** The practice popup's modules (owner 2027-01-01): "practice", "exercise", "exam", "ccm", "anzan". */
+    onOpenPractice: (String) -> Unit = {},
+    /** Abacus Practice opens by the server's menu row; without it (not loaded yet) that tile is left out, as on Home. */
+    practiceReady: Boolean = true,
+) {
     val context = LocalContext.current
     val prefs = LocalPreferencesHelper.current
     val scope = rememberCoroutineScope()
@@ -165,6 +172,7 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null, onOpenExercise
     var rulesFor by remember { mutableStateOf<Int?>(null) }
     // a paid championship (owner 2027-01-01): the fee popup, the fee's store product, the plans sheet. As iOS.
     var showFee by remember { mutableStateOf(false) }
+    var showPractice by remember { mutableStateOf(false) }   // the practice popup (owner 2027-01-01)
     var paying by remember { mutableStateOf(false) }
     var checkingPayment by remember { mutableStateOf(false) }
     var feeProduct by remember { mutableStateOf<com.revenuecat.purchases.models.StoreProduct?>(null) }
@@ -383,7 +391,7 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null, onOpenExercise
                     BackHandler { gate.run(onBack) }
                     EventPage(e, loading, openMine, opening, pending, sendingNow, onSendNow = { pending?.let { p -> gate.run { sendNow(p) } } }, onBack = { gate.run(onBack) },
                         feePrice = feeProduct?.price?.formatted, payingBusy = checkingPayment || paying, onPaidJoin = { gate.run { paidJoin(e) } },
-                        premium = premium, onPractice = { gate.run { if (premium) onOpenExercise() else showPlans = true } },
+                        premium = premium, onPractice = { gate.run { showPractice = true } },
                         onPreview = if (canPreview && preview == null) { { gate.run { pickPreview = true } } } else null,
                         onJoin = { gate.run { if (age == null) age = e.myEntry?.age; screen = CPScreen.Join } },
                         onLogin = { gate.run { showLogin = true } },
@@ -447,6 +455,10 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null, onOpenExercise
                         }
                     }
                 }
+            }
+            if (showPractice) {
+                PracticePopup(practiceReady, onPick = { key -> gate.run { showPractice = false; onOpenPractice(key) } },
+                    onClose = { showPractice = false })
             }
             if (showFee && ev != null) {
                 EntryFeePopup(feeProduct?.price?.formatted, paying, onPay = { payEntry(ev) },
@@ -557,7 +569,7 @@ private fun EventPage(e: CPEvent, loading: Boolean, onMine: (() -> Unit)?, openi
                         Text(stringResource(R.string.competition_categories), style = abFixedStyle(14f * s), color = GTInk)
                         Spacer(Modifier.weight(1f).widthIn(min = 4.dp * s))
                         // practise before the championship (owner 2027-01-01): a pill on the title line, until the child has played
-                        if (e.myEntry?.finished != true && e.stage in listOf("soon", "register", "contest")) PracticePill(premium, onPractice)
+                        if (e.myEntry?.finished != true && e.stage in listOf("soon", "register", "contest")) PracticePill(onPractice)
                     }
                     // the tiles as tall as their content (owner 2027-01-01: no empty space at their top and bottom), all the same
                     // height, centred in the card; a short phone shrinks the whole row a little
@@ -696,23 +708,88 @@ private fun EntryFeePopup(price: String?, paying: Boolean, onPay: () -> Unit, on
     }
 }
 
-/** "Practice before the championship" (owner 2027-01-01): a pill on the Categories title line. A free user opens the plans, a
- *  premium user Abacus Exercise. As iOS. */
+/** "Practice before the championship" (owner 2027-01-01): a pill on the Categories title line. Opens the practice popup (the
+ *  modules with the same kinds of questions), the same for every child (owner 2027-01-01: no plans straight from here). As iOS. */
 @Composable
-private fun PracticePill(premium: Boolean, onTap: () -> Unit) {
+private fun PracticePill(onTap: () -> Unit) {
     val s = LocalAbScale.current.factor
-    val tint = if (premium) GTBlue else GoldDeep
+    val tint = GTBlue
     val shape = RoundedCornerShape(50)
     Row(
-        Modifier.background(if (premium) Color(0xFFEEF1FF) else Color(0xFFFFF6D6), shape).border(1.2.dp, tint.copy(alpha = 0.55f), shape)
+        Modifier.background(Color(0xFFEEF1FF), shape).border(1.2.dp, tint.copy(alpha = 0.55f), shape)
             .clip(shape).clickable { onTap() }.padding(start = 4.dp * s, end = 10.dp * s, top = 4.dp * s, bottom = 4.dp * s),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp * s),
     ) {
         Box(Modifier.size(20.dp * s).background(tint, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
-            androidx.compose.material3.Icon(if (premium) Icons.Rounded.DirectionsRun else Icons.Rounded.WorkspacePremium, null, Modifier.size(12.dp * s), tint = Color.White)
+            androidx.compose.material3.Icon(Icons.Rounded.DirectionsRun, null, Modifier.size(12.dp * s), tint = Color.White)
         }
         Text(stringResource(R.string.competition_practice_title), style = abFixedStyle(12f * s), color = GTInk, maxLines = 1)
         androidx.compose.material3.Icon(Icons.Rounded.ChevronRight, null, Modifier.size(14.dp * s), tint = tint)
+    }
+}
+
+/**
+ * The practice popup (owner 2027-01-01): Abacus Practice (step by step, final answer, formal exam), Exercise, Exam, Custom
+ * Challenge and Speed & Anzan, the modules with the same kinds of questions as the championship. Each opens as from Home, and
+ * the module's own free / premium rules decide what the child can use there. Closed by the round X on the top corner (owner
+ * 2027-01-01: "instead of back give close icon on top right as badge"). As iOS CPPracticePopup.
+ */
+@Composable
+private fun PracticePopup(practiceReady: Boolean, onPick: (String) -> Unit, onClose: () -> Unit) {
+    val s = LocalAbScale.current.factor
+    BackHandler { onClose() }
+    data class Item(val key: String, val kind: com.jigar.me.ui.view.ab.AbMenuKind?, val title: Int)
+    val items = listOfNotNull(
+        if (practiceReady) Item("practice", com.jigar.me.ui.view.ab.AbMenuKind.Practice, R.string.menu_practice_title) else null,
+        Item("exercise", com.jigar.me.ui.view.ab.AbMenuKind.Exercise, R.string.menu_exercise_title),
+        Item("exam", com.jigar.me.ui.view.ab.AbMenuKind.Exam, R.string.menu_exam_title),
+        Item("ccm", com.jigar.me.ui.view.ab.AbMenuKind.Challenge, R.string.menu_challenge_title),
+        Item("anzan", null, R.string.level_name_speed_anzan),
+    )
+    com.jigar.me.ui.view.ab.AbPopupLayer(onScrimTap = onClose) { layerW, layerH, shown ->
+        Box(Modifier.heightIn(max = layerH * 0.68f).padding(top = 14.dp * s, end = 14.dp * s)) {
+            com.jigar.me.ui.view.ab.AbFitToSpace(alignment = Alignment.Center) {
+                Box {
+                    com.jigar.me.ui.view.ab.AbPopupCard(
+                        width = minOf(layerW * 0.72f, 660.dp * s), shown = shown, tone = GTBlue, lightBorderAlpha = 0.55f,
+                        padding = 14.dp * s, verticalArrangement = Arrangement.spacedBy(8.dp * s), horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(stringResource(R.string.competition_practice_title), Modifier.cpTrim(18f * s), style = abFixedStyle(18f * s),
+                            color = LocalAbColors.current.textPrimary)
+                        Text(stringResource(R.string.competition_practice_pick), style = tight(abFixedStyle(13f * s, FontWeight.SemiBold)),
+                            color = GTInkSoft, textAlign = TextAlign.Center)
+                        Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
+                            items.forEach { item ->
+                                // Speed & Anzan has no Home tile: the colours of its Level 3 card and its ⚡
+                                val light = item.kind?.light ?: Color(0xFFAB47BC)
+                                val deep = item.kind?.deep ?: Color(0xFF6A1B9A)
+                                val shape = RoundedCornerShape(16.dp * s)
+                                Column(
+                                    Modifier.weight(1f).fillMaxHeight().background(light.copy(alpha = 0.14f), shape).border(1.5.dp, deep.copy(alpha = 0.35f), shape)
+                                        .clip(shape).clickable { onPick(item.key) }.padding(vertical = 7.dp * s, horizontal = 4.dp * s),
+                                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp * s),
+                                ) {
+                                    Box(
+                                        Modifier.size(48.dp * s).background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(light, deep)), androidx.compose.foundation.shape.CircleShape)
+                                            .border(2.5.dp * s, Color.White.copy(alpha = 0.95f), androidx.compose.foundation.shape.CircleShape),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        if (item.kind != null) com.jigar.me.ui.view.ab.AbMenuIcon(item.kind, Modifier.size(32.dp * s))
+                                        else Text("⚡", style = abFixedStyle(22f * s))
+                                    }
+                                    Text(stringResource(item.title), style = tight(abFixedStyle(12f * s)), color = GTInk, textAlign = TextAlign.Center,
+                                        maxLines = 2)
+                                }
+                            }
+                        }
+                    }
+                    // close: a round X on the top-right corner, as a badge
+                    com.jigar.me.ui.view.ab.AbIconButton(Icons.Rounded.Close, Modifier.align(Alignment.TopEnd).offset(x = 14.dp * s, y = (-14).dp * s),
+                        tone = com.jigar.me.ui.view.ab.AbTone.Primary, sound = com.jigar.me.ui.view.ab.AbSound.Back) { onClose() }
+                }
+            }
+        }
     }
 }
 
