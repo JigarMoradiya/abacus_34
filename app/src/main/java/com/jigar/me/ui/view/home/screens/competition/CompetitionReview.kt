@@ -109,7 +109,7 @@ internal fun CompetitionReviewPage(r: CPResult, onBack: () -> Unit) {
 }
 
 private val NumberW = 28
-private val AnswerW = 120
+private val AnswerW = 84
 
 @Composable
 private fun PartTab(n: Int, p: CPReviewPart, selected: Boolean, modifier: Modifier, onTap: () -> Unit) {
@@ -162,10 +162,11 @@ private fun ReviewRow(n: Int, q: CPReviewQuestion, accent: Color) {
         Box(Modifier.size(NumberW.dp * s).background(accent, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
             Text("$n", style = abFixedStyle(15f * s, tabular = true), color = Color.White, maxLines = 1)
         }
-        // sums and pictures stay left to right in every language (as the player); full size, a second line only when needed
+        // sums and pictures stay left to right in every language (as the player); always one line, full size, a little smaller
+        // only when it does not fit (owner 2027-01-01: "question should be alway in 1 line"). As iOS.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                ReviewQuestion(q.question, 24f * s, 48.dp * s, maxWidth)
+                FitOneLine(maxWidth) { k -> ReviewQuestion(q.question, k) }
             }
         }
         val given = q.given?.trim()?.takeIf { it.isNotEmpty() }
@@ -184,22 +185,24 @@ private fun AnswerChip(text: String, fill: Color, ink: Color, edge: Color?, chec
     val s = LocalAbScale.current.factor
     val shape = RoundedCornerShape(10.dp * s)
     Row(
-        Modifier.width(AnswerW.dp * s).height(34.dp * s).background(fill, shape).let { if (edge != null) it.border(1.5.dp, edge, shape) else it }
+        Modifier.width(AnswerW.dp * s).height(30.dp * s).background(fill, shape).let { if (edge != null) it.border(1.5.dp, edge, shape) else it }
             .padding(horizontal = 6.dp * s),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
     ) {
-        if (check) Icon(Icons.Rounded.Check, null, Modifier.size(20.dp * s), tint = RightEdge)
-        AbShrinkText(text, abFixedStyle(22f * s, tabular = true), ink, minScale = 0.5f, maxLines = 1)
+        if (check) Icon(Icons.Rounded.Check, null, Modifier.size(16.dp * s), tint = RightEdge)
+        AbShrinkText(text, abFixedStyle(18f * s, tabular = true), ink, minScale = 0.5f, maxLines = 1)
     }
 }
 
 /**
- * A question as groups ("45", "+ 28", "− 13", "= 88"), on one line when it fits [room], else on two lines split before a sign
- * (owner 2026-12-29: "if question is long make it in 2 line"); a number on the abacus is a small picture.
+ * A question as groups ("45", "+ 28", "− 13", "= 88") on one line (owner 2027-01-01); a number on the abacus is a small picture.
+ * [k] draws all of it smaller (text, pictures and gaps) when the line does not fit (see [FitOneLine]).
  */
 @Composable
-private fun ReviewQuestion(q: CPQuestion, font: Float, picture: Dp, room: Dp) {
-    val s = LocalAbScale.current.factor
+private fun ReviewQuestion(q: CPQuestion, k: Float) {
+    val s = LocalAbScale.current.factor * k
+    val font = 22f * s
+    val picture = 48.dp * s
     val style = abFixedStyle(font, tabular = true).let {
         it.copy(platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false), lineHeight = it.fontSize * 1.1f, lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
             androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.Both))
@@ -213,9 +216,8 @@ private fun ReviewQuestion(q: CPQuestion, font: Float, picture: Dp, room: Dp) {
     val group = @Composable { content: @Composable () -> Unit ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp * s)) { content() }
     }
-    // pictures smaller when the question needs two lines, so both lines stay readable
     val pic = picture
-    TwoLines(room, 4.dp * s) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp * s)) {
         when (q.type) {
             "read" -> CPAbacusPicture(q.values.firstOrNull() ?: 0, picture)
             "set" -> t(stringResource(R.string.competition_set_show, "${q.values.firstOrNull() ?: 0}"))
@@ -251,33 +253,22 @@ private fun ReviewQuestion(q: CPQuestion, font: Float, picture: Dp, room: Dp) {
     }
 }
 
-/** Places its children in one line when they fit [room], else in two lines split where they balance best (start-aligned). */
+/**
+ * One line that fits [room]: drawn at full size, or drawn again smaller (k < 1) when it is too wide. Drawn again rather than
+ * shrunk as a picture, so the abacus pictures stay in their place (owner 2027-01-01: "space issue near abacus"). As iOS.
+ */
 @Composable
-private fun TwoLines(room: Dp, gap: Dp, content: @Composable () -> Unit) {
-    androidx.compose.ui.layout.Layout(content) { measurables, _ ->
-        val ps = measurables.map { it.measure(androidx.compose.ui.unit.Constraints()) }
-        val g = gap.roundToPx()
+private fun FitOneLine(room: Dp, content: @Composable (Float) -> Unit) {
+    androidx.compose.ui.layout.SubcomposeLayout { _ ->
+        val free = androidx.compose.ui.unit.Constraints()
+        val natural = subcompose("natural") { content(1f) }.map { it.measure(free) }
+        val w = natural.maxOfOrNull { it.width } ?: 0
         val limit = room.roundToPx()
-        fun width(a: Int, b: Int) = (a until b).sumOf { ps[it].width } + g * maxOf(0, b - a - 1)
-        val split = if (ps.size < 2 || width(0, ps.size) <= limit) ps.size
-            else (1 until ps.size).minBy { maxOf(width(0, it), width(it, ps.size)) }
-        val rows = listOf(0 until split, split until ps.size).filter { !it.isEmpty() }
-        val rowW = rows.map { width(it.first, it.last + 1) }
-        val rowH = rows.map { r -> r.maxOf { ps[it].height } }
-        val lineGap = (2 * density).toInt()
-        val w = rowW.maxOrNull() ?: 0
-        val h = rowH.sum() + lineGap * (rows.size - 1)
-        layout(w, h) {
-            var y = 0
-            rows.forEachIndexed { i, r ->
-                var x = 0
-                for (j in r) {
-                    val p = ps[j]
-                    p.place(x, y + (rowH[i] - p.height) / 2)
-                    x += p.width + g
-                }
-                y += rowH[i] + lineGap
-            }
-        }
+        val ps = if (w > limit && w > 0) {
+            val k = limit.toFloat() / w * 0.98f
+            subcompose("fit") { content(k) }.map { it.measure(free) }
+        } else natural
+        val h = ps.maxOfOrNull { it.height } ?: 0
+        layout(minOf(ps.maxOfOrNull { it.width } ?: 0, limit), h) { ps.forEach { it.place(0, (h - it.height) / 2) } }
     }
 }

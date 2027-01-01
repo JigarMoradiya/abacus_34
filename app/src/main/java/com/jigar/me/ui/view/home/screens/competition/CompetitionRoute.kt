@@ -213,10 +213,13 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null, onOpenExercise
     }
 
     fun reload() {
+        // My championships loads at the same time as the event, so its button shows with the page (owner 2027-01-01). As iOS.
+        scope.launch {
+            if (CompetitionStore.isLoggedIn(prefs)) (CompetitionStore.mine(context) as? CPCall.Ok)?.let { past = it.value.events }
+        }
         scope.launch {
             CompetitionStore.refresh(context, prefs, force = true)
             loading = false
-            if (CompetitionStore.isLoggedIn(prefs)) (CompetitionStore.mine(context) as? CPCall.Ok)?.let { past = it.value.events }
         }
     }
 
@@ -1066,14 +1069,32 @@ private fun ResultPage(r: CPResult, onBack: () -> Unit, onCertificate: () -> Uni
     val s = LocalAbScale.current.factor
     val context = LocalContext.current
     val bitmap = remember(r) { CPCertificatePainter.render(context, r, CPCertificatePainter.texts(context, r)) }
-    Frame(stringResource(R.string.competition_result_title), onBack) {
-        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp * s), verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.foundation.Image(
-                bitmap = bitmap.asImageBitmap(), contentDescription = null,
-                modifier = Modifier.weight(1f).fillMaxHeight(0.9f).clickable { onCertificate() },
-            )
-            // the column shrinks to the height when the answers button is there too (never grows)
-            AbFitToSpace(Modifier.width(250.dp * s).fillMaxHeight()) {
+    val insets = WindowInsets.safeDrawing.exclude(WindowInsets.ime)
+    // the top bar and the certificate on the left; on the right, from the top of the screen to the bottom, the result and the
+    // buttons as one group in the middle (owner 2027-01-01), like the event page. As iOS.
+    AppDirection {
+    Row(Modifier.fillMaxSize()) {
+        Column(Modifier.weight(1f).fillMaxHeight()) {
+            GTHeader(stringResource(R.string.competition_result_title), onBack = onBack)
+            Box(
+                Modifier.fillMaxSize()
+                    .windowInsetsPadding(insets.only(androidx.compose.foundation.layout.WindowInsetsSides.Start + androidx.compose.foundation.layout.WindowInsetsSides.Vertical))
+                    .padding(start = com.jigar.me.data.local.data.DeviceInfo.screenHorizontalPadding(), top = 8.dp * s, bottom = 8.dp * s),
+                contentAlignment = Alignment.Center,
+            ) {
+                androidx.compose.foundation.Image(
+                    bitmap = bitmap.asImageBitmap(), contentDescription = null,
+                    modifier = Modifier.fillMaxWidth().fillMaxHeight(0.9f).clickable { onCertificate() },
+                )
+            }
+        }
+        // the column shrinks to the height when the answers button is there too (never grows)
+        AbFitToSpace(
+            Modifier.fillMaxHeight()
+                .windowInsetsPadding(insets.only(androidx.compose.foundation.layout.WindowInsetsSides.End + androidx.compose.foundation.layout.WindowInsetsSides.Vertical))
+                .padding(start = 14.dp * s, end = 16.dp * s, top = 8.dp * s, bottom = 8.dp * s).width(250.dp * s),
+            alignment = Alignment.Center,
+        ) {
             Column(Modifier.width(250.dp * s), verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
                 AwardCard(r)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
@@ -1084,11 +1105,10 @@ private fun ResultPage(r: CPResult, onBack: () -> Unit, onCertificate: () -> Uni
                 // the answer review (owner 2026-12-29); an older server sends none
                 if (r.review.isNotEmpty()) AbButton(stringResource(R.string.competition_see_answers), tone = AbTone.Secondary, size = AbSize.Medium, fillWidth = true) { onAnswers() }
             }
-            }
         }
     }
+    }
 }
-
 
 // ── small parts ──
 

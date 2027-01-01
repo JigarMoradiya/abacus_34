@@ -960,11 +960,21 @@ internal fun CPAbacusPicture(value: Int, height: Dp, zoom: Float = 1f) {
     val prefs = LocalPreferencesHelper.current
     val rods = maxOf(value.toString().length, 2)
     val calc = remember(value) { AbacusCalculations(rods).also { it.setAbacusValueFromString(value.toString()) } }
-    // the picture's real width (measured on the Xiaomi) and a small gap on each side, so it never touches the + or =
+    // the box is as wide as the drawn abacus (its own width : height, from the canvas sizes, as iOS CPAbacusFit.natural) and a
+    // small gap on each side, so it never touches the + or = and leaves no empty space (owner 2027-01-01: "space issue near abacus")
     // zoom > 1: the picture drawn bigger around its centre (Read the abacus, owner 2027-01-01: the canvas has its own largest size,
     // so a bigger box alone does not grow it)
-    Box(Modifier.padding(horizontal = 4.dp).height(height).width(height * (0.27f * rods + 0.06f) * zoom)) {
-        com.jigar.me.ui.view.ab.AbFitToSpace(Modifier.fillMaxSize().graphicsLayer { scaleX = zoom; scaleY = zoom }) {
+    val context = LocalContext.current
+    val ratio = remember(rods) {
+        val d = com.jigar.me.ui.view.base.abacus_base.AbacusTheme.dimensionPreset(context, screenType = com.jigar.me.utils.AppConstants.AbacusScreen.screenTypeExam)
+        val w = d.beadWidth * rods + d.rectLineWidth * 2 + d.columnSpaces * rods * 2 + (if (rods > 7) d.decimalSeparatorGap else 0.dp)
+        val h = d.beadHeight * 7 + d.rectLineWidth * 2 + d.extraSpace * 2 + d.beamHeight
+        w / h
+    }
+    Box(Modifier.padding(horizontal = 4.dp).height(height).width(height * ratio * zoom)) {
+        // hugWidth: the canvas draws from its start edge and stretches into any width it is given, so it must keep its own width
+        // to stay centred in the box (owner 2027-01-01: "space issue near abacus" in the answers, where pictures are smaller)
+        com.jigar.me.ui.view.ab.AbFitToSpace(Modifier.fillMaxSize().graphicsLayer { scaleX = zoom; scaleY = zoom }, hugWidth = true) {
             com.jigar.me.ui.view.base.abacus_base.components.abacus_canvas.AbacusWithDecimalCanvas(
                 selectedTheme = com.jigar.me.ui.view.base.abacus_base.AbacusTheme.GRADE_TEST_WOOD,
                 screenType = com.jigar.me.utils.AppConstants.AbacusScreen.screenTypeExam,
