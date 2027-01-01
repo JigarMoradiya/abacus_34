@@ -276,7 +276,8 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null, onOpenExercise
     LaunchedEffect(event?.id, event?.entryProduct, event?.needsPayment) {
         val ev = event ?: return@LaunchedEffect
         val id = ev.entryProduct
-        if (preview != null || !ev.needsPayment || id == null || feeProduct?.id == id) return@LaunchedEffect
+        // the sample screens load the real price too (only reads the store; a purchase there is never confirmed)
+        if (!ev.needsPayment || id == null || feeProduct?.id == id) return@LaunchedEffect
         feeProduct = runCatching {
             com.revenuecat.purchases.Purchases.sharedInstance.awaitGetProducts(listOf(id), com.revenuecat.purchases.ProductType.INAPP).firstOrNull()
         }.getOrNull()

@@ -50,6 +50,9 @@ fun L3Numpad(
     typedColor:     androidx.compose.ui.graphics.Color? = null,
     /** false = no answer display, only the keys (the championship shows the answer in the question card, owner 2026-12-28). */
     showDisplay:    Boolean = true,
+    /** true = three rows of four keys (7 8 9 ⌫ · 4 5 6 0 · 1 2 3 ✓): bigger keys in a short, wide room (the championship's
+     *  keypad under a one-row question, owner 2027-01-01). false = the usual four rows of three. */
+    threeRows:      Boolean = false,
 ) {
     val colors = LocalAbColors.current
     Column(
@@ -69,6 +72,26 @@ fun L3Numpad(
                     textAlign = TextAlign.Center,
                 )
             }
+        }
+
+        if (threeRows) {
+            // -1 = delete, -2 = confirm
+            listOf(listOf(7, 8, 9, -1), listOf(4, 5, 6, 0), listOf(1, 2, 3, -2)).forEach { row ->
+                Row(
+                    modifier              = Modifier.fillMaxWidth().weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(AppDimens.Dimens6)
+                ) {
+                    row.forEach { key ->
+                        val m = Modifier.weight(1f).fillMaxHeight()
+                        when (key) {
+                            -1 -> L3Key("⌫", L3KeyKind.Delete, m) { onDelete() }
+                            -2 -> L3Key("✓", L3KeyKind.Confirm, m, enabled = confirmEnabled) { onConfirm() }
+                            else -> L3Key("$key", L3KeyKind.Digit, m, grayInDark = followsDark) { onDigit(key) }
+                        }
+                    }
+                }
+            }
+            return@Column
         }
 
         // Digit rows

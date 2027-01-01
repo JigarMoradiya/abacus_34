@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -401,28 +403,43 @@ internal fun CompetitionPlayer(
                     com.jigar.me.ui.view.home.screens.grade_test.LocalGTAnswerChars provides CompetitionRules.maxTyped(questions),
                 ) {
                 LtrIsland {
-                    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp * s)) {
+                    // one-row question (owner 2027-01-01): the card starts under the back button and keeps the same room on the right,
+                    // so the card and the keypad group sit in the middle of the screen even with the camera cut-out on one side
+                    // a missing number or an abacus picture in the sum: always the question on top, the answer below (owner 2027-01-01)
+                    val oneRowLayout = CompetitionRules.horizontal(event.questionLayout, question?.layout) ||
+                        (question?.type == "sum" && question?.beadsRow != null) ||
+                        (question?.hide != null && question?.type in listOf("sum", "times", "divide"))
+                    val dens = androidx.compose.ui.platform.LocalDensity.current
+                    val insL = WindowInsets.safeDrawing.getLeft(dens, androidx.compose.ui.unit.LayoutDirection.Ltr)
+                    val insR = WindowInsets.safeDrawing.getRight(dens, androidx.compose.ui.unit.LayoutDirection.Ltr)
+                    val sidePad = com.jigar.me.data.local.data.DeviceInfo.screenHorizontalPadding()
+                    val playPad = if (oneRowLayout) with(dens) {
+                        PaddingValues(start = sidePad + maxOf(0, insR - insL).toDp(), end = sidePad + maxOf(0, insL - insR).toDp())
+                    } else PaddingValues(horizontal = 12.dp * s)
+                    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(playPad)) {
                         // Owner 2026-12-28: the question card on the LEFT, only as wide as its question (with a minimum); on the
                         // right the answer side: the abacus (with Done) or the working abacus and the keypad. A smaller keypad.
                         // four rows of keys (no answer bar: the answer shows in the question card), so a little wider keeps the keys' shape
                         val keypadW = minOf(260.dp * s, maxWidth * 0.22f)
                         val hintW = minOf(190.dp * s, maxWidth * 0.2f)
-                        val cardW = gtSafeClampDp(cpQuestionWidth(question, kind, maxHeight, s, CompetitionRules.maxTyped(questions)), 170.dp * s, maxWidth * 0.45f)
+                        // with the working abacus beside it the card gives up more room (owner 2027-01-01: a long sum left a tiny abacus); the row shrinks to fit
+                        val cardW = gtSafeClampDp(cpQuestionWidth(question, kind, maxHeight, s, CompetitionRules.maxTyped(questions)), 170.dp * s, maxWidth * (if (showAbacus) 0.36f else 0.45f))
                         val showNumber = p.mode == "shown" && question?.type != "read" && !isSet
-                        if (CompetitionRules.horizontal(event.questionLayout, question?.layout)) {
+                        if (oneRowLayout) {
                             // Owner 2026-12-28 "horizontal": the question in one row across the top, a smaller abacus and keypad below
                             // keypad only (an abacus picture in the sum, a missing number): a shorter keypad, so the question on top
                             // gets more room (owner 2026-12-31). As iOS.
-                            val bottomH = maxHeight * (if (showAbacus) 0.68f else 0.5f)
+                            val bottomH = maxHeight * (if (showAbacus) 0.62f else 0.56f)  // keypad only: a slightly shorter question card (owner 2027-01-01)
                             val boxH = maxHeight
                             val boxW = maxWidth
-                            val smallKeypadW = minOf(keypadW, bottomH * 0.95f)
+                            // three rows of four keys (owner 2027-01-01): about square keys, a third bigger than four rows of three
+                            val smallKeypadW = minOf(bottomH * 1.3f, maxWidth * 0.3f, 340.dp * s)
                             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp * s)) {
                                 // the card only as wide as its row (owner 2026-12-28: "background card make it smaller"), centred
                                 val topH = boxH - bottomH - 8.dp * s
                                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                                     CPQuestionCard(question, kind, phase == CPPhase.PRESENT, typed, flashText, flashValue,
-                                        Modifier.width(gtSafeClampDp(cpRowWidth(question, topH, s, CompetitionRules.maxTyped(questions)), 300.dp * s, boxW)).fillMaxHeight(), oneRow = true)
+                                        Modifier.width(gtSafeClampDp(cpRowWidth(question, topH, s, CompetitionRules.maxTyped(questions)), 300.dp * s, boxW)).fillMaxHeight(), oneRow = true, number = index + 1)
                                 }
                                 // the abacus, the hint and the keypad as one group in the middle (owner 2026-12-28): each only as wide as it
                                 // is drawn (the abacus fits the height at its own shape, never squeezed)
@@ -478,6 +495,7 @@ internal fun CompetitionPlayer(
                                                     followsDark = true,
                                                     typedColor = typedInk,
                                                     showDisplay = false,
+                                                    threeRows = true,
                                                 )
                                                 if (disabled) Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { })
                                             }
@@ -488,7 +506,7 @@ internal fun CompetitionPlayer(
                             return@BoxWithConstraints
                         }
                         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp * s)) {
-                            CPQuestionCard(question, kind, phase == CPPhase.PRESENT, typed, flashText, flashValue, Modifier.width(cardW).fillMaxHeight())
+                            CPQuestionCard(question, kind, phase == CPPhase.PRESENT, typed, flashText, flashValue, Modifier.width(cardW).fillMaxHeight(), number = index + 1)
                             if (abacusOnly) {
                                 // answers on the abacus: one abacus with Done (no keypad)
                                 Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp * s)) {
@@ -642,11 +660,14 @@ internal fun CompetitionPlayer(
 
 /** The width the horizontal layout's top card needs for [q] in one row [cardH] tall (the sizes the card's content uses). */
 /** The answer box's width as GTAnswerBox draws it with room for [chars] digits. */
+/** The question card's header band height (dp, times the scale). */
+private const val CP_CARD_HEADER = 28f
+
 private fun cpBoxW(size: Float, chars: Int, s: Float) = maxOf(size * 2.4f, size * 0.64f * chars + 30f * s)
 
 private fun cpRowWidth(q: CPQuestion?, cardH: Dp, s: Float, chars: Int = 0): Dp {
     if (q == null) return 300.dp * s
-    val room = cardH.value - 30f * s                       // card padding and rim
+    val room = cardH.value - 30f * s - CP_CARD_HEADER * s  // card padding, rim and the header band
     val font = minOf(44f * s, room * 0.5f)
     val box = cpBoxW(font * 0.9f, chars, s)
     val pad = 24f * s + 16f + 40f * s
@@ -673,8 +694,7 @@ private fun cpRowWidth(q: CPQuestion?, cardH: Dp, s: Float, chars: Int = 0): Dp 
             total + 4f * s * (q.numbers.size * 2 + 2)
         }
     }
-    val labelW = if (q.kindLabel != null) 162f * s else 0f
-    return (w + pad + labelW).dp
+    return (w + pad).dp
 }
 
 private fun gtSafeClampDp(v: Dp, lo: Dp, hi: Dp): Dp = if (lo > hi) hi else v.coerceIn(lo, hi)
@@ -727,9 +747,13 @@ private fun cpQuestionWidth(q: CPQuestion?, kind: GTKind, rowH: Dp, s: Float, ch
     return (w + pad).dp
 }
 
-/** The question card in the part's colour (as the Grade Test): the question for its type, the kind label on mixed-in ones. */
+/**
+ * The question card in the part's colour (owner 2027-01-01: less plain): a header band in the part's colour with the question's
+ * number and, on mixed-in questions, what to do ("Read the abacus"); the question below. The label never sits beside the
+ * question, so a long one-row sum keeps the whole width.
+ */
 @Composable
-private fun CPQuestionCard(q: CPQuestion?, kind: GTKind, presenting: Boolean, typed: String, flashText: String?, flashValue: Int?, modifier: Modifier, oneRow: Boolean = false) {
+private fun CPQuestionCard(q: CPQuestion?, kind: GTKind, presenting: Boolean, typed: String, flashText: String?, flashValue: Int?, modifier: Modifier, oneRow: Boolean = false, number: Int = 0) {
     val s = LocalAbScale.current.factor
     val gp = LocalGTPalette.current
     val style = kind.style()
@@ -740,21 +764,23 @@ private fun CPQuestionCard(q: CPQuestion?, kind: GTKind, presenting: Boolean, ty
             .padding(bottom = 4.dp * s)
             .background(lerp(gp.card, style.color, 0.28f), RoundedCornerShape(22.dp * s))
             .padding(3.dp * s)
-            .background(Brush.verticalGradient(listOf(gp.card, gp.wash(style.color, style.tint))), RoundedCornerShape(19.dp * s))
-            .padding(horizontal = 12.dp * s, vertical = 10.dp * s),
+            .background(Brush.verticalGradient(listOf(gp.card, gp.wash(style.color, style.tint))), RoundedCornerShape(19.dp * s)),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         val label = q?.kindLabel
-        val labelPill = @Composable { id: Int ->
-            Box(Modifier.background(Color(0xFFFFF1C4), RoundedCornerShape(50)).padding(horizontal = 10.dp * s, vertical = 2.dp * s)) {
-                AbShrinkText(stringResource(id), abFixedStyle(12f * s), Color(0xFF8A5A00), minScale = 0.6f, maxLines = 1)
+        Row(
+            Modifier.fillMaxWidth().height(CP_CARD_HEADER.dp * s)
+                .background(style.color, RoundedCornerShape(topStart = 19.dp * s, topEnd = 19.dp * s))
+                .padding(horizontal = 8.dp * s),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp * s),
+        ) {
+            if (number > 0) Box(Modifier.size(20.dp * s).background(Color.White, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+                Text("$number", style = abFixedStyle(11.5f * s, FontWeight.ExtraBold, tabular = true), color = style.color, maxLines = 1)
             }
+            if (label != null) AbShrinkText(stringResource(label), abFixedStyle(12.5f * s, FontWeight.Bold), Color.White, Modifier.weight(1f, fill = false), minScale = 0.6f, maxLines = 1)
         }
-        // above the question in the tall card; in the short top row (horizontal) it sits at the start of the row, beside the
-        // question, so the question keeps the whole height
-        if (label != null && !oneRow) Box(Modifier.padding(bottom = 4.dp * s)) { labelPill(label) }
-        Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
-        if (label != null && oneRow) Box(Modifier.padding(end = 12.dp * s).widthIn(max = 150.dp * s)) { labelPill(label) }
+        Row(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp * s, vertical = 8.dp * s), verticalAlignment = Alignment.CenterVertically) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
             val h = maxHeight
             if (q == null) return@BoxWithConstraints
@@ -781,11 +807,18 @@ private fun CPQuestionCard(q: CPQuestion?, kind: GTKind, presenting: Boolean, ty
                     GTAnswerBox(typed, false, false, "", minOf(44f * s, h.value * 0.26f), accent)
                 }
                 q.type == "read" -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp * s)) {
-                    CPAbacusPicture(q.values.firstOrNull() ?: 0, h * 0.6f)
+                    CPAbacusPicture(q.values.firstOrNull() ?: 0, h * 0.6f, zoom = 1.5f)
                     GTAnswerBox(typed, false, false, "", minOf(36f * s, h.value * 0.2f), accent)
                 }
-                q.type == "set" -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp * s)) {
-                    AbShrinkText(stringResource(R.string.competition_set_show, "${q.values.firstOrNull() ?: 0}"), abFixedStyle(minOf(36f * s, h.value * 0.3f)), gp.ink, minScale = 0.5f, maxLines = 1)
+                q.type == "set" -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp * s)) {
+                    // the number to show in a big tile in the part's colour (owner 2027-01-01: "Show 75" looked too plain)
+                    Box(
+                        Modifier.background(lerp(style.color, Color.Black, 0.18f), RoundedCornerShape(18.dp * s)).padding(bottom = 4.dp * s)
+                            .background(style.color, RoundedCornerShape(18.dp * s)).padding(horizontal = 22.dp * s, vertical = 2.dp * s),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("${q.values.firstOrNull() ?: 0}", style = abFixedStyle(minOf(52f * s, h.value * 0.36f), tabular = true), color = Color.White, maxLines = 1)
+                    }
                     AbShrinkText(stringResource(R.string.competition_set_hint), abFixedStyle(13f * s, FontWeight.Bold), gp.ink2, Modifier.fillMaxWidth(), minScale = 0.6f, maxLines = 2, textAlign = TextAlign.Center)
                 }
                 q.type == "times" || q.type == "divide" ->
@@ -923,13 +956,15 @@ internal fun CPFitCentered(modifier: Modifier, content: @Composable () -> Unit) 
 
 /** Our abacus (the Grade Test wood, toy frame) as a still picture of [value], [height] tall. */
 @Composable
-internal fun CPAbacusPicture(value: Int, height: Dp) {
+internal fun CPAbacusPicture(value: Int, height: Dp, zoom: Float = 1f) {
     val prefs = LocalPreferencesHelper.current
     val rods = maxOf(value.toString().length, 2)
     val calc = remember(value) { AbacusCalculations(rods).also { it.setAbacusValueFromString(value.toString()) } }
     // the picture's real width (measured on the Xiaomi) and a small gap on each side, so it never touches the + or =
-    Box(Modifier.padding(horizontal = 4.dp).height(height).width(height * (0.27f * rods + 0.06f))) {
-        com.jigar.me.ui.view.ab.AbFitToSpace(Modifier.fillMaxSize()) {
+    // zoom > 1: the picture drawn bigger around its centre (Read the abacus, owner 2027-01-01: the canvas has its own largest size,
+    // so a bigger box alone does not grow it)
+    Box(Modifier.padding(horizontal = 4.dp).height(height).width(height * (0.27f * rods + 0.06f) * zoom)) {
+        com.jigar.me.ui.view.ab.AbFitToSpace(Modifier.fillMaxSize().graphicsLayer { scaleX = zoom; scaleY = zoom }) {
             com.jigar.me.ui.view.base.abacus_base.components.abacus_canvas.AbacusWithDecimalCanvas(
                 selectedTheme = com.jigar.me.ui.view.base.abacus_base.AbacusTheme.GRADE_TEST_WOOD,
                 screenType = com.jigar.me.utils.AppConstants.AbacusScreen.screenTypeExam,
