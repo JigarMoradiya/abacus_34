@@ -51,6 +51,11 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Timer
+import com.revenuecat.purchases.awaitGetProducts
+import com.revenuecat.purchases.awaitPurchase
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -123,7 +128,7 @@ private val GoldDeep = Color(0xFFE0A800)
  * Login is needed to join (one entry per login). [preview]: debug previews only.
  */
 @Composable
-fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
+fun CompetitionRoute(onBack: () -> Unit, preview: String? = null, onOpenExercise: () -> Unit = {}) {
     val context = LocalContext.current
     val prefs = LocalPreferencesHelper.current
     val scope = rememberCoroutineScope()
@@ -158,6 +163,14 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
     var sendingNow by remember { mutableStateOf(false) }
     // "Before you start" (owner 2026-12-28): internet, volume, the child alone (the parent ticks), before part 1
     var rulesFor by remember { mutableStateOf<Int?>(null) }
+    // a paid championship (owner 2027-01-01): the fee popup, the fee's store product, the plans sheet. As iOS.
+    var showFee by remember { mutableStateOf(false) }
+    var paying by remember { mutableStateOf(false) }
+    var checkingPayment by remember { mutableStateOf(false) }
+    var feeProduct by remember { mutableStateOf<com.revenuecat.purchases.models.StoreProduct?>(null) }
+    var showPlans by remember { mutableStateOf(false) }
+    val customerInfo by com.jigar.me.utils.RevenueCatHelper.customerInfoFlow.collectAsState()
+    val premium = remember(customerInfo) { com.jigar.me.utils.RevenueCatHelper.isSubscribed }
     // My championships (owner 2026-12-29): the child's past championships with a result, kept for ever
     var past by remember { mutableStateOf<List<CPPastEvent>>(emptyList()) }
     LaunchedEffect(screen, event?.id) {
@@ -210,6 +223,63 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
     fun show(text: Int) {
         error = text
         scope.launch { kotlinx.coroutines.delay(3000); if (error == text) error = null }
+    }
+
+    /** Join on a paid championship not paid yet: a payment made before (the app closed before it was confirmed) is found
+     *  first; else the fee popup. As iOS. */
+    fun paidJoin(ev: CPEvent) {
+        if (checkingPayment || paying) return
+        checkingPayment = true
+        scope.launch {
+            val r = CompetitionStore.claimPayment(context, ev.id)
+            checkingPayment = false
+            if (r is CPCall.Ok) { reload(); if (age == null) age = ev.myEntry?.age; screen = CPScreen.Join } else showFee = true
+        }
+    }
+
+    /** The store purchase of the fee, then the server confirms it with RevenueCat (the store can take a few seconds). */
+    fun payEntry(ev: CPEvent) {
+        val product = feeProduct ?: return
+        val activity = context as? android.app.Activity ?: return
+        if (paying) return
+        paying = true
+        scope.launch {
+            try {
+                val result = com.revenuecat.purchases.Purchases.sharedInstance.awaitPurchase(
+                    com.revenuecat.purchases.PurchaseParams.Builder(activity, product).build()
+                )
+                com.jigar.me.utils.RevenueCatHelper.update(result.customerInfo)
+            } catch (e: com.revenuecat.purchases.PurchasesException) {
+                paying = false
+                if (e.error.code != com.revenuecat.purchases.PurchasesErrorCode.PurchaseCancelledError) show(R.string.competition_err_other)
+                return@launch
+            }
+            repeat(8) { attempt ->
+                if (CompetitionStore.claimPayment(context, ev.id) is CPCall.Ok) {
+                    paying = false
+                    showFee = false
+                    reload()
+                    if (age == null) age = ev.myEntry?.age
+                    screen = CPScreen.Join
+                    return@launch
+                }
+                if (attempt < 7) kotlinx.coroutines.delay(2000)
+            }
+            // paid, not confirmed yet: it stays with this login, the next Join finds it
+            paying = false
+            showFee = false
+            show(R.string.competition_fee_pending)
+        }
+    }
+
+    // the fee's local price from the store, for a paid championship still to pay (owner 2027-01-01)
+    LaunchedEffect(event?.id, event?.entryProduct, event?.needsPayment) {
+        val ev = event ?: return@LaunchedEffect
+        val id = ev.entryProduct
+        if (preview != null || !ev.needsPayment || id == null || feeProduct?.id == id) return@LaunchedEffect
+        feeProduct = runCatching {
+            com.revenuecat.purchases.Purchases.sharedInstance.awaitGetProducts(listOf(id), com.revenuecat.purchases.ProductType.INAPP).firstOrNull()
+        }.getOrNull()
     }
 
     LaunchedEffect(Unit) {
@@ -308,6 +378,8 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
                 CPScreen.Event -> {
                     BackHandler { gate.run(onBack) }
                     EventPage(e, loading, openMine, opening, pending, sendingNow, onSendNow = { pending?.let { p -> gate.run { sendNow(p) } } }, onBack = { gate.run(onBack) },
+                        feePrice = feeProduct?.price?.formatted, payingBusy = checkingPayment || paying, onPaidJoin = { gate.run { paidJoin(e) } },
+                        premium = premium, onPractice = { gate.run { if (premium) onOpenExercise() else showPlans = true } },
                         onPreview = if (canPreview && preview == null) { { gate.run { pickPreview = true } } } else null,
                         onJoin = { gate.run { if (age == null) age = e.myEntry?.age; screen = CPScreen.Join } },
                         onLogin = { gate.run { showLogin = true } },
@@ -372,6 +444,23 @@ fun CompetitionRoute(onBack: () -> Unit, preview: String? = null) {
                     }
                 }
             }
+            if (showFee && ev != null) {
+                EntryFeePopup(feeProduct?.price?.formatted, paying, onPay = { payEntry(ev) },
+                    onPlans = { showFee = false; showPlans = true }, onClose = { if (!paying) showFee = false })
+            }
+            if (showPlans) {
+                // the plans: practise before the championship; a Yearly or Lifetime plan also joins a paid one (owner 2027-01-01)
+                com.jigar.me.ui.view.home.common_ui.dialogs.FreemiumPaywallBottomSheet(
+                    paywallContext = com.jigar.me.ui.view.home.common_ui.dialogs.PaywallContext.CHAMPIONSHIP,
+                    onSubscriptionActivated = {
+                        showPlans = false
+                        reload()
+                        // a paid championship not joined yet: the join page (the server checks the new plan with RevenueCat)
+                        if (ev != null && ev.isPaid && ev.myEntry == null && (ev.stage == "register" || ev.stage == "contest")) screen = CPScreen.Join
+                    },
+                    onDismiss = { showPlans = false },
+                )
+            }
             rulesFor?.let { n ->
                 BeforeStartPopup(onClose = { rulesFor = null }, onStart = { rulesFor = null; screen = CPScreen.Play(n) })
             }
@@ -419,7 +508,9 @@ internal fun Frame(title: String, onBack: () -> Unit, trailing: @Composable andr
 }
 
 @Composable
-private fun EventPage(e: CPEvent, loading: Boolean, onMine: (() -> Unit)?, openingResult: Boolean, pending: CPPending?, sendingNow: Boolean, onSendNow: () -> Unit, onBack: () -> Unit, onPreview: (() -> Unit)? = null, onJoin: () -> Unit, onLogin: () -> Unit, onPlay: (Int) -> Unit, onResult: () -> Unit) {
+private fun EventPage(e: CPEvent, loading: Boolean, onMine: (() -> Unit)?, openingResult: Boolean, pending: CPPending?, sendingNow: Boolean, onSendNow: () -> Unit, onBack: () -> Unit,
+    feePrice: String? = null, payingBusy: Boolean = false, onPaidJoin: () -> Unit = {}, premium: Boolean = false, onPractice: () -> Unit = {},
+    onPreview: (() -> Unit)? = null, onJoin: () -> Unit, onLogin: () -> Unit, onPlay: (Int) -> Unit, onResult: () -> Unit) {
     val s = LocalAbScale.current.factor
     val prefs = LocalPreferencesHelper.current
     val insets = WindowInsets.safeDrawing.exclude(WindowInsets.ime)
@@ -445,16 +536,33 @@ private fun EventPage(e: CPEvent, loading: Boolean, onMine: (() -> Unit)?, openi
                         // close together (owner 2026-12-31: "too much space between title and sub title"). As iOS.
                         AbShrinkText(cpTitle(e.contestEndsAt), abFixedStyle(19f * s), GTInk, Modifier.cpTrim(19f * s), minScale = 0.6f, maxLines = 2)
                         Spacer(Modifier.height(3.dp * s))
-                        Text(stringResource(if (e.isTrial) R.string.competition_free_trial else R.string.competition_free), Modifier.cpTrim(12.5f * s),
+                        // free ("Free · a certificate…") or paid (no "free") (owner 2027-01-01). As iOS.
+                        Text(stringResource(when {
+                            e.isPaid && e.isTrial -> R.string.competition_paid_trial
+                            e.isPaid -> R.string.competition_paid
+                            e.isTrial -> R.string.competition_free_trial
+                            else -> R.string.competition_free
+                        }), Modifier.cpTrim(12.5f * s),
                             style = abFixedStyle(12.5f * s, FontWeight.Bold), color = GoldDeep)
                     }
                 }
                 Stages(e)
                 e.myEntry?.let { EntryChip(it) }
                 Card(Modifier.fillMaxWidth().weight(1f)) {
-                    Text(stringResource(R.string.competition_categories), style = abFixedStyle(14f * s), color = GTInk)
-                    Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp * s)) {
-                        e.papers.forEach { p -> CategoryTile(p, picked = e.myEntry?.paper == p, Modifier.weight(1f).fillMaxHeight()) }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.competition_categories), style = abFixedStyle(14f * s), color = GTInk)
+                        Spacer(Modifier.weight(1f).widthIn(min = 4.dp * s))
+                        // practise before the championship (owner 2027-01-01): a pill on the title line, until the child has played
+                        if (e.myEntry?.finished != true && e.stage in listOf("soon", "register", "contest")) PracticePill(premium, onPractice)
+                    }
+                    // the tiles as tall as their content (owner 2027-01-01: no empty space at their top and bottom), all the same
+                    // height, centred in the card; a short phone shrinks the whole row a little
+                    Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                        AbFitToSpace(Modifier.fillMaxWidth(), stretchWidth = true) {
+                            Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp * s)) {
+                                e.papers.forEach { p -> CategoryTile(p, picked = e.myEntry?.paper == p, Modifier.weight(1f).fillMaxHeight()) }
+                            }
+                        }
                     }
                 }
             }
@@ -506,8 +614,13 @@ private fun EventPage(e: CPEvent, loading: Boolean, onMine: (() -> Unit)?, openi
                     entry != null -> Note(stringResource(R.string.competition_over_wait, CPDates.day(e.resultsAt)))
                     stage == "soon" -> Note(stringResource(R.string.competition_opens_on, CPDates.day(e.registrationOpensAt)))
                     stage == "register" || stage == "contest" ->
-                        if (CompetitionStore.isLoggedIn(prefs)) button(stringResource(R.string.competition_join_free), AbTone.Success) { onJoin() }
-                        else button(stringResource(R.string.competition_login_to_join), AbTone.Primary) { onLogin() }
+                        if (!CompetitionStore.isLoggedIn(prefs)) button(stringResource(R.string.competition_login_to_join), AbTone.Primary) { onLogin() }
+                        else if (!e.isPaid) button(stringResource(R.string.competition_join_free), AbTone.Success) { onJoin() }
+                        // "Join · ₹29": the fee first (owner 2027-01-01)
+                        else if (e.needsPayment) AbButton(feePrice?.let { stringResource(R.string.competition_join_price, it) } ?: stringResource(R.string.competition_join_now),
+                            Modifier.fillMaxWidth(), tone = AbTone.Success, size = AbSize.Medium, fillWidth = true, shine = true, loading = payingBusy) { onPaidJoin() }
+                        // a Yearly / Lifetime member, or the fee already paid
+                        else button(stringResource(R.string.competition_join_now), AbTone.Success) { onJoin() }
                     else -> Note(stringResource(R.string.competition_missed))
                 }
                 // test logins only (owner 2026-12-31)
@@ -541,6 +654,61 @@ private fun PreviewPickPopup(papers: List<String>, onClose: () -> Unit, onPick: 
             }
         }
         AbButton(stringResource(R.string.competition_back), Modifier.fillMaxWidth(), tone = AbTone.Ghost, size = AbSize.Medium, fillWidth = true) { guard.run { onClose() } }
+    }
+}
+
+/** Join a paid championship (owner 2027-01-01): pay the entry fee for this one, or see the plans (Yearly and Lifetime join
+ *  without paying). [price]: the store's local price of the fee (null while it loads, or when the store has no such product). As iOS. */
+@Composable
+private fun EntryFeePopup(price: String?, paying: Boolean, onPay: () -> Unit, onPlans: () -> Unit, onClose: () -> Unit) {
+    val s = LocalAbScale.current.factor
+    BackHandler { onClose() }
+    GTPopup(tone = GTGold, onDismiss = onClose, widthFraction = 0.56f) { guard ->
+        androidx.compose.material3.Icon(Icons.Rounded.EmojiEvents, null, Modifier.size(28.dp * s), tint = GoldDeep)
+        Text(stringResource(R.string.competition_fee_title), Modifier.cpTrim(21f * s), style = abFixedStyle(21f * s), color = LocalAbColors.current.textPrimary)
+        if (price != null) {
+            Text(stringResource(R.string.competition_fee_info, price), style = tight(abFixedStyle(13.5f * s, FontWeight.SemiBold)), color = GTInkSoft, textAlign = TextAlign.Center)
+            AbButton(stringResource(R.string.competition_fee_pay, price), Modifier.fillMaxWidth(), tone = AbTone.Success, size = AbSize.Medium, fillWidth = true,
+                shine = true, loading = paying) { onPay() }
+        } else {
+            Text(stringResource(R.string.competition_fee_unavailable), style = tight(abFixedStyle(13f * s, FontWeight.SemiBold)), color = CPWarn, textAlign = TextAlign.Center)
+        }
+        // or: a yearly plan includes every championship
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp * s)) {
+            Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFDDD5F5)))
+            Text(stringResource(R.string.competition_fee_or), style = abFixedStyle(12f * s), color = GTInkSoft)
+            Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFDDD5F5)))
+        }
+        Row(
+            Modifier.fillMaxWidth().background(Color(0xFFFFF8E1), RoundedCornerShape(14.dp * s)).border(1.5.dp, GTGold, RoundedCornerShape(14.dp * s))
+                .padding(10.dp * s),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp * s),
+        ) {
+            androidx.compose.material3.Icon(Icons.Rounded.Star, null, Modifier.size(20.dp * s), tint = GTGold)
+            Text(stringResource(R.string.competition_fee_yearly), Modifier.weight(1f), style = tight(abFixedStyle(12.5f * s, FontWeight.Bold)), color = GTInk)
+            AbButton(stringResource(R.string.competition_fee_see_plans), tone = AbTone.Primary, size = AbSize.Small) { guard.run { onPlans() } }
+        }
+        AbButton(stringResource(R.string.competition_back), Modifier.fillMaxWidth(), tone = AbTone.Ghost, size = AbSize.Small, fillWidth = true, enabled = !paying) { guard.run { onClose() } }
+    }
+}
+
+/** "Practice before the championship" (owner 2027-01-01): a pill on the Categories title line. A free user opens the plans, a
+ *  premium user Abacus Exercise. As iOS. */
+@Composable
+private fun PracticePill(premium: Boolean, onTap: () -> Unit) {
+    val s = LocalAbScale.current.factor
+    val tint = if (premium) GTBlue else GoldDeep
+    val shape = RoundedCornerShape(50)
+    Row(
+        Modifier.background(if (premium) Color(0xFFEEF1FF) else Color(0xFFFFF6D6), shape).border(1.2.dp, tint.copy(alpha = 0.55f), shape)
+            .clip(shape).clickable { onTap() }.padding(start = 4.dp * s, end = 10.dp * s, top = 4.dp * s, bottom = 4.dp * s),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp * s),
+    ) {
+        Box(Modifier.size(20.dp * s).background(tint, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+            androidx.compose.material3.Icon(if (premium) Icons.Rounded.DirectionsRun else Icons.Rounded.WorkspacePremium, null, Modifier.size(12.dp * s), tint = Color.White)
+        }
+        Text(stringResource(R.string.competition_practice_title), style = abFixedStyle(12f * s), color = GTInk, maxLines = 1)
+        androidx.compose.material3.Icon(Icons.Rounded.ChevronRight, null, Modifier.size(14.dp * s), tint = tint)
     }
 }
 
@@ -675,14 +843,13 @@ private fun CategoryTile(p: String, picked: Boolean, modifier: Modifier) {
             .padding(horizontal = 6.dp * s, vertical = 8.dp * s),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // the tile's content shrinks a little when the tile is short: never cut, never "…" (owner 2026-12-31). As iOS.
-        AbFitToSpace(Modifier.fillMaxSize()) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp * s)) {
-                CPCategoryBadge(p, 38.dp * s)
-                Text(stringResource(CompetitionRules.categoryName(p)), Modifier.cpTrim(13f * s), style = abFixedStyle(13f * s), color = GTInk, maxLines = 1)
-                Text(stringResource(CompetitionRules.categoryInfo(p)), style = tight(abFixedStyle(10.5f * s, FontWeight.SemiBold)),
-                    color = GTInkSoft, textAlign = TextAlign.Center, minLines = 2)
-            }
+        // the whole row shrinks a little on a short phone (the Categories card): never cut, never "…" (owner 2026-12-31)
+        Column(Modifier.fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp * s, Alignment.CenterVertically)) {
+            CPCategoryBadge(p, 38.dp * s)
+            Text(stringResource(CompetitionRules.categoryName(p)), Modifier.cpTrim(13f * s), style = abFixedStyle(13f * s), color = GTInk, maxLines = 1)
+            Text(stringResource(CompetitionRules.categoryInfo(p)), style = tight(abFixedStyle(10.5f * s, FontWeight.SemiBold)),
+                color = GTInkSoft, textAlign = TextAlign.Center, minLines = 2)
         }
     }
 }
@@ -1041,16 +1208,43 @@ private fun Stat(label: String, value: String) {
 private fun Stages(e: CPEvent) {
     val s = LocalAbScale.current.factor
     val stage = e.stage
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp * s)) {
-        // with times: a one-day event (like a trial) would show only the same day three times
-        StageBox(stringResource(R.string.competition_stage_join), Icons.Rounded.PersonAdd, stringResource(R.string.competition_until, CPDates.dayTime(e.contestEndsAt)), stage == "register" || stage == "soon", Modifier.weight(1f))
-        StageBox(stringResource(R.string.competition_stage_contest), Icons.Rounded.Timer, CPDates.range(e.contestStartsAt, e.contestEndsAt), stage == "contest", Modifier.weight(1f))
-        StageBox(stringResource(R.string.competition_stage_results), Icons.Rounded.EmojiEvents, CPDates.dayTime(e.resultsAt), stage == "results" || stage == "closed", Modifier.weight(1f))
+    // with times: a one-day event (like a trial) would show only the same day three times
+    val boxes = listOf(
+        StageInfo(stringResource(R.string.competition_stage_join), Icons.Rounded.PersonAdd, stringResource(R.string.competition_until, CPDates.dayTime(e.contestEndsAt)), stage == "register" || stage == "soon"),
+        // the contest's start and end on two lines (owner 2027-01-01)
+        StageInfo(stringResource(R.string.competition_stage_contest), Icons.Rounded.Timer, CPDates.range(e.contestStartsAt, e.contestEndsAt).replace(" – ", " –\n"), stage == "contest"),
+        StageInfo(stringResource(R.string.competition_stage_results), Icons.Rounded.EmojiEvents, CPDates.dayTime(e.resultsAt), stage == "results" || stage == "closed"),
+    )
+    // every date in full, the same size in all three boxes (owner 2026-12-31 / 2027-01-01): the biggest size at which all fit is
+    // used; each box is as wide as its longest line needs; each box as tall as its own text, the three centred on one line.
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val sizes = listOf(12.5f, 12f, 11.5f, 11f, 10.5f, 10f, 9.5f, 9f, 8.5f, 8f)
+    val labelStyle = abFixedStyle(10f * s)
+    val valueStyles = sizes.associateWith { abFixedStyle(it * s) }
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val gapPx = with(density) { (6.dp * s).toPx() }
+        val padPx = with(density) { (8.dp * s).toPx() * 2 + 2.dp.toPx() * 2 }
+        val iconPx = with(density) { (16.dp * s).toPx() }
+        val available = constraints.maxWidth.toFloat()
+        fun natural(b: StageInfo, size: Float): Float {
+            val label = measurer.measure(b.title.uppercase(), labelStyle, maxLines = 1).size.width + iconPx
+            val value = b.value.split("\n").maxOf { measurer.measure(it, valueStyles.getValue(size), maxLines = 1).size.width }.toFloat()
+            return maxOf(label, value) + padPx
+        }
+        val size = sizes
+            .firstOrNull { v -> boxes.sumOf { natural(it, v).toDouble() } + gapPx * (boxes.size - 1) <= available } ?: 8f
+        val widths = boxes.map { natural(it, size) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp * s), verticalAlignment = Alignment.CenterVertically) {
+            boxes.forEachIndexed { i, b -> StageBox(b.title, b.icon, b.value, b.now, size, Modifier.weight(widths[i])) }
+        }
     }
 }
 
+private data class StageInfo(val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val value: String, val now: Boolean)
+
 @Composable
-private fun StageBox(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, value: String, now: Boolean, modifier: Modifier) {
+private fun StageBox(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, value: String, now: Boolean, valueSize: Float, modifier: Modifier) {
     val s = LocalAbScale.current.factor
     val labelInk = if (now) Color(0xFF1E9E6E) else GTInkSoft
     // a small icon before the label (owner 2026-12-31), the label and the date close together. As iOS.
@@ -1058,13 +1252,16 @@ private fun StageBox(title: String, icon: androidx.compose.ui.graphics.vector.Im
         modifier.background(if (now) Color(0xFFEAFAF3) else Color.White, RoundedCornerShape(12.dp * s))
             .border(if (now) 2.dp else 1.dp, if (now) GTGreen else Color(0xFFDDD5F5), RoundedCornerShape(12.dp * s))
             .padding(horizontal = 8.dp * s, vertical = 8.dp * s),
-        verticalArrangement = Arrangement.spacedBy(3.dp * s),
+        verticalArrangement = Arrangement.spacedBy(4.dp * s, Alignment.CenterVertically),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp * s)) {
             Icon(icon, null, Modifier.size(12.dp * s), tint = labelInk)
             Text(title.uppercase(), Modifier.cpTrim(10f * s), style = abFixedStyle(10f * s), color = labelInk, maxLines = 1)
         }
-        AbShrinkText(value, abFixedStyle(12.5f * s), GTInk, Modifier.cpTrim(12.5f * s), minScale = 0.6f, maxLines = 1)
+        // the size already fits; the shrink only guards a rounding pixel. A contest range has its own two lines.
+        if ("\n" in value) value.split("\n").forEach { line ->
+            AbShrinkText(line, abFixedStyle(valueSize * s), GTInk, Modifier.cpTrim(valueSize * s), minScale = 0.9f, maxLines = 1)
+        } else AbShrinkText(value, abFixedStyle(valueSize * s), GTInk, Modifier.cpTrim(valueSize * s), minScale = 0.9f, maxLines = 1)
     }
 }
 
@@ -1124,7 +1321,7 @@ internal object CPSamples {
         var offset = 0L
         when (state) {
             "soon" -> { stage = "soon"; entry = null; offset = 10 * day }
-            "register", "guest" -> { stage = "register"; entry = null; offset = 5 * day }
+            "register", "guest", "paid", "member" -> { stage = "register"; entry = null; offset = 5 * day }
             "joined" -> { stage = "register"; offset = 5 * day }
             "contest" -> { stage = "contest"; entry = CPEntry("Aarav", 9, "9-10", "B", 1, false); offset = -day }
             "playing" -> { stage = "contest"; offset = -day }
@@ -1133,7 +1330,11 @@ internal object CPSamples {
         }
         val starts = now + offset
         return CPEvent("00000000-0000-4000-8000-000000000001", "Vedaavi Abacus Championship — January 2027", stage, true, previewMode, previewLayout, CompetitionRules.PAPERS,
-            iso(starts - 10 * day), iso(starts), iso(starts + 2 * day + 8 * 3_600_000L), iso(starts + 5 * day), groups, entry)
+            iso(starts - 10 * day), iso(starts), iso(starts + 2 * day + 8 * 3_600_000L), iso(starts + 5 * day), groups, entry,
+            // debug: "paid" = a paid championship still to pay, "member" = paid, the child is a Yearly member. As iOS.
+            entryType = if (state == "paid" || state == "member") "paid" else "free",
+            entryProduct = if (state == "paid" || state == "member") "championship.entry.tier2" else null,
+            entryAccess = when (state) { "paid" -> "pay"; "member" -> "member"; else -> "free" })
     }
 
     fun part(kind: String): CPPart {

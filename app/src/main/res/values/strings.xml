@@ -692,6 +692,8 @@
     <string name="paywall_subtitle_free_ended">Keep learning with Premium</string>
     <string name="paywall_headline_returning">Ready for the next level?</string>
     <string name="paywall_subtitle_returning">Unlock every level, game and progress report</string>
+    <string name="paywall_headline_championship">Get ready for the championship</string>
+    <string name="paywall_subtitle_championship">Practise with every premium lesson. Yearly and Lifetime plans include every championship.</string>
     <string name="share_with_friend">Share with a friend</string>
     <string name="share_with_friend_text">My child is learning abacus and mental maths with Vedaavi Abacus: step by step lessons, games and a weekly progress report for parents. Free to start: %1$s</string>
 
@@ -2738,6 +2740,23 @@
     <string name="competition_rule_tick">Tick the box above to start.</string>
     <string name="competition_preview">Preview paper</string>
     <string name="competition_preview_info">Test login: play any category now. Nothing is saved.</string>
+    <string name="competition_paid">A certificate for every child</string>
+    <string name="competition_paid_trial">Trial · a certificate for every child</string>
+    <string name="competition_join_now">Join now</string>
+    <string name="competition_join_price">Join · %1$s</string>
+    <string name="competition_fee_title">Join the championship</string>
+    <string name="competition_fee_info">Entry fee for this championship: %1$s</string>
+    <string name="competition_fee_pay">Pay %1$s and join</string>
+    <string name="competition_fee_or">or</string>
+    <string name="competition_fee_yearly">A Yearly or Lifetime plan includes every championship and all premium lessons</string>
+    <string name="competition_fee_see_plans">See plans</string>
+    <string name="competition_fee_unavailable">The entry fee can\'t be loaded right now. Please try again later.</string>
+    <string name="competition_fee_pending">Payment received. We\'re still confirming it: tap Join again in a minute.</string>
+    <string name="competition_err_payment">Please pay the entry fee to join.</string>
+    <string name="competition_practice_title">Practice before the championship</string>
+    <string name="competition_practice_info">Abacus Exercise, Practice and Grade Test</string>
+    <string name="competition_practice_go">Practice now</string>
+    <string name="competition_strip_join_now">join now</string>
     <string name="competition_rule_alone_info">Only the child answers, without help from anyone.</string>
     <string name="competition_rule_volume_info">Volume up, not muted: some questions are spoken.</string>
     <string name="competition_rule_internet_info">A steady internet connection for the whole paper.</string>

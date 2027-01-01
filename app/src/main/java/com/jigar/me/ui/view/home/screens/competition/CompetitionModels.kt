@@ -52,7 +52,18 @@ data class CPEvent(
     @SerializedName("results_at") val resultsAt: String = "",
     @SerializedName("age_groups") val ageGroups: List<CPAgeGroup> = emptyList(),
     @SerializedName("my_entry") val myEntry: CPEntry? = null,
-)
+    /** Free or paid (owner 2027-01-01; missing from an older server = free). Paid: the fee's store product, and this login's way
+     *  in: "member" (yearly / lifetime: no fee), "paid" (fee paid), "pay" (must pay). As iOS. */
+    @SerializedName("entry_type") val entryType: String? = null,
+    @SerializedName("entry_product") val entryProduct: String? = null,
+    @SerializedName("entry_access") val entryAccess: String? = null,
+) {
+    val isPaid: Boolean get() = entryType == "paid"
+    /** Joining needs the store payment first. */
+    val needsPayment: Boolean get() = isPaid && (entryAccess ?: "pay") == "pay"
+}
+
+data class CPPaymentResult(@SerializedName("paid") val paid: Boolean = false)
 
 data class CPEventList(
     @SerializedName("server_time") val serverTime: String = "",

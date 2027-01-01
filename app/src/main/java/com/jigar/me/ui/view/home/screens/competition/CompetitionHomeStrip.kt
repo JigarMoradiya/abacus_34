@@ -43,13 +43,13 @@ fun CompetitionHomeStrip(event: CPEvent, onClick: () -> Unit, modifier: Modifier
     val goldDeep = Color(0xFFE0A800)
     val label = when (event.stage) {
         "contest" -> when {
-            event.myEntry == null -> R.string.competition_strip_join
+            event.myEntry == null -> if (event.isPaid) R.string.competition_strip_join_now else R.string.competition_strip_join
             event.myEntry.finished -> R.string.competition_strip_sent
             // in the middle of the paper: "continue now", not "start now" (owner 2026-12-30)
             event.myEntry.partsDone > 0 -> R.string.competition_strip_continue
             else -> R.string.competition_strip_play
         }
-        "register" -> if (event.myEntry == null) R.string.competition_strip_join else R.string.competition_strip_joined
+        "register" -> if (event.myEntry != null) R.string.competition_strip_joined else if (event.isPaid) R.string.competition_strip_join_now else R.string.competition_strip_join
         "results" -> if (event.myEntry == null) R.string.competition_strip_results else R.string.competition_strip_your_result
         "soon" -> R.string.competition_strip_soon
         else -> R.string.competition_strip_results_soon

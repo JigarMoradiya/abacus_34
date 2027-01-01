@@ -982,7 +982,9 @@ fun HomeNavGraph(
         }
 
         composable(route = RouteNavigation.Competition.route) {
-            com.jigar.me.ui.view.home.screens.competition.CompetitionRoute(onBack = { navController.safePopBackStack() })
+            com.jigar.me.ui.view.home.screens.competition.CompetitionRoute(onBack = { navController.safePopBackStack() },
+                // "Practice before the championship" for a premium child (owner 2027-01-01)
+                onOpenExercise = { navController.safeNavigate(RouteNavigation.Exercise.route) })
         }
 
         composable(route = RouteNavigation.MyPremium.route) {

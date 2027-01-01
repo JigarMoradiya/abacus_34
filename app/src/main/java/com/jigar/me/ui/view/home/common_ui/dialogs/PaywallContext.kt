@@ -26,7 +26,9 @@ enum class PaywallContext(@StringRes val headlineRes: Int, @StringRes val subtit
     /** Any locked tap once the free week is over (the sheet switches to this headline by itself). */
     FREE_ENDED(R.string.paywall_headline_free_ended, R.string.paywall_subtitle_free_ended),
     /** The returning-user prompt: a free parent who keeps coming back (days 3, 10, 21, 45 by default). */
-    RETURNING(R.string.paywall_headline_returning, R.string.paywall_subtitle_returning);
+    RETURNING(R.string.paywall_headline_returning, R.string.paywall_subtitle_returning),
+    /** The championship page (owner 2027-01-01): practise before it with premium; Yearly and Lifetime join paid ones free. */
+    CHAMPIONSHIP(R.string.paywall_headline_championship, R.string.paywall_subtitle_championship);
 
     /**
      * The headline the sheet shows: once the free week is over every locked tap says so, except the first-launch plans

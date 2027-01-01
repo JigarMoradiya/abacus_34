@@ -21,6 +21,10 @@ interface CompetitionApi {
     @GET("competition/{id}/preview/{paper}")
     suspend fun preview(@Path("id") id: String, @Path("paper") paper: String): MainAPIResponse
 
+    /** After the entry-fee store purchase (owner 2027-01-01): the server finds it in RevenueCat and keeps it for this event. */
+    @POST("competition/{id}/payment")
+    suspend fun payment(@Path("id") id: String, @Body body: Map<String, @JvmSuppressWildcards Any> = emptyMap()): MainAPIResponse
+
     @POST("competition/{id}/register")
     suspend fun register(@Path("id") id: String, @Body body: Map<String, @JvmSuppressWildcards Any>): MainAPIResponse
 

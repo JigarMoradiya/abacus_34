@@ -45,6 +45,9 @@ fun cpErrorText(code: String): Int = when (code) {
     "bad_name" -> R.string.competition_err_name
     "event_not_found" -> R.string.competition_err_gone
     "network" -> R.string.competition_err_network
+    // a paid championship (owner 2027-01-01)
+    "payment_needed" -> R.string.competition_err_payment
+    "payment_not_found", "payment_check_failed" -> R.string.competition_fee_pending
     else -> R.string.competition_err_other
 }
 
@@ -113,6 +116,10 @@ object CompetitionStore {
 
     suspend fun join(context: Context, eventId: String, name: String, age: Int, paper: String): CPCall<CPJoinResult> =
         call(CPJoinResult::class.java) { api(context).register(eventId, mapOf("child_name" to name, "age" to age, "paper" to paper)) }
+
+    /** After the entry-fee store purchase: the server confirms it with RevenueCat (owner 2027-01-01). */
+    suspend fun claimPayment(context: Context, eventId: String): CPCall<CPPaymentResult> =
+        call(CPPaymentResult::class.java) { api(context).payment(eventId) }
 
     /** A whole paper to play as a preview (test logins only); never saved. */
     suspend fun previewPaper(context: Context, eventId: String, paper: String): CPCall<CPPaperPreview> =
