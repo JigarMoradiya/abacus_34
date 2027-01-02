@@ -106,7 +106,6 @@ import com.jigar.me.ui.view.home.common_ui.dialogs.CustomPopupView
 import com.jigar.me.ui.view.home.common_ui.dialogs.PopupTheme
 import com.jigar.me.ui.view.home.common_ui.sheets.Day2ReviewGateBottomSheet
 import com.jigar.me.ui.view.home.common_ui.sheets.ReviewFeedbackPage
-import com.jigar.me.ui.view.home.common_ui.sheets.ReviewGateBottomSheet
 import com.jigar.me.ui.view.home.screens.home.components.HomeMenuScreen
 import com.jigar.me.ui.view.home.screens.home.components.HomeOfferBadge
 import com.jigar.me.ui.view.home.screens.home.components.HomeOfferCard
@@ -588,15 +587,6 @@ fun HomeScreen(
                 onDismiss = { viewModel.dismissStreakMilestone() }
             )
         }
-
-        // ── Review gate sheet — shown after the streak dialog (if any) clears ──
-        val reviewActivity = LocalContext.current as? android.app.Activity
-        ReviewGateBottomSheet(
-            visible = uiState.showReviewGate,
-            onDismiss = { viewModel.onReviewGateNegative() },
-            onNegative = { viewModel.onReviewGateNegative() },
-            onPositive = { reviewActivity?.let { viewModel.onReviewGatePositive(it) } }
-        )
 
         // ── One-time review ask on day 2: thumb up goes straight to the store, thumb down opens the feedback page ──
         // System back-press must also stamp the "shown" flag, same as tap-outside --

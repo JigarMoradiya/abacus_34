@@ -82,7 +82,7 @@ object AppReviewManager {
     }
 
     suspend fun onGatePositive(prefs: AppPreferencesHelper, activity: Activity) {
-        Log.d(TAG, "onGatePositive: 'Yes, Enjoying!' tapped")
+        Log.d(TAG, "onGatePositive: a win, asking with the store's own review card")
         advanceMilestone(prefs)
         triggerNativeReview(activity)
     }

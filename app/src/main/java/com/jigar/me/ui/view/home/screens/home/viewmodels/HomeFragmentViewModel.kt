@@ -389,19 +389,9 @@ class HomeFragmentViewModel @Inject constructor(
             updateState_ { copy(showDay2Review = true) }
             return
         }
-        if (!AppReviewManager.shouldShowReviewGate(prefs)) return
-        AppReviewManager.onGateShown(prefs)
-        updateState_ { copy(showReviewGate = true) }
-    }
-
-    fun onReviewGateNegative() {
-        AppReviewManager.onGateNegative(prefs)
-        updateState_ { copy(showReviewGate = false) }
-    }
-
-    fun onReviewGatePositive(activity: android.app.Activity) {
-        updateState_ { copy(showReviewGate = false) }
-        viewModelScope.launch { AppReviewManager.onGatePositive(prefs, activity) }
+        // The day 4/7/15/30 review ask is no longer made from Home: it comes right after a win (a finished exam, exercise,
+        // challenge ...) as the store's own review card, with no question before it (owner 2027-01-01; Google Play's in-app
+        // review rules forbid asking "Do you like the app?" first). See ReviewGateController.
     }
 
     fun onDay2ReviewLike() {
